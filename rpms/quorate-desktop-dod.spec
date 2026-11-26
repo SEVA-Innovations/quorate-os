@@ -237,7 +237,6 @@ PYTHONPATH=%{buildroot}%{_prefix}/lib/quorate/python %{python3} -c \
 %dir %{_prefix}/lib/quorate
 %dir %{_prefix}/lib/quorate/python
 %{_prefix}/lib/quorate/python/quorate_dod_desktop/
-%dir %{_datadir}/quorate
 %{_datadir}/plasma/look-and-feel/org.quorate.dod/
 %{_datadir}/plasma/look-and-feel/org.quorate.dod.light/
 %{_datadir}/plasma/desktoptheme/quorate-field/

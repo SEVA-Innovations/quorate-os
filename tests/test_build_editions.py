@@ -353,20 +353,122 @@ def test_the_offline_driver_pack_follows_the_ai_drivers_fragment(tmp_path):
 
 
 def test_cipher_only_on_the_media_that_carry_it():
-    """Review R1-012: the CIPHER package (proprietary) goes into the image's repository only for the DOD editions or
-    with --with-cipher; the Master leaves it out (and out of its DOD kickstarts) unless --with-cipher."""
+    """Review R1-012: the CIPHER package (proprietary) goes into an image's repository only where the edition names it
+    (DOD) or with --with-cipher; a consumer build next to a kit in src/cipher/kit/ stops unless --allow-cipher-kit or
+    --with-cipher; the Master leaves CIPHER out (and out of its DOD kickstarts) unless --with-cipher."""
     inside = (ROOT / "build/inside.sh").read_text()
-    assert "! -name 'quorate-cipher-*' -exec cp {} \"$REPO/\"" in inside
-    assert '[ "$FAMILY" = dod ] || [ -n "${QUORATE_WITH_CIPHER:-}" ]' in inside
+    assert "repo-select \"$EDITION\"" in inside and "${QUORATE_WITH_CIPHER:+--with-cipher}" in inside
+    assert "quorate-cipher-*" not in inside                     # no copy of every built package any more
+    assert '[ "$FAMILY" != dod ] && [ -n "$KITS" ]' in inside and "QUORATE_ALLOW_CIPHER_KIT" in inside
     master = (ROOT / "build/master.sh").read_text()
-    assert 'rm -f "$M"/quorate-repo-*/quorate-cipher-*.rpm' in master and "grep -vx 'quorate-cipher'" in master
+    assert "ED repo-select" in master and "grep -vx 'quorate-cipher'" in master
+    assert "the CIPHER package is on the medium" in master
     build = (ROOT / "build.sh").read_text()
-    assert "--with-cipher) export QUORATE_WITH_CIPHER=1" in build and "QUORATE_WITH_CIPHER; do" in build
+    assert "--with-cipher) export QUORATE_WITH_CIPHER=1" in build and "--allow-cipher-kit) export" in build
+    assert "QUORATE_ALLOW_CIPHER_KIT; do" in build
     # the kickstarts: consumer editions never ask for the package, DOD editions do
     for e in ("consumer-server", "consumer-desktop"):
         assert "quorate-cipher" not in plan(e)["packages"]
     for e in ("dod-server", "dod-desktop"):
         assert "quorate-cipher" in plan(e)["packages"]
+
+
+def test_the_consumer_build_stops_next_to_a_cipher_kit(tmp_path):
+    """The kit check of build/inside.sh, run on its own: a consumer edition with a kit in the tree stops; DOD, the
+    flags, or no kit go on."""
+    inside = (ROOT / "build/inside.sh").read_text()
+    block = inside[inside.index("KITS=$("):inside.index("step \"Quorate packages")]
+    (tmp_path / "src/cipher/kit").mkdir(parents=True)
+    script = tmp_path / "check.sh"
+    script.write_text('set -euo pipefail\nfail() { echo "build: $*" >&2; exit 1; }\nROOT=$1; FAMILY=$2; EDITION=x\n'
+                      + block + "echo go-on\n")
+
+    def check(family, **env):
+        return subprocess.run(["bash", str(script), str(tmp_path), family], capture_output=True, text=True,
+                              env={"PATH": os.environ["PATH"], **env})
+    assert check("consumer").returncode == 0                            # no kit
+    (tmp_path / "src/cipher/kit/CIPHER-0.20.1.zip").write_bytes(b"PK")
+    r = check("consumer")
+    assert r.returncode == 1 and "src/cipher/kit/CIPHER-0.20.1.zip" in r.stderr and "--allow-cipher-kit" in r.stderr
+    assert check("consumer", QUORATE_ALLOW_CIPHER_KIT="1").returncode == 0
+    assert check("consumer", QUORATE_WITH_CIPHER="1").returncode == 0
+    assert check("dod").returncode == 0
+
+
+def rpm(name, requires=(), provides=()):
+    return {"name": name, "file": f"/r/{name}-2.0.0-1.noarch.rpm", "requires": list(requires),
+            "provides": list(provides)}
+
+
+BUILT = [
+    rpm("quorate-os", ["python3", "quorate-release"]),
+    rpm("quorate-release", ["quorate-release-identity", "rpmlib(PayloadIsZstd)"]),
+    rpm("quorate-release-consumer-server", ["quorate-release"], ["quorate-release-identity"]),
+    rpm("quorate-release-consumer-desktop", ["quorate-release"], ["quorate-release-identity"]),
+    rpm("quorate-desktop-consumer", ["quorate-logos", "plasma-workspace"]),
+    rpm("quorate-logos", [], ["system-logos"]),
+    rpm("quorate-grub2-theme"),
+    rpm("quorate-cipher", ["quorate-os"]),
+    rpm("quorate-os-debuginfo"),
+    rpm("quorate-desktop-dod-debugsource"),
+]
+
+
+def test_an_image_repository_holds_what_its_edition_names_and_needs():
+    names = lambda picked: sorted(r["name"] for r in picked)  # noqa: E731
+    picked = ed.select_rpms(["quorate-os", "quorate-release-consumer-server", "cockpit", "@core"], BUILT,
+                            cipher_allowed=False)
+    # the identity named settles quorate-release-identity: the other edition's identity stays off
+    assert names(picked) == ["quorate-os", "quorate-release", "quorate-release-consumer-server"]
+    assert {r["why"] for r in picked} >= {"named", "quorate-os requires quorate-release"}
+    picked = ed.select_rpms(["quorate-desktop-consumer", "quorate-release-consumer-desktop"], BUILT,
+                            cipher_allowed=False)
+    assert names(picked) == ["quorate-desktop-consumer", "quorate-logos", "quorate-release",
+                             "quorate-release-consumer-desktop"]
+    # by a provide, too; debuginfo and debugsource never
+    assert names(ed.select_rpms(["system-logos", "quorate-os-debuginfo"], BUILT, cipher_allowed=False)) \
+        == ["quorate-logos"]
+    # CIPHER: only where allowed, also when something else pulls it in
+    with pytest.raises(ed.EditionError, match="R1-012"):
+        ed.select_rpms(["quorate-cipher"], BUILT, cipher_allowed=False, where="consumer-server x86_64")
+    pulls = BUILT + [rpm("quorate-extra", ["quorate-cipher"])]
+    with pytest.raises(ed.EditionError, match="quorate-extra requires quorate-cipher"):
+        ed.select_rpms(["quorate-extra"], pulls, cipher_allowed=False)
+    assert "quorate-cipher" in names(ed.select_rpms(["quorate-cipher"], BUILT, cipher_allowed=True))
+
+
+def test_repo_roots_and_with_cipher():
+    p = plan("consumer-server")
+    roots = ed.repo_roots(p)
+    assert "quorate-os" in roots and "quorate-release-consumer-server" in roots and "quorate-logos" in roots
+    assert not [r for r in roots if r.startswith(("@", "-"))] and "quorate-cipher" not in roots
+    assert "quorate-cipher" in ed.repo_roots(p, with_cipher=True)
+
+
+@pytest.mark.skipif(not shutil.which("rpmspec"), reason="rpmspec (rpm-build) is not installed")
+@pytest.mark.parametrize("arch", ["x86_64", "aarch64"])
+@pytest.mark.parametrize("offline", [False, True])
+def test_each_image_repository(arch, offline, capsys):
+    """What each image's Quorate repository holds, from rpms/*.spec as rpmspec reads them for the base (printed with
+    pytest -s): the edition's own identity, logos and desktop, CIPHER only on DOD, nothing of the other editions."""
+    specs = {base: ed.spec_packages(base) for base in ("fedora", "el")}
+    for edition in EDITIONS:
+        p = plan(edition, arch, offline)
+        picked = ed.image_repo(p, specs[p["base"]["base"]])
+        names = [r["name"] for r in picked]
+        with capsys.disabled():
+            print(f"\n{edition} {arch}{' offline' if offline else ''}: {' '.join(names)}")
+        family, desktop = edition.split("-")
+        assert [n for n in names if n.startswith("quorate-release-")] == [f"quorate-release-{edition}"]
+        assert {"quorate-os", "quorate-release", "quorate-cockpit-branding"} <= set(names)
+        assert ("quorate-logos-dod" in names) == (family == "dod") and ("quorate-logos" in names) == (family != "dod")
+        assert ("quorate-cipher" in names) == (family == "dod")
+        assert ("quorate-desktop-consumer" in names) == (edition == "consumer-desktop")
+        assert ("quorate-desktop-dod" in names) == (edition == "dod-desktop")
+        assert ("quorate-notices" in names) == (family == "dod")
+        assert not [n for n in names if "debug" in n]
+        if family == "consumer":
+            assert "quorate-cipher" in [r["name"] for r in ed.image_repo(p, specs[p["base"]["base"]], with_cipher=True)]
 
 
 def test_the_master_script_dry_run(tmp_path):

@@ -9,7 +9,9 @@
 #     (its boot loader, kernel, initrd and install.img are the Master's own; the GRUB menu is replaced)
 #   * the AlmaLinux 10 installer of Quorate DOD Server: out/lorax-almalinux10-<arch>-dod-server/images/boot.iso
 #     (kernel, initrd, install.img at the medium's /images: FIPS mode checks that kernel; Fedora's go to /fedora/)
-#   * both Quorate repositories: out/repos/<base>-<arch>/quorate-repo -> /quorate-repo-fedora, /quorate-repo-el
+#   * both Quorate repositories -> /quorate-repo-fedora, /quorate-repo-el: from every package the base's last build
+#     made (out/repos/<base>-<arch>/all-rpms; older builds: quorate-repo), only the Quorate packages the base's two
+#     editions name and need (build/editions.py repo-select, review R1-012); CIPHER only with --with-cipher
 #   * the four editions' kickstarts (build/editions.py) -> /ks/<edition>.ks, with the Quorate repository path of
 #     their base on this medium
 #   * the Desktop editions use their base's Server installer with an updates image (/updates/<edition>.img) that
@@ -45,8 +47,11 @@ FED_TAG=fedora$(sed -n 's/^  release: *\([0-9]*\).*/\1/p' "$ROOT/editions/bases.
 EL_TAG=$(sed -n 's/^  vendor: *\([a-z]*\).*/\1/p' "$ROOT/editions/bases.yaml" | head -1)$(sed -n 's/^  major: *\([0-9]*\).*/\1/p' "$ROOT/editions/bases.yaml" | head -1)
 FED_ISO="$OUT/lorax-$FED_TAG-$ARCH-consumer-server/images/boot.iso"
 EL_ISO="$OUT/lorax-$EL_TAG-$ARCH-dod-server/images/boot.iso"
-FED_REPO="$OUT/repos/$FED_TAG-$ARCH/quorate-repo"
-EL_REPO="$OUT/repos/$EL_TAG-$ARCH/quorate-repo"
+# Where the base's packages come from: every package its last build made (all-rpms), or an older build's repository
+src_repo() { if [ -d "$OUT/repos/$1-$ARCH/all-rpms/repodata" ]; then echo "$OUT/repos/$1-$ARCH/all-rpms"
+             else echo "$OUT/repos/$1-$ARCH/quorate-repo"; fi; }
+FED_REPO=$(src_repo "$FED_TAG")
+EL_REPO=$(src_repo "$EL_TAG")
 # edition | base | name | installer folder on the medium ("" = the medium's root) | extra kernel arguments
 # The AlmaLinux installer sits at the medium's root (/images): in FIPS mode its initrd checks the kernel at
 # /run/install/repo/images/pxeboot/vmlinuz against the HMAC in its install.img (dracut fips.sh), so that path must be
@@ -86,14 +91,27 @@ chmod -R u+w "$WORK/el"
 ls -la "$WORK/el/images" "$WORK/el/images/pxeboot" | grep -E 'img|vmlinuz'
 
 step "The Quorate repositories and the kickstarts"
-cp -a "$FED_REPO" "$M/quorate-repo-fedora"
-cp -a "$EL_REPO" "$M/quorate-repo-el"
-# CIPHER is SEVA Innovations' proprietary software: on the Master only with --with-cipher (QUORATE_WITH_CIPHER=1, for
-# SEVA's own testing; such a medium is never published). Without it the DOD entries install without the CIPHER kit
-# package (the Control Center then asks for a kit).
+# Each base's repository holds only what its two editions name (and need), never debuginfo or the build's other
+# packages. CIPHER is SEVA Innovations' proprietary software: on the Master only with --with-cipher
+# (QUORATE_WITH_CIPHER=1, for SEVA's own testing; such a medium is never published). Without it the DOD entries
+# install without the CIPHER kit package (the Control Center then asks for a kit).
+pick() {   # pick SOURCE DEST EDITION...
+  local src=$1 dest=$2; shift 2
+  mkdir -p "$dest"
+  for ed in "$@"; do
+    ED repo-select "$ed" --arch "$ARCH" --rpms "$src" ${QUORATE_WITH_CIPHER:+--with-cipher} \
+      || fail "$ed: choosing its Quorate packages failed"
+  done | sort -u > "$WORK/pick.txt"
+  [ -n "${QUORATE_WITH_CIPHER:-}" ] || sed -i '/\/quorate-cipher-[^/]*$/d' "$WORK/pick.txt"
+  xargs -a "$WORK/pick.txt" -d '\n' cp -t "$dest/"
+  createrepo_c -q "$dest"
+  echo "  /$(basename "$dest") (from ${src#$OUT/}): $(ls "$dest" | grep -c '\.rpm$') packages"
+  ls "$dest" | grep '\.rpm$' | sed 's/^/    /'
+}
+pick "$FED_REPO" "$M/quorate-repo-fedora" consumer-server consumer-desktop
+pick "$EL_REPO" "$M/quorate-repo-el" dod-server dod-desktop
 if [ -z "${QUORATE_WITH_CIPHER:-}" ]; then
-  rm -f "$M"/quorate-repo-*/quorate-cipher-*.rpm
-  for r in "$M"/quorate-repo-*; do createrepo_c -q --update "$r" 2>/dev/null || createrepo_c -q "$r"; done
+  ! ls "$M"/quorate-repo-*/ | grep -q '^quorate-cipher-' || fail "the CIPHER package is on the medium"
   echo "  CIPHER: left out (--with-cipher to include it)"
 else
   echo "  CIPHER: included (--with-cipher): for SEVA Innovations' own use, never publish this medium"
@@ -107,7 +125,7 @@ echo "$EDITIONS" | while IFS='|' read -r ed base name dir args; do
 done
 
 step "Updates images: the Desktop editions' identity for their base's installer"
-for pair in consumer-desktop:"$FED_REPO" dod-desktop:"$EL_REPO"; do
+for pair in consumer-desktop:"$M/quorate-repo-fedora" dod-desktop:"$M/quorate-repo-el"; do
   ed=${pair%%:*}; repo=${pair#*:}
   rpm=$(ls "$repo"/quorate-release-"$ed"-[0-9]*.rpm | head -1)
   u="$WORK/u-$ed"; mkdir -p "$u"

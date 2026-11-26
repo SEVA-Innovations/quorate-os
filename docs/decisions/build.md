@@ -241,3 +241,14 @@ until U2's quorate-logos; "Installation Source" errors only because the test VM 
   Files over 4 GiB: mkksiso (lorax 40) switches xorriso to ISO level 3 by itself (`CheckBigFiles`). None of the
   offline builds was run in wave 3 (disk: ~15 GB free); `--offline --dry-run` and the unit tests cover the plan.
 
+* **What goes into an image's Quorate repository** (review R1-012): every build keeps everything it made in
+  `$OUT/repos/<base><release>-<arch>/all-rpms/` (never put on an image as it is; the Master and `tests/live/run.sh`
+  choose from it), and the image's `quorate-repo/` gets only the Quorate packages its edition names (the kickstart's
+  `%packages` and the installer's own packages) plus the Quorate packages those require (`build/editions.py
+  repo-select`; a requirement already met by a chosen package adds nothing, so only the edition's own
+  `quorate-release-<edition>`). So: no other edition's identity or desktop, no debuginfo, `quorate-cipher` only on
+  the DOD editions (or with `--with-cipher`); CIPHER pulled in by anything else is an error. The list is in
+  `$OUT/logs/quorate-repo-<edition>-<arch>.txt`; `editions.py repo-list EDITION` prints it from the specs (rpmspec)
+  without a build, and `tests/test_build_editions.py::test_each_image_repository` checks it for every edition, arch
+  and online/offline. A consumer build stops while `src/cipher/kit/*.zip` exists, unless `--allow-cipher-kit`
+  (CIPHER still stays off the image) or `--with-cipher` (SEVA's own images only).

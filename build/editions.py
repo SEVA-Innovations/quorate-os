@@ -9,6 +9,9 @@ installed system).
   editions.py plan EDITION --arch A [--offline] --out DIR
         everything the build needs: env.sh, plan.json, quorate.ks, repos/*.repo, lorax-repos/*.repo,
         packages.txt, excludes.txt, installer-adds.txt, stacks.txt, images.tsv
+  editions.py repo-select EDITION --arch A --rpms DIR [--plan plan.json] [--with-cipher]
+        the built packages (files in DIR) that go into the image's Quorate repository (R1-012)
+  editions.py repo-list EDITION --arch A [--with-cipher]   the same, from rpms/*.spec (rpmspec; no build)
   editions.py spec-sources SPEC                      the paths a spec's "# quorate-source:" line names
   editions.py spec-tar SPEC SOURCES_DIR              tar them into SOURCES_DIR/<spec name>-src.tar
   editions.py merge-comps OUT.xml IN.xml...          one comps file (package groups) from several repositories
@@ -647,6 +650,141 @@ def describe(plan: dict) -> str:
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------------------------- image repository
+# R1-012: an image's Quorate repository holds only the Quorate packages its edition names (the kickstart's packages
+# and the installer's), with the Quorate packages those need; never the rest of what the build made (the other
+# editions' identities and desktops, debuginfo, and CIPHER outside the editions that carry it).
+CIPHER_PACKAGE = "quorate-cipher"
+
+
+def repo_roots(plan: dict, with_cipher: bool = False) -> list[str]:
+    """The package names an edition's image asks for: its %packages lines (no groups, excludes or globs) and the
+    installer's own packages (lorax --installpkgs). CIPHER only where the edition names it, or with with_cipher."""
+    names = [p for p in list(plan["packages"]) + list(plan.get("installer_packages") or [])
+             if p and p[0] not in "@-" and not any(ch in p for ch in "*?[")]
+    if with_cipher:
+        names.append(CIPHER_PACKAGE)
+    return unique(names)
+
+
+def _debug_package(name: str) -> bool:
+    return name.endswith(("-debuginfo", "-debugsource")) or "-debuginfo-" in name
+
+
+def select_rpms(roots: list[str], rpms: list[dict], *, cipher_allowed: bool, where: str = "") -> list[dict]:
+    """The built packages an image's repository gets: those the roots name, then what they require among the built
+    packages, until nothing new is needed. `rpms` entries: {"name", "file", "provides", "requires"} (names only).
+    A requirement already met by a chosen package adds nothing (quorate-release-identity: the edition's own
+    identity package, not the other editions'). CIPHER pulled in where it is not allowed is an error."""
+    usable = [r for r in rpms if not _debug_package(r["name"])]
+    by_name: dict[str, list[dict]] = {}
+    by_provide: dict[str, list[dict]] = {}
+    for r in usable:
+        by_name.setdefault(r["name"], []).append(r)
+        for prov in [r["name"], *r.get("provides", [])]:
+            by_provide.setdefault(prov, []).append(r)
+    chosen: dict[str, dict] = {}
+    provided: set[str] = set()
+    why: dict[str, str] = {}
+
+    def take(r: dict, reason: str) -> None:
+        if r["file"] in chosen:
+            return
+        chosen[r["file"]] = r
+        why[r["file"]] = reason
+        provided.update([r["name"], *r.get("provides", [])])
+        queue.append(r)
+
+    queue: list[dict] = []
+    for name in roots:                      # named packages first, so their provides settle the shared ones
+        for r in by_name.get(name, []):
+            take(r, "named")
+    for name in roots:
+        if name not in by_name and name not in provided:
+            for r in by_provide.get(name, []):
+                take(r, f"provides {name}")
+    while queue:
+        r = queue.pop(0)
+        for req in r.get("requires", []):
+            if req in provided or req.startswith("rpmlib("):
+                continue
+            for cand in by_provide.get(req, []):
+                take(cand, f"{r['name']} requires {req}")
+    picked = sorted(chosen.values(), key=lambda r: r["name"])
+    if not cipher_allowed:
+        bad = [r for r in picked if r["name"] == CIPHER_PACKAGE]
+        if bad:
+            raise EditionError(f"{where or 'this image'}: {CIPHER_PACKAGE} would go into the image's repository "
+                               f"({why[bad[0]['file']]}), but this edition does not carry CIPHER (R1-012)")
+    for r in picked:
+        r["why"] = why[r["file"]]
+    return picked
+
+
+def rpm_headers(directory: Path) -> list[dict]:
+    """Name, provides and requires (names only) of every RPM file in a directory, read with rpm -qp."""
+    import subprocess
+    out = []
+    for f in sorted(directory.glob("*.rpm")):
+        res = subprocess.run(["rpm", "-qp", "--nosignature", "--nodigest", "--qf",
+                              "N %{NAME}\n[P %{PROVIDENAME}\n][R %{REQUIRENAME}\n]", str(f)],
+                             capture_output=True, text=True)
+        if res.returncode != 0:
+            raise EditionError(f"rpm -qp {f.name}: {res.stderr.strip()}")
+        info = {"name": "", "file": str(f), "provides": [], "requires": []}
+        for line in res.stdout.splitlines():
+            key, _, val = line.partition(" ")
+            if key == "N":
+                info["name"] = val
+            elif key == "P":
+                info["provides"].append(val)
+            elif key == "R":
+                info["requires"].append(val)
+        out.append(info)
+    return out
+
+
+def spec_packages(base: str, root: Path = ROOT, release: str | None = None) -> list[dict]:
+    """What rpms/*.spec make on a base (fedora or el), read with rpmspec (no build): the same shape as
+    rpm_headers(), with the package name as "file". For listings and tests; the build reads the real packages."""
+    import shutil
+    import subprocess
+    if not shutil.which("rpmspec"):
+        raise EditionError("rpmspec is not installed (rpm-build)")
+    if base == "el":
+        rel = release or "10.3"
+        rel = rel if "." in rel else f"{rel}.0"           # the spec's releasever_minor needs a minor version
+        defs = ["--undefine", "fedora", "--define", f"rhel {rel.split('.')[0]}", "--define", f"el_vendor_version {rel}"]
+    else:
+        rel = release or "45"
+        defs = ["--undefine", "rhel", "--define", f"fedora {rel}"]
+    defs += ["--define", f"quorate_version {version(root)}", "--define", "_sourcedir /nonexistent"]
+    out = []
+    for spec in sorted((root / "rpms").glob("*.spec")):
+        res = subprocess.run(["rpmspec", "-q", *defs, "--qf", "N %{NAME}\n[P %{PROVIDENAME}\n][R %{REQUIRENAME}\n]",
+                              str(spec)], capture_output=True, text=True)
+        if res.returncode != 0:
+            raise EditionError(f"rpmspec {spec.name}: {res.stderr.strip()}")
+        cur = None
+        for line in res.stdout.splitlines():
+            key, _, val = line.partition(" ")
+            if key == "N":
+                cur = {"name": val, "file": val, "provides": [], "requires": [], "spec": spec.name}
+                out.append(cur)
+            elif cur is not None and key == "P":
+                cur["provides"].append(val)
+            elif cur is not None and key == "R":
+                cur["requires"].append(val)
+    return out
+
+
+def image_repo(plan: dict, rpms: list[dict], with_cipher: bool = False) -> list[dict]:
+    """The packages of `rpms` that go into this plan's image repository."""
+    carries = CIPHER_PACKAGE in plan["packages"]
+    return select_rpms(repo_roots(plan, with_cipher), rpms, cipher_allowed=carries or with_cipher,
+                       where=f"{plan['edition']} {plan['arch']}{' offline' if plan['offline'] else ''}")
+
+
 # ---------------------------------------------------------------------------------------------- RPM sources
 def spec_sources(spec: Path) -> list[str]:
     """The repository paths named by a spec's first line: `# quorate-source: <path>[,<path>...]`."""
@@ -724,6 +862,15 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--fips-modules", choices=("current", "validated"))
         if name == "plan":
             p.add_argument("--out", required=True)
+    for name in ("repo-select", "repo-list"):
+        p = sub.add_parser(name)
+        p.add_argument("edition")
+        p.add_argument("--arch", default=os.uname().machine if os.uname().machine in ARCHES else "x86_64")
+        p.add_argument("--offline", action="store_true")
+        p.add_argument("--plan", help="plan.json made by `plan` (instead of merging the edition again)")
+        p.add_argument("--with-cipher", action="store_true")
+        if name == "repo-select":
+            p.add_argument("--rpms", required=True, help="the folder with every package the build made")
     p = sub.add_parser("spec-sources")
     p.add_argument("spec")
     p = sub.add_parser("spec-tar")
@@ -751,6 +898,17 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 write_plan(plan, Path(args.out))
                 print(describe(plan))
+            return 0
+        if args.cmd in ("repo-select", "repo-list"):
+            plan = (json.loads(Path(args.plan).read_text()) if args.plan
+                    else merge(args.edition, args.arch, args.offline, allow_missing=True))
+            if args.cmd == "repo-select":
+                for r in image_repo(plan, rpm_headers(Path(args.rpms)), args.with_cipher):
+                    print(r["file"])
+            else:
+                for r in image_repo(plan, spec_packages(plan["base"]["base"], release=plan["base"]["release"]),
+                                    args.with_cipher):
+                    print(f"{r['name']:36} {r['why']}")
             return 0
         if args.cmd == "spec-sources":
             print("\n".join(spec_sources(Path(args.spec))))

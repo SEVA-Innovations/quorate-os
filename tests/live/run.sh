@@ -58,7 +58,9 @@ run_base() {
   python3 "$ROOT/build/editions.py" plan "$edition" --arch x86_64 --out "$work/plan" > "$logs/plan.txt"
   # shellcheck disable=SC1091
   . "$work/plan/env.sh"
-  local repo="$OUT/repos/$BASE_TAG-x86_64/quorate-repo"
+  # every package the base's last build made (an image's own repository holds only its edition's: R1-012)
+  local repo="$OUT/repos/$BASE_TAG-x86_64/all-rpms"
+  [ -f "$repo/repodata/repomd.xml" ] || repo="$OUT/repos/$BASE_TAG-x86_64/quorate-repo"
   [ -f "$repo/repodata/repomd.xml" ] || die "no Quorate repository for $BASE_TAG at $repo (./build.sh --edition $edition [--dry-run])"
   local image=$CONTAINER
   [ "$base" = fedora ] && image=${QUORATE_LIVE_IMAGE_FEDORA:-$image}
@@ -154,6 +156,19 @@ PY
     x sh -c 'cat /var/log/quorate/setup.log 2>/dev/null | tail -200' > "$logs/setup.log" || :
     x sh -c 'nginx -t 2>&1; systemctl is-active nginx firewalld cockpit.socket' > "$logs/services.txt" 2>&1 || :
     sed 's/^/  /' "$logs/services.txt"
+    # passwd goes through PAM (pwquality, faillock, the compliance module's settings): it must not hang after the
+    # apply. A second throwaway account, a random password, a time limit; the account is removed again.
+    step "$edition ($base): passwd (PAM) after the apply"
+    local pw2 t0 rc
+    pw2="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)Bb2#"
+    x useradd -m quorate-pamtest 2>/dev/null || :
+    t0=$(date +%s)
+    set +e
+    printf '%s\n%s\n' "$pw2" "$pw2" | docker exec -i "$name" timeout 120 passwd quorate-pamtest > "$logs/passwd.txt" 2>&1
+    rc=$?
+    set -e
+    echo "passwd: exit $rc after $(( $(date +%s) - t0 )) s (124 = still running after 120 s)" | tee -a "$logs/passwd.txt" | sed 's/^/  /'
+    x userdel -r quorate-pamtest 2>/dev/null || :
   fi
 
   if [ "$base" = el ]; then

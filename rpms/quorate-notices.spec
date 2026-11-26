@@ -11,8 +11,9 @@ BuildArch:      noarch
 Source0:        %{name}-src.tar
 
 %description
-The notice texts Quorate DOD editions show before every sign-in: the Standard Mandatory DoD Notice and Consent
-Banner (word for word) and a CUI system-use notice for an organization's own systems (NIST SP 800-171 3.1.9).
+The notice texts Quorate DOD editions show before every sign-in: the
+Standard Mandatory DoD Notice and Consent Banner (word for word) and a CUI
+system-use notice for an organization's own systems (NIST SP 800-171 3.1.9).
 
 %prep
 %setup -q -c -T

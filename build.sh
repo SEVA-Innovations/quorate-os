@@ -9,6 +9,8 @@
 #   --no-nvidia      (offline) leave NVIDIA's driver out of the driver pack
 #   --with-cipher    put the CIPHER package (SEVA Innovations' proprietary kit) on a consumer image or the Master;
 #                    the DOD editions always carry it. Such an image is for SEVA's own use: never publish it
+#   --allow-cipher-kit  build a consumer image although a CIPHER kit is in src/cipher/kit/ (without the flag that
+#                    stops the build); CIPHER still stays off the image
 #   --dry-run        build the packages and check the package set (with --offline: print what the image would
 #                    carry), but make no image
 #   --reuse-lorax    keep the installer image of an earlier build of this edition (out/lorax-<base>-<arch>-<edition>):
@@ -36,6 +38,7 @@ while [ $# -gt 0 ]; do
     --offline) export QUORATE_OFFLINE=1 ;;
     --no-nvidia) export QUORATE_NO_NVIDIA=1 ;;
     --with-cipher) export QUORATE_WITH_CIPHER=1 ;;
+    --allow-cipher-kit) export QUORATE_ALLOW_CIPHER_KIT=1 ;;
     --dry-run) export QUORATE_DRY_RUN=1 ;;
     --reuse-lorax) export QUORATE_REUSE_LORAX=1 ;;
     --info) INFO=1 ;;
@@ -102,7 +105,8 @@ if [ "${ID:-}" = "$WANT_ID" ] && [ "${VERSION_ID%%.*}" = "$WANT_VERSION" ] \
    && { [ "$ARCH" = "$HOST_ARCH" ] || [ -n "${QUORATE_DRY_RUN:-}" ]; } \
    && [ -z "${QUORATE_USE_CONTAINER:-}" ]; then
   [ "$(id -u)" = 0 ] || exec sudo -E "$0" --edition "$EDITION" --arch "$ARCH" ${QUORATE_OFFLINE:+--offline} \
-                                ${QUORATE_DRY_RUN:+--dry-run} ${QUORATE_REUSE_LORAX:+--reuse-lorax} ${QUORATE_NO_NVIDIA:+--no-nvidia} ${QUORATE_WITH_CIPHER:+--with-cipher}
+                                ${QUORATE_DRY_RUN:+--dry-run} ${QUORATE_REUSE_LORAX:+--reuse-lorax} ${QUORATE_NO_NVIDIA:+--no-nvidia} ${QUORATE_WITH_CIPHER:+--with-cipher} \
+                                ${QUORATE_ALLOW_CIPHER_KIT:+--allow-cipher-kit}
   exec "$ROOT/build/inside.sh"
 fi
 engine=$(command -v docker || command -v podman || true)
@@ -123,7 +127,8 @@ if [ "$ARCH" != "$HOST_ARCH" ] && [ -z "${QUORATE_DRY_RUN:-}" ]; then
 fi
 for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY no_proxy NO_PROXY QUORATE_OFFLINE QUORATE_DRY_RUN \
          QUORATE_DOCKERHUB_MIRROR QUORATE_REUSE_LORAX QUORATE_REFRESH_IMAGES QUORATE_EDITION QUORATE_ARCH \
-         QUORATE_ALLOW_MISSING_FRAGMENTS QUORATE_EL_FIPS_MODULES QUORATE_NO_NVIDIA QUORATE_NO_DRIVER_PACK QUORATE_WITH_CIPHER; do
+         QUORATE_ALLOW_MISSING_FRAGMENTS QUORATE_EL_FIPS_MODULES QUORATE_NO_NVIDIA QUORATE_NO_DRIVER_PACK QUORATE_WITH_CIPHER \
+         QUORATE_ALLOW_CIPHER_KIT; do
   [ -n "${!v:-}" ] && args+=(-e "$v=${!v}")
 done
 if [ -n "${QUORATE_CA:-}" ]; then args+=(-v "$(realpath "$QUORATE_CA"):/quorate-ca.crt:ro" -e QUORATE_CA=/quorate-ca.crt); fi

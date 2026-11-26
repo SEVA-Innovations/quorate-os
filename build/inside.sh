@@ -5,6 +5,7 @@
 #   QUORATE_OUT (out/)  QUORATE_CA  QUORATE_DOCKERHUB_MIRROR  QUORATE_REFRESH_IMAGES=1  QUORATE_EL_FIPS_MODULES
 #   QUORATE_NO_NVIDIA=1 (offline: the driver pack without NVIDIA's driver)  QUORATE_NO_DRIVER_PACK=1
 #   QUORATE_WITH_CIPHER=1 (a consumer image with the CIPHER package; DOD images always have it)
+#   QUORATE_ALLOW_CIPHER_KIT=1 (a consumer build although src/cipher/kit/ holds a kit; CIPHER stays off the image)
 # The plan (packages, repositories, kickstart, stacks) comes from build/editions.py; this script only runs it:
 #   tools -> plan -> every spec in rpms/ -> Quorate repository -> dependency check -> [offline: every package and
 #   app image] -> installer image (lorax) -> Quorate-<version>-<edition>-<arch>[-offline].iso (mkksiso).
@@ -68,6 +69,14 @@ mapfile -t EXCL < "$PLAN/excludes.txt"
 mapfile -t ADDS < "$PLAN/installer-adds.txt"
 EXARGS=(); for e in "${EXCL[@]}"; do [ -n "$e" ] && EXARGS+=(--exclude="$e"); done
 TAG="$BASE_TAG-$ARCH"
+# CIPHER (SEVA Innovations' proprietary software) only goes on the media of the editions that carry it: the DOD
+# editions, or a consumer build made with --with-cipher (QUORATE_WITH_CIPHER=1) for SEVA's own use (review R1-012).
+# A consumer build next to a CIPHER kit in the tree stops, unless that is meant: --allow-cipher-kit
+# (QUORATE_ALLOW_CIPHER_KIT=1; the image still leaves CIPHER out) or --with-cipher.
+KITS=$( (ls "$ROOT"/src/cipher/kit/*.zip 2>/dev/null || true) | sed "s|$ROOT/||" | tr '\n' ' ')
+if [ "$FAMILY" != dod ] && [ -n "$KITS" ] && [ -z "${QUORATE_WITH_CIPHER:-}" ] && [ -z "${QUORATE_ALLOW_CIPHER_KIT:-}" ]; then
+  fail "a CIPHER kit is in the tree ($KITS) and $EDITION does not carry CIPHER: move the kit out of src/cipher/kit/, or build with --allow-cipher-kit (CIPHER stays off the image) or --with-cipher (SEVA's own images only, never published)"
+fi
 
 step "Quorate packages (every spec in rpms/)"
 TOP="$WORK/rpmbuild"
@@ -108,18 +117,17 @@ else
 fi
 REPO_PARENT="$OUT/repos/$TAG"
 REPO="$REPO_PARENT/quorate-repo"                 # added to the image as /quorate-repo
-rm -rf "$REPO" && mkdir -p "$REPO"
-# CIPHER (SEVA Innovations' proprietary software) only goes on the media of the editions that carry it: the DOD
-# editions, or a consumer build made with --with-cipher (QUORATE_WITH_CIPHER=1) for SEVA's own use. Never on a
-# consumer image by accident (review R1-012).
-WITH_CIPHER=
-{ [ "$FAMILY" = dod ] || [ -n "${QUORATE_WITH_CIPHER:-}" ]; } && WITH_CIPHER=1
-find "$TOP/RPMS" -name '*.rpm' ! -name 'quorate-cipher-*' -exec cp {} "$REPO/" \;
-if [ -n "$WITH_CIPHER" ]; then
-  find "$TOP/RPMS" -name 'quorate-cipher-*.rpm' -exec cp {} "$REPO/" \;
-elif ls "$ROOT"/src/cipher/kit/CIPHER-*.zip >/dev/null 2>&1; then
-  echo "Note: a CIPHER kit is in src/cipher/kit/, but $EDITION is built without it (--with-cipher to include it)"
-fi
+# Every package this build made, for the Master and the live test to choose from; never put on an image as it is.
+ALL_RPMS="$REPO_PARENT/all-rpms"
+rm -rf "$REPO" "$ALL_RPMS" && mkdir -p "$REPO" "$ALL_RPMS"
+find "$TOP/RPMS" -name '*.rpm' -exec cp {} "$ALL_RPMS/" \;
+createrepo_c -q "$ALL_RPMS"
+# The image's repository: only the Quorate packages the edition names (and the Quorate packages they need); not the
+# other editions' identities or desktops, no debuginfo, CIPHER only where the edition carries it (review R1-012).
+python3 "$ROOT/build/editions.py" repo-select "$EDITION" --arch "$ARCH" --plan "$PLAN/plan.json" \
+  ${QUORATE_WITH_CIPHER:+--with-cipher} --rpms "$ALL_RPMS" > "$WORK/image-rpms.txt" \
+  || fail "choosing the image's Quorate packages failed"
+xargs -a "$WORK/image-rpms.txt" -d '\n' cp -t "$REPO/"
 if [ -n "$GENERIC_LOGOS_FROM_FEDORA" ] && ! ls "$REPO" | grep -qE '^quorate-logos-'; then
   # No logos without marks on EL: Fedora's generic-logos (noarch), checked against Fedora's keys.
   step "generic-logos from Fedora $FEDORA_RELEASE (no quorate-logos for $BASE_TAG yet)"
@@ -138,7 +146,7 @@ if [ -n "$GENERIC_LOGOS_FROM_FEDORA" ] && ! ls "$REPO" | grep -qE '^quorate-logo
     || fail "generic-logos from Fedora: signature check failed"
 fi
 createrepo_c -q "$REPO"
-ls -1 "$REPO"/*.rpm | sed "s|$OUT/||"
+ls -1 "$REPO"/*.rpm | sed "s|$OUT/||" | tee "$OUT/logs/quorate-repo-$EDITION-$ARCH.txt"
 
 step "Check that the edition's package set resolves ($BASE_TAG, $ARCH)"
 LOG="$OUT/logs/resolve-$EDITION-$ARCH.log"
