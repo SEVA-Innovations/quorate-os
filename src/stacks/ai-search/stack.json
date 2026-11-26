@@ -1,0 +1,14 @@
+{
+  "id": "ai-search",
+  "title": "AI: web search",
+  "about": "SearXNG and the agents' web tool",
+  "group": "AI",
+  "module": "ai",
+  "editions": ["consumer-server", "consumer-desktop"],
+  "default": false,
+  "required": false,
+  "arch": ["x86_64", "aarch64"],
+  "gpu": "none",
+  "order": 66,
+  "services": []
+}

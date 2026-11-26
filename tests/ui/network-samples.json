@@ -1,0 +1,930 @@
+{
+ "consumer": {
+  "devices": [
+   {
+    "address": "100.101.12.9",
+    "id": "ts:n1",
+    "kind": "phone",
+    "last_seen": null,
+    "name": "Jim's iPhone",
+    "online": true,
+    "owner": "jim",
+    "via": "tailscale"
+   },
+   {
+    "address": "100.101.12.11",
+    "id": "ts:n2",
+    "kind": "laptop",
+    "last_seen": "2026-11-25T21:04:00Z",
+    "name": "Work laptop",
+    "online": false,
+    "owner": "jim",
+    "via": "tailscale"
+   },
+   {
+    "address": "100.101.12.14",
+    "id": "ts:n3",
+    "kind": "phone",
+    "last_seen": null,
+    "name": "Aroha's Pixel",
+    "online": true,
+    "owner": "aroha",
+    "via": "tailscale"
+   },
+   {
+    "address": "192.168.1.50",
+    "id": "lan:aa:bb:cc:00:00:01",
+    "kind": "tv",
+    "last_seen": null,
+    "name": "Lounge TV",
+    "online": true,
+    "owner": "aroha",
+    "via": "lan"
+   },
+   {
+    "address": "",
+    "id": "tailscale-mia-ipad-1a2b",
+    "kind": "phone",
+    "last_seen": null,
+    "name": "Mia's iPad",
+    "online": false,
+    "owner": "mia",
+    "pending": true,
+    "via": "tailscale"
+   },
+   {
+    "address": "100.101.12.20",
+    "id": "ts:n5",
+    "kind": "laptop",
+    "last_seen": "2026-11-12T08:30:00Z",
+    "name": "Bach",
+    "online": false,
+    "owner": "mia",
+    "via": "tailscale"
+   }
+  ],
+  "enroll": {
+   "message": "Install Tailscale on the device, open it and sign in with the account this server uses. The device shows up here once it is in.",
+   "ok": true,
+   "qr": "https://tailscale.com/download",
+   "qr_label": "Scan on the device",
+   "url": "https://tailscale.com/download",
+   "values": {
+    "expires_at": null
+   }
+  },
+  "methods": [
+   "tailscale"
+  ],
+  "people": [
+   {
+    "name": "Jim",
+    "username": "jim"
+   },
+   {
+    "name": "Aroha",
+    "username": "aroha"
+   },
+   {
+    "name": "Mia",
+    "username": "mia"
+   }
+  ],
+  "status": {
+   "firewall": {
+    "admin_subnets": [
+     "192.168.1.0/24"
+    ],
+    "default_zone": "quorate-lan",
+    "egress": "off",
+    "firewalld": {
+     "installed": true,
+     "running": true,
+     "version": "2.5.2"
+    },
+    "guard_ports": [
+     3000,
+     3001,
+     5001,
+     6767,
+     7878,
+     8080,
+     8081,
+     8082,
+     8083,
+     8084,
+     8200,
+     8443,
+     8888,
+     8950,
+     8960,
+     8989,
+     9443,
+     9696
+    ],
+    "log_denied": "off",
+    "management": "lan",
+    "notes": [],
+    "pending": null,
+    "policies": [],
+    "profile": "home",
+    "requests": {
+     "gateway": [
+      "http",
+      "https"
+     ]
+    },
+    "strict_forward_ports": false,
+    "zones": [
+     {
+      "interfaces": [
+       "eno1"
+      ],
+      "name": "quorate-lan",
+      "ports": [],
+      "services": [
+       "http",
+       "https",
+       "dns",
+       "dhcp",
+       "plex",
+       "ssh",
+       "cockpit",
+       "mdns",
+       "dhcpv6-client"
+      ],
+      "short": "Quorate home network",
+      "sources": [],
+      "target": "default"
+     },
+     {
+      "interfaces": [
+       "tailscale0"
+      ],
+      "name": "quorate-remote",
+      "ports": [],
+      "services": [
+       "http",
+       "https",
+       "dns",
+       "plex",
+       "ssh",
+       "cockpit"
+      ],
+      "short": "Quorate remote devices",
+      "sources": [],
+      "target": "default"
+     }
+    ]
+   },
+   "network": {
+    "address": "192.168.1.10",
+    "controls": [],
+    "dhcp": {
+     "enabled": true,
+     "interface": "eno1",
+     "leases": 0,
+     "range": "100-199",
+     "reservations": 1
+    },
+    "dns": {
+     "address": "192.168.1.10",
+     "enabled": true,
+     "records": [
+      {
+       "address": "192.168.1.10",
+       "name": "adguard.quorate.home.arpa",
+       "source": "network"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "auth.quorate.home.arpa",
+       "source": "identity"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "bazarr.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "chat.quorate.home.arpa",
+       "source": "ai"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "crafty.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "dockge.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "dozzle.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "duplicati.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "filebrowser.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "headscale.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "homepage.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "jellyfin.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "plex.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "portainer.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "prowlarr.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "qbittorrent.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "quorate.home.arpa",
+       "source": "server"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "quorate.quorate.home.arpa",
+       "source": "server"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "radarr.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "romm.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "sabnzbd.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "scrutiny.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "seerr.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "sonarr.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "tdarr.quorate.home.arpa",
+       "source": "apps"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "uptime.quorate.home.arpa",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "vault.quorate.home.arpa",
+       "source": "vault"
+      }
+     ],
+     "running": true,
+     "server": "adguard",
+     "url": "https://adguard.quorate.home.arpa"
+    },
+    "domain": "quorate.home.arpa",
+    "gateway": "192.168.1.1",
+    "interfaces": [
+     {
+      "addresses": [
+       "192.168.1.10/24"
+      ],
+      "connection": "Wired connection 1",
+      "mac": "a8:a1:59:00:00:01",
+      "name": "eno1",
+      "state": "connected",
+      "type": "ethernet"
+     },
+     {
+      "addresses": [],
+      "connection": "--",
+      "mac": "a8:a1:59:00:00:02",
+      "name": "enp2s0",
+      "state": "disconnected",
+      "type": "ethernet"
+     }
+    ],
+    "lan": {
+     "address": "192.168.1.10",
+     "gateway": "192.168.1.1",
+     "interface": "eno1",
+     "network": "192.168.1.0/24"
+    },
+    "mode": "keep",
+    "pending": null,
+    "pendings": [],
+    "resolvers": [
+     "192.168.1.1"
+    ],
+    "router": {
+     "enabled": false,
+     "ipv6": "off",
+     "lan": "enp2s0",
+     "lan_address": "192.168.50.1/24",
+     "wan": "eno1"
+    },
+    "vpn": {
+     "active": false,
+     "available": true,
+     "devices": [],
+     "enabled": false,
+     "endpoint": "nz87.vpn.example.net:51820",
+     "imported": true,
+     "kill_switch": true,
+     "route": "server"
+    }
+   },
+   "remote-access": {
+    "ca_url": "http://192.168.1.10/quorate-ca.crt",
+    "devices": 6,
+    "domain": "quorate.home.arpa",
+    "headscale": {
+     "enabled": false,
+     "oidc": false,
+     "relay": "public",
+     "running": false,
+     "url": "https://headscale.quorate.home.arpa"
+    },
+    "lan": {
+     "address": "192.168.1.10",
+     "gateway": "192.168.1.1",
+     "interface": "eno1",
+     "network": "192.168.1.0/24"
+    },
+    "method": "tailscale",
+    "methods": [
+     "tailscale"
+    ],
+    "overlay": "tailscale",
+    "provider": "tailscale",
+    "tailscale": {
+     "auth_url": "",
+     "installed": true,
+     "ips": [
+      "100.101.12.7"
+     ],
+     "name": "quorate.tail1a2b.ts.net",
+     "state": "Running"
+    }
+   },
+   "state": {
+    "firewall": {
+     "enabled": true
+    },
+    "network": {
+     "enabled": true
+    },
+    "remote-access": {
+     "enabled": true
+    }
+   }
+  }
+ },
+ "dod": {
+  "devices": [
+   {
+    "address": "10.250.0.10",
+    "id": "ipsec-j-rivera-field-laptop-0a1b",
+    "kind": "laptop",
+    "last_seen": null,
+    "name": "Field laptop",
+    "online": true,
+    "owner": "j.rivera",
+    "via": "ipsec"
+   },
+   {
+    "address": "",
+    "id": "ipsec-j-rivera-phone-77c2",
+    "kind": "phone",
+    "last_seen": "2026-11-25T14:10:00Z",
+    "name": "Duty phone",
+    "online": false,
+    "owner": "j.rivera",
+    "via": "ipsec"
+   },
+   {
+    "address": "10.250.0.11",
+    "id": "ipsec-s-patel-analyst-ws-19f0",
+    "kind": "laptop",
+    "last_seen": null,
+    "name": "Analyst workstation",
+    "online": true,
+    "owner": "s.patel",
+    "via": "ipsec"
+   }
+  ],
+  "enroll": {
+   "message": "Install this server's certificate first (the code), then the profile for the device: iPhone/iPad/Mac the .mobileconfig, Android the .sswan (strongSwan app), others the .p12. The password opens the profile once.",
+   "ok": true,
+   "qr": "http://192.168.1.10/quorate-ca.crt",
+   "qr_label": "Trust this server first",
+   "secret": "kR3-v9Qm-7TzP",
+   "secret_label": "Profile password",
+   "url": "http://192.168.1.10/quorate-ca.crt",
+   "values": {
+    "expires_at": "2027-12-28T10:00:00Z",
+    "files": [
+     {
+      "name": "field-tablet.p12",
+      "path": "/var/lib/quorate/devices/x/field-tablet.p12"
+     },
+     {
+      "name": "field-tablet.sswan",
+      "path": "/var/lib/quorate/devices/x/field-tablet.sswan"
+     },
+     {
+      "name": "field-tablet.mobileconfig",
+      "path": "/var/lib/quorate/devices/x/field-tablet.mobileconfig"
+     }
+    ]
+   }
+  },
+  "methods": [
+   "ipsec"
+  ],
+  "people": [
+   {
+    "name": "J. Rivera",
+    "username": "j.rivera"
+   },
+   {
+    "name": "S. Patel",
+    "username": "s.patel"
+   }
+  ],
+  "status": {
+   "firewall": {
+    "admin_subnets": [
+     "192.168.1.0/24"
+    ],
+    "controls": [
+     {
+      "detail": "firewalld running; default zone drop; zones quorate-cui: eno1 (DROP); quorate-admin: 192.168.1.0/24 (DROP); quorate-vpn: 10.250.0.0/24 (DROP).",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.13.1",
+      "state": "met",
+      "title": "Boundary protection"
+     },
+     {
+      "detail": "Inbound default-deny (zone targets DROP), permitted by exception: http, https, dns, ipsec. Outgoing connections limited to an allow list.",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.13.6",
+      "state": "met",
+      "title": "Deny by default"
+     },
+     {
+      "detail": "Only the services of enabled Quorate modules are open: http, https, dns, ipsec.",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.4.7",
+      "state": "met",
+      "title": "Only needed ports and services"
+     },
+     {
+      "detail": "Cockpit and SSH answer only from the administrator networks 192.168.1.0/24 (zone quorate-admin).",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.13.3",
+      "state": "met",
+      "title": "Management separated"
+     },
+     {
+      "detail": "Denied packets are logged (firewalld LogDenied=unicast) to the system journal; reviewing them is the organisation's.",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.14.6",
+      "state": "partial",
+      "title": "Traffic monitored"
+     },
+     {
+      "detail": "Firewall denials are recorded in the journal (kernel log); retention is set by the audit settings (compliance).",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.3.1",
+      "state": "partial",
+      "title": "Audit records"
+     },
+     {
+      "detail": "This server connects out only to 1 update address (repo.almalinux.org), its own networks, DNS and NTP; containers are not covered by this list.",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.1.20",
+      "state": "met",
+      "title": "External connections"
+     },
+     {
+      "detail": "CUI services answer only in the CUI zone; no separate enclave VLAN.",
+      "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+      "id": "3.1.3",
+      "state": "partial",
+      "title": "CUI flow"
+     }
+    ],
+    "default_zone": "drop",
+    "egress": "allowlist",
+    "firewalld": {
+     "installed": true,
+     "running": true,
+     "version": "2.4.3"
+    },
+    "guard_ports": [],
+    "log_denied": "unicast",
+    "management": "subnet",
+    "notes": [],
+    "pending": {
+     "action": "confirm",
+     "deadline": 1795706393,
+     "module": "firewall",
+     "reach": [],
+     "reason": "Firewall: Control Center and SSH only from 192.168.1.0/24",
+     "revert_action": "revert",
+     "seconds_left": 118
+    },
+    "policies": [
+     {
+      "egress": [
+       "quorate-cui"
+      ],
+      "ingress": [
+       "quorate-vpn"
+      ],
+      "name": "quorate-vpn-cui",
+      "short": "IPsec devices to the CUI network",
+      "target": "ACCEPT"
+     },
+     {
+      "egress": [
+       "ANY"
+      ],
+      "ingress": [
+       "quorate-vpn"
+      ],
+      "name": "quorate-vpn-out",
+      "short": "No split tunnelling",
+      "target": "REJECT"
+     },
+     {
+      "egress": [
+       "ANY"
+      ],
+      "ingress": [
+       "HOST"
+      ],
+      "name": "quorate-egress",
+      "short": "Outgoing allow-list",
+      "target": "REJECT"
+     }
+    ],
+    "profile": "nist",
+    "requests": {
+     "gateway": [
+      "http",
+      "https"
+     ]
+    },
+    "strict_forward_ports": true,
+    "zones": [
+     {
+      "interfaces": [
+       "eno1"
+      ],
+      "name": "quorate-cui",
+      "ports": [],
+      "services": [
+       "http",
+       "https",
+       "dns",
+       "ipsec"
+      ],
+      "short": "Quorate CUI network",
+      "sources": [],
+      "target": "DROP"
+     },
+     {
+      "interfaces": [],
+      "name": "quorate-admin",
+      "ports": [],
+      "services": [
+       "http",
+       "https",
+       "dns",
+       "ipsec",
+       "ssh",
+       "cockpit"
+      ],
+      "short": "Quorate administrators",
+      "sources": [
+       "192.168.1.0/24"
+      ],
+      "target": "DROP"
+     },
+     {
+      "interfaces": [],
+      "name": "quorate-vpn",
+      "ports": [],
+      "services": [
+       "http",
+       "https",
+       "dns",
+       "ipsec"
+      ],
+      "short": "Quorate IPsec devices",
+      "sources": [
+       "10.250.0.0/24"
+      ],
+      "target": "DROP"
+     }
+    ]
+   },
+   "network": {
+    "address": "192.168.1.10",
+    "controls": [],
+    "dhcp": {
+     "enabled": false,
+     "interface": "eno1",
+     "leases": 0,
+     "range": "",
+     "reservations": 0
+    },
+    "dns": {
+     "address": "192.168.1.10",
+     "enabled": true,
+     "records": [
+      {
+       "address": "192.168.1.10",
+       "name": "auth.quorate.internal",
+       "source": "identity"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "chat.quorate.internal",
+       "source": "ai"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "dockge.quorate.internal",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "dozzle.quorate.internal",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "duplicati.quorate.internal",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "filebrowser.quorate.internal",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "homepage.quorate.internal",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "portainer.quorate.internal",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "quorate.internal",
+       "source": "server"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "quorate.quorate.internal",
+       "source": "server"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "scrutiny.quorate.internal",
+       "source": "stacks"
+      },
+      {
+       "address": "192.168.1.10",
+       "name": "uptime.quorate.internal",
+       "source": "stacks"
+      }
+     ],
+     "running": true,
+     "server": "unbound",
+     "url": null
+    },
+    "domain": "quorate.internal",
+    "gateway": "192.168.1.1",
+    "interfaces": [
+     {
+      "addresses": [
+       "192.168.1.10/24"
+      ],
+      "connection": "Wired connection 1",
+      "mac": "a8:a1:59:00:00:01",
+      "name": "eno1",
+      "state": "connected",
+      "type": "ethernet"
+     },
+     {
+      "addresses": [],
+      "connection": "--",
+      "mac": "a8:a1:59:00:00:02",
+      "name": "enp2s0",
+      "state": "disconnected",
+      "type": "ethernet"
+     }
+    ],
+    "lan": {
+     "address": "192.168.1.10",
+     "gateway": "192.168.1.1",
+     "interface": "eno1",
+     "network": "192.168.1.0/24"
+    },
+    "mode": "keep",
+    "pending": {
+     "action": "confirm",
+     "deadline": 1795706393,
+     "module": "firewall",
+     "reach": [],
+     "reason": "Firewall: Control Center and SSH only from 192.168.1.0/24",
+     "revert_action": "revert",
+     "seconds_left": 118
+    },
+    "pendings": [
+     {
+      "action": "confirm",
+      "deadline": 1795706393,
+      "module": "firewall",
+      "reach": [],
+      "reason": "Firewall: Control Center and SSH only from 192.168.1.0/24",
+      "revert_action": "revert",
+      "seconds_left": 118
+     }
+    ],
+    "resolvers": [
+     "192.168.1.1"
+    ],
+    "router": {
+     "enabled": false,
+     "ipv6": "off",
+     "lan": "enp2s0",
+     "lan_address": "192.168.50.1/24",
+     "wan": "eno1"
+    },
+    "vpn": {
+     "available": false
+    }
+   },
+   "remote-access": {
+    "ca_url": "http://192.168.1.10/quorate-ca.crt",
+    "controls": [
+     {
+      "detail": "Remote sessions are IPsec only, per device certificate (0 devices); connected devices are listed on the Devices page and logged by libreswan in the journal. Reviewing them is the organisation's.",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.1.12",
+      "state": "partial",
+      "title": "Remote access monitored"
+     },
+     {
+      "detail": "IKEv2 with aes256-sha2_384;dh20,aes128-sha2_256;dh19 / ESP aes256_gcm16,aes128_gcm16 (FIPS-approved), ECDSA certificates.",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.1.13",
+      "state": "met",
+      "title": "Remote access encrypted"
+     },
+     {
+      "detail": "All remote access terminates at this server's IPsec gateway (zone quorate-vpn).",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.1.14",
+      "state": "met",
+      "title": "Remote access through managed points"
+     },
+     {
+      "detail": "The server offers only 0.0.0.0/0 and refuses narrower traffic selectors (narrowing=no), so a connected device cannot split its traffic; the firewall lets tunnelled traffic reach only the CUI network (policies quorate-vpn-cui / quorate-vpn-out).",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.13.7",
+      "state": "met",
+      "title": "No split tunnelling"
+     },
+     {
+      "detail": "Remote traffic is encrypted with IPsec ESP AES-GCM; app traffic with TLS 1.2/1.3 at the gateway.",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.13.8",
+      "state": "met",
+      "title": "Encrypted in transit"
+     },
+     {
+      "detail": "FIPS mode is on: libreswan uses the system's NSS/OpenSSL FIPS providers. Whether those binaries are the CMVP-validated ones is shown by the compliance page.",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.13.11",
+      "state": "partial",
+      "title": "FIPS-validated cryptography"
+     },
+     {
+      "detail": "IKEv2 peers authenticate with certificates from this server's CA (ECDSA P-256, name-constrained); removed devices are revoked (CRL in libreswan's NSS).",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.13.15",
+      "state": "met",
+      "title": "Session authenticity"
+     },
+     {
+      "detail": "Each remote device is identified by its own certificate before it connects.",
+      "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+      "id": "3.5.2",
+      "state": "met",
+      "title": "Authenticated before access"
+     }
+    ],
+    "devices": 3,
+    "domain": "quorate.internal",
+    "ipsec": {
+     "certificate_expires": "2027-12-28T15:17:54Z",
+     "enabled": true,
+     "name": "vpn.quorate.internal",
+     "pool": "10.250.0.0/24",
+     "public": "vpn.example.mil",
+     "running": true
+    },
+    "lan": {
+     "address": "192.168.1.10",
+     "gateway": "192.168.1.1",
+     "interface": "eno1",
+     "network": "192.168.1.0/24"
+    },
+    "method": "ipsec",
+    "methods": [
+     "ipsec"
+    ],
+    "overlay": "none",
+    "provider": "ipsec",
+    "tailscale": {
+     "auth_url": "",
+     "installed": true,
+     "ips": [
+      "100.101.12.7"
+     ],
+     "name": "quorate.tail1a2b.ts.net",
+     "state": "Running"
+    }
+   },
+   "state": {
+    "firewall": {
+     "enabled": true
+    },
+    "network": {
+     "enabled": true
+    },
+    "remote-access": {
+     "enabled": true
+    }
+   }
+  }
+ }
+}

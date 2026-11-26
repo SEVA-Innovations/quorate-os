@@ -1,0 +1,18 @@
+{
+  "id": "ai-vllm",
+  "title": "AI: vLLM (NVIDIA)",
+  "about": "Hugging Face models as they are, on the NVIDIA GPU (NVIDIA's container on the GB10)",
+  "group": "AI",
+  "module": "ai",
+  "editions": ["consumer-server", "consumer-desktop", "dod-server", "dod-desktop"],
+  "default": false,
+  "required": false,
+  "arch": ["x86_64", "aarch64"],
+  "gpu": "required",
+  "order": 64,
+  "secrets": {"VLLM_API_KEY": 32},
+  "env": {"COMPOSE_PROFILES": "upstream"},
+  "services": [
+    {"name": "vLLM", "container": "ai-vllm-ngc", "about": "vLLM (only through the AI endpoint)", "homepage": false}
+  ]
+}

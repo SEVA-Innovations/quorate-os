@@ -1,0 +1,52 @@
+{
+ "ok": true,
+ "values": {
+  "changes": [
+   {
+    "detail": "Directory, Kerberos (realm QUORATE.INTERNAL) and its own certificate authority, from the base system's packages. About 2 GB of memory.",
+    "icon": "server",
+    "title": "FreeIPA runs on this server"
+   },
+   {
+    "detail": "FreeIPA's names (quorate.quorate.internal, ipa-ca.quorate.internal) go straight to its own web server; every app keeps its address through the gateway.",
+    "icon": "waypoints",
+    "title": "Port 443 is shared"
+   },
+   {
+    "detail": "Kerberos and LDAP records (SRV) next to the app names, or a list to add to your DNS.",
+    "icon": "globe",
+    "title": "DNS names for the directory"
+   },
+   {
+    "detail": "Kerberos 88 and 464, LDAP 389 and 636 for the computers that join.",
+    "icon": "ethernet-port",
+    "title": "New ports on the network"
+   },
+   {
+    "detail": "SSSD adds the directory's people next to the local accounts (those keep working), with home folders made at the first sign-in; sudo rules come from the directory.",
+    "icon": "users-round",
+    "title": "Directory accounts sign in here"
+   },
+   {
+    "detail": "Accounts (Keycloak) reads the directory: the same user name and password in every app; groups map by name (quorate-admins, quorate-users, ...).",
+    "icon": "key-round",
+    "title": "Web sign-in uses the directory"
+   },
+   {
+    "detail": "The People page adds people, groups and one-time passwords in FreeIPA.",
+    "icon": "user-plus",
+    "title": "People are added in the directory"
+   },
+   {
+    "detail": "A certificate mapping rule; the card authorities stay in /etc/sssd/pki/sssd_auth_ca_db.pem (DOD Desktop: Smart card).",
+    "icon": "id-card",
+    "title": "Smart cards sign in directory accounts"
+   },
+   {
+    "detail": "/etc/sssd/conf.d/60-quorate-directory.conf; authselect keeps its smart card, faillock and history features; /etc/nginx/quorate-stream.d/directory.conf and FreeIPA's httpd on 127.0.0.1:8981. Everything is undone when it is switched off.",
+    "icon": "file-text",
+    "title": "Files Quorate writes"
+   }
+  ]
+ }
+}

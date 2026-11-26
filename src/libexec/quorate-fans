@@ -1,0 +1,13 @@
+#!/usr/bin/python3
+"""Quiet fans: channels | on | off | restore | run (quorate-fans.service). The work is in quorate.fans."""
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.realpath(__file__))
+_CHECKOUT = os.path.dirname(_HERE)
+sys.path.insert(0, _CHECKOUT if os.path.isfile(os.path.join(_CHECKOUT, "quorate", "__init__.py"))
+                else "/usr/lib/quorate/python")
+
+if __name__ == "__main__":
+    from quorate.fans import main
+    sys.exit(main(sys.argv[1:]))

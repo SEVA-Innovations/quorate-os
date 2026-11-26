@@ -1,0 +1,5 @@
+Quorate OS is made of free and open source software. Each package carries its own licence (see the package's
+licence files under /usr/share/licenses). Quorate's own files are under the MIT licence.
+
+Quorate OS on the EL base is built from AlmaLinux OS or Rocky Linux packages. It is not made, supported or
+endorsed by the AlmaLinux OS Foundation, the Rocky Enterprise Software Foundation or Red Hat.

@@ -1,0 +1,3360 @@
+{
+ "revision": "NIST SP 800-171 Revision 2",
+ "generated_at": "2026-11-26T17:46:43Z",
+ "edition": "dod-desktop",
+ "hostname": "quorate",
+ "summary": {
+  "total": 110,
+  "met": 36,
+  "partial": 39,
+  "org": 34,
+  "not_met": 1,
+  "organisation": 34,
+  "poam": [
+   "3.13.11"
+  ],
+  "poam_ineligible": [],
+  "points_lost_on_machine": 3,
+  "system": 76,
+  "score": 33,
+  "sentence": "36 of 110 requirements met by Quorate (34 are your organisation's)",
+  "claims_at": "2026-11-26T17:46:43Z"
+ },
+ "rows": [
+  {
+   "id": "3.1.1",
+   "cmmc": "AC.L2-3.1.1",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "basic",
+   "text": "Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Every sign-in needs a personal account. No accounts or passwords are preset; root cannot sign in over the network. People and their groups are managed in Control Center > People.",
+   "org": "Decide who is authorized and keep the People list current. Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.2",
+   "cmmc": "AC.L2-3.1.2",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "basic",
+   "text": "Limit system access to the types of transactions and functions that authorized users are permitted to execute.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Groups limit what each person can do (quorate-admins, quorate-users, cui-users, auditors, CIPHER roles); only administrators reach the Control Center; SELinux confines every system service.",
+   "org": "Decide which groups each person needs. Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "source": "compliance",
+     "check": "selinux",
+     "title": "SELinux enforcing",
+     "state": "met",
+     "detail": "SELinux is enforcing (targeted policy).",
+     "evidence": "getenforce"
+    },
+    {
+     "source": "files",
+     "check": null,
+     "title": "Group folders",
+     "state": "met",
+     "detail": "Each group folder opens only for its group's members (web, WebDAV and SMB).",
+     "evidence": "/srv/files/groups; /srv/appdata/files/provision/provision.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.3",
+   "cmmc": "AC.L2-3.1.3",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Control the flow of CUI in accordance with approved authorizations.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "The firewall only lets in the services you turn on; CUI folders are limited to their groups; DOD editions have no cloud, streaming or download apps.",
+   "org": "Define the approved flows of CUI (who may send it where) and keep them in the SSP.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    },
+    {
+     "source": "compliance",
+     "check": "least_functionality",
+     "title": "Least functionality",
+     "state": "met",
+     "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+     "evidence": "Control Center > Apps"
+    },
+    {
+     "source": "files",
+     "check": null,
+     "title": "CUI folders by group",
+     "state": "met",
+     "detail": "CUI stays in the folders of the groups allowed to see it; public sharing links are off.",
+     "evidence": "/srv/appdata/files/provision/provision.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.4",
+   "cmmc": "AC.L2-3.1.4",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Separate the duties of individuals to reduce the risk of malevolent activity without collusion.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "Separate groups for administrators and auditors make separation of duties possible.",
+   "org": "Assign duties so no one person can misuse the system alone (e.g. administrators are not auditors).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.5",
+   "cmmc": "AC.L2-3.1.5",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Employ the principle of least privilege, including for specific security functions and privileged accounts.",
+   "points": 3,
+   "owner": "shared",
+   "quorate": "Only members of quorate-admins (wheel) can use sudo and the Control Center's administrative access; nobody is in the docker group (Docker is root: only through sudo); services run as their own unprivileged users and SELinux domains.",
+   "org": "Give administrative rights only to people who need them and review them regularly.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "source": "compliance",
+     "check": "selinux",
+     "title": "SELinux enforcing",
+     "state": "met",
+     "detail": "SELinux is enforcing (targeted policy).",
+     "evidence": "getenforce"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.6",
+   "cmmc": "AC.L2-3.1.6",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Use non-privileged accounts or roles when accessing nonsecurity functions.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "Administrators can have a second, ordinary account in People for everyday work.",
+   "org": "Require administrators to use an ordinary account for non-administrative work.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.7",
+   "cmmc": "AC.L2-3.1.7",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Ordinary users cannot run privileged functions (no sudo outside quorate-admins, nobody in the docker group); every use of sudo, of setuid programs and of Docker's socket and programs is recorded by auditd (key docker).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.8",
+   "cmmc": "AC.L2-3.1.8",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Limit unsuccessful logon attempts.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Accounts are locked after repeated failed sign-ins (pam_faillock, Compliance > Sign-in rules).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "faillock",
+     "title": "Failed sign-in lock",
+     "state": "met",
+     "detail": "After 3 failed sign-ins in 15 minutes the account is locked for 15 minutes.",
+     "evidence": "/etc/security/faillock.conf; /etc/pam.d/system-auth"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.9",
+   "cmmc": "AC.L2-3.1.9",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Provide privacy and security notices consistent with applicable CUI rules.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "The notice you choose (CUI system-use notice or the DoD Notice and Consent Banner) is shown before every sign-in: console, SSH, Control Center, the single sign-on page every app uses and, on DOD Desktop, the sign-in screen.",
+   "org": "Choose the notice that fits your CUI rules; have counsel review an edited text. CIPHER's own sign-in page shows CIPHER's text: show the notice there too, or record how its users see it first.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "login_notice",
+     "title": "Notice before sign-in",
+     "state": "partial",
+     "detail": "The notice is missing on: the apps' own sign-in pages (Accounts is off).",
+     "evidence": "/etc/quorate/notice.txt"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.10",
+   "cmmc": "AC.L2-3.1.10",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Use session lock with pattern-hiding displays to prevent access and viewing of data after a period of inactivity.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Idle sessions end (console, SSH, Control Center) and the DOD Desktop locks its screen with a blank, pattern-hiding lock screen after the idle time you set.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "session_timeout",
+     "title": "Idle sessions end",
+     "state": "met",
+     "detail": "Idle sessions end: shells 10 min, SSH 10 min, Control Center 10 min.",
+     "evidence": "/etc/profile.d/quorate-tmout.sh; /etc/ssh/sshd_config.d/10-quorate-dod.conf; /etc/cockpit/cockpit.conf"
+    },
+    {
+     "source": "compliance",
+     "check": "desktop_lock",
+     "title": "Desktop screen lock",
+     "state": "met",
+     "detail": "The screen locks after 15 minutes; users cannot change it.",
+     "evidence": "/etc/xdg/kscreenlockerrc"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.11",
+   "cmmc": "AC.L2-3.1.11",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Terminate (automatically) a user session after a defined condition.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Console, SSH and Control Center sessions are ended after the idle time you set.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "session_timeout",
+     "title": "Idle sessions end",
+     "state": "met",
+     "detail": "Idle sessions end: shells 10 min, SSH 10 min, Control Center 10 min.",
+     "evidence": "/etc/profile.d/quorate-tmout.sh; /etc/ssh/sshd_config.d/10-quorate-dod.conf; /etc/cockpit/cockpit.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.12",
+   "cmmc": "AC.L2-3.1.12",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Monitor and control remote access sessions.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "SSH and Control Center sign-ins are logged and audited; remote access (VPN) is off by default in DOD editions and is set up in Network.",
+   "org": "Review remote sessions and decide who may connect remotely.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    },
+    {
+     "source": "compliance",
+     "check": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.13",
+   "cmmc": "AC.L2-3.1.13",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Employ cryptographic mechanisms to protect the confidentiality of remote access sessions.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "SSH, the Control Center and the gateway use only FIPS-approved algorithms (system crypto policy FIPS); WireGuard/Tailscale is off by default because it is not FIPS-approved.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "fips_mode",
+     "title": "FIPS mode (kernel)",
+     "state": "met",
+     "detail": "The kernel runs in FIPS mode (fips=1 on the boot line).",
+     "evidence": "/proc/sys/crypto/fips_enabled = 1"
+    },
+    {
+     "source": "compliance",
+     "check": "crypto_policy",
+     "title": "System crypto policy FIPS",
+     "state": "met",
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show"
+    },
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    },
+    {
+     "source": "compliance",
+     "check": "tls_gateway",
+     "title": "Gateway TLS (FIPS ciphers)",
+     "state": "met",
+     "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+     "evidence": "/etc/nginx/conf.d/quorate.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.14",
+   "cmmc": "AC.L2-3.1.14",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Route remote access via managed access control points.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Remote access reaches the machine through few, known points: the gateway (HTTPS), SSH and, when set up, IPsec (Network).",
+   "org": "Route remote access through your organisation's managed access control points.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.15",
+   "cmmc": "AC.L2-3.1.15",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Authorize remote execution of privileged commands and remote access to security-relevant information.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Root cannot sign in over SSH; privileged commands need sudo as an administrator and are audited.",
+   "org": "Authorize which administrators may run privileged commands remotely, and document it.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.16",
+   "cmmc": "AC.L2-3.1.16",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Authorize wireless access prior to allowing such connections.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Quorate never joins a wireless network by itself; Wi-Fi can be switched off in Compliance.",
+   "org": "Authorize each wireless connection before it is used.",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "Not applicable on this machine (counts as met under CMMC scoring); say why in the SSP.",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "wireless",
+     "title": "Wi-Fi",
+     "state": "na",
+     "detail": "No Wi-Fi adapter on this machine.",
+     "evidence": "nmcli device"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.17",
+   "cmmc": "AC.L2-3.1.17",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Protect wireless access using authentication and encryption.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "When Wi-Fi is used it is set up in Network with WPA2/WPA3; Wi-Fi can be switched off.",
+   "org": "Protect wireless access with authentication and encryption (WPA2/WPA3-Enterprise).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "Not applicable on this machine (counts as met under CMMC scoring); say why in the SSP.",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "wireless",
+     "title": "Wi-Fi",
+     "state": "na",
+     "detail": "No Wi-Fi adapter on this machine.",
+     "evidence": "nmcli device"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.18",
+   "cmmc": "AC.L2-3.1.18",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Control connection of mobile devices.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "Devices are enrolled one by one (Control Center > Devices) and can be removed.",
+   "org": "Control which mobile devices may connect, and how.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.19",
+   "cmmc": "AC.L2-3.1.19",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Encrypt CUI on mobile devices and mobile computing platforms.",
+   "points": 3,
+   "owner": "org",
+   "quorate": "",
+   "org": "Encrypt CUI on mobile devices (device encryption managed by your MDM).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.20",
+   "cmmc": "AC.L2-3.1.20",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Verify and control/limit connections to and use of external systems.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "No telemetry, no cloud services; in DOD editions model downloads from the internet are off (air gap) and models come from checked USB packs.",
+   "org": "Verify and limit the external systems this machine may connect to, and document them.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    },
+    {
+     "source": "compliance",
+     "check": "least_functionality",
+     "title": "Least functionality",
+     "state": "met",
+     "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+     "evidence": "Control Center > Apps"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.21",
+   "cmmc": "AC.L2-3.1.21",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Limit use of portable storage devices on external systems.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "USBGuard decides which USB devices this machine accepts.",
+   "org": "Limit the use of your portable storage devices on systems outside your organisation.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "usbguard",
+     "title": "USBGuard",
+     "state": "met",
+     "detail": "USBGuard blocks USB devices that are not in its policy (smart card readers allowed).",
+     "evidence": "/etc/usbguard/rules.conf; /etc/usbguard/rules.d/"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.1.22",
+   "cmmc": "AC.L2-3.1.22",
+   "family": "Access Control",
+   "family_id": "AC",
+   "kind": "derived",
+   "text": "Control CUI posted or processed on publicly accessible systems.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "DOD editions publish nothing to the internet by themselves.",
+   "org": "Control CUI posted on public systems (review before posting, train the people allowed to post).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.2.1",
+   "cmmc": "AT.L2-3.2.1",
+   "family": "Awareness and Training",
+   "family_id": "AT",
+   "kind": "basic",
+   "text": "Ensure that managers, systems administrators, and users of organizational systems are made aware of the security risks associated with their activities and of the applicable policies, standards, and procedures related to the security of those systems.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "",
+   "org": "Make managers, administrators and users aware of the security risks of their work.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.2.2",
+   "cmmc": "AT.L2-3.2.2",
+   "family": "Awareness and Training",
+   "family_id": "AT",
+   "kind": "basic",
+   "text": "Ensure that personnel are trained to carry out their assigned information security-related duties and responsibilities.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "",
+   "org": "Train personnel for their security duties.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.2.3",
+   "cmmc": "AT.L2-3.2.3",
+   "family": "Awareness and Training",
+   "family_id": "AT",
+   "kind": "derived",
+   "text": "Provide security awareness training on recognizing and reporting potential indicators of insider threat.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Train people to recognize and report insider-threat indicators.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.1",
+   "cmmc": "AU.L2-3.3.1",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "basic",
+   "text": "Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "auditd records sign-ins, privileged commands, account and permission changes and changes to Quorate's own security files; logs rotate on this machine.",
+   "org": "Decide how long audit logs are kept and copy them to your log server (Compliance > Audit). Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_storage",
+     "title": "Audit storage and protection",
+     "state": "met",
+     "detail": "Low space: syslog, nearly full: syslog, full: suspend; logs readable by root only; rules locked until restart.",
+     "evidence": "/etc/audit/auditd.conf; auditctl -s"
+    },
+    {
+     "source": "files",
+     "check": null,
+     "title": "File access audit",
+     "state": "met",
+     "detail": "Every upload, download, rename and delete is logged with the person and address (/var/log/quorate/files); changes under /srv/files are also in the audit log.",
+     "evidence": "/var/log/quorate/files; /etc/audit/rules.d/61-quorate-files.rules"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.2",
+   "cmmc": "AU.L2-3.3.2",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "basic",
+   "text": "Ensure that the actions of individual system users can be uniquely traced to those users, so they can be held accountable for their actions.",
+   "points": 3,
+   "owner": "system",
+   "quorate": "Every record carries the person's login id (immutable loginuid); no shared accounts are preset.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    },
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.3",
+   "cmmc": "AU.L2-3.3.3",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "derived",
+   "text": "Review and update logged events.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Quorate installs the DISA STIG audit rules plus watches on its own files; the Compliance page lists them.",
+   "org": "Review and update the logged events (at least yearly).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.4",
+   "cmmc": "AU.L2-3.3.4",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "derived",
+   "text": "Alert in the event of an audit logging process failure.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "If audit storage runs low or auditd fails, the system log says so and Quorate Heal shows a problem in the Control Center.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "audit_storage",
+     "title": "Audit storage and protection",
+     "state": "met",
+     "detail": "Low space: syslog, nearly full: syslog, full: suspend; logs readable by root only; rules locked until restart.",
+     "evidence": "/etc/audit/auditd.conf; auditctl -s"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.5",
+   "cmmc": "AU.L2-3.3.5",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "derived",
+   "text": "Correlate audit record review, analysis, and reporting processes for investigation and response to indications of unlawful, unauthorized, suspicious, or unusual activity.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "Audit logs can be searched on the machine (ausearch) and sent to a central log server.",
+   "org": "Correlate audit review, analysis and reporting across your systems (e.g. in your SIEM).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.6",
+   "cmmc": "AU.L2-3.3.6",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "derived",
+   "text": "Provide audit record reduction and report generation to support on-demand analysis and reporting.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "ausearch and aureport reduce and report audit records on demand; the evidence report summarises them.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.7",
+   "cmmc": "AU.L2-3.3.7",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "derived",
+   "text": "Provide a system capability that compares and synchronizes internal system clocks with an authoritative source to generate time stamps for audit records.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "chrony keeps the clock in sync and audit records carry the time.",
+   "org": "Point chrony at an authoritative time source (on an air gap: a local GPS/NTP server).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "time_sync",
+     "title": "Clock synchronisation",
+     "state": "met",
+     "detail": "chrony is synchronised (1 sources).",
+     "evidence": "chronyc sources"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.8",
+   "cmmc": "AU.L2-3.3.8",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "derived",
+   "text": "Protect audit information and audit logging tools from unauthorized access, modification, and deletion.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Audit logs are readable by root only, the audit settings are watched, and the rules are locked until the next restart.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "audit_storage",
+     "title": "Audit storage and protection",
+     "state": "met",
+     "detail": "Low space: syslog, nearly full: syslog, full: suspend; logs readable by root only; rules locked until restart.",
+     "evidence": "/etc/audit/auditd.conf; auditctl -s"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.3.9",
+   "cmmc": "AU.L2-3.3.9",
+   "family": "Audit and Accountability",
+   "family_id": "AU",
+   "kind": "derived",
+   "text": "Limit management of audit logging functionality to a subset of privileged users.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Only administrators (root through sudo) can change the audit settings.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "audit_storage",
+     "title": "Audit storage and protection",
+     "state": "met",
+     "detail": "Low space: syslog, nearly full: syslog, full: suspend; logs readable by root only; rules locked until restart.",
+     "evidence": "/etc/audit/auditd.conf; auditctl -s"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.1",
+   "cmmc": "CM.L2-3.4.1",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "basic",
+   "text": "Establish and maintain baseline configurations and inventories of organizational systems (including hardware, software, firmware, and documentation) throughout the respective system development life cycles.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Each edition is built from one image; the evidence report lists the software (packages, app images) and the hardware; AIDE keeps a baseline of the system files.",
+   "org": "Keep the inventory of all your systems, and their documentation, current.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "scap",
+     "title": "OpenSCAP baseline scan",
+     "state": "partial",
+     "detail": "287 rules pass, 6 fail (2026-11-26, DISA STIG with GUI)",
+     "evidence": "/var/lib/quorate/compliance/scans/20261126-031512/report.html"
+    },
+    {
+     "source": "compliance",
+     "check": "aide",
+     "title": "AIDE file integrity",
+     "state": "met",
+     "detail": "AIDE found no changes on 2026-11-26 12:46.",
+     "evidence": "/var/lib/quorate/compliance/aide/last.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.2",
+   "cmmc": "CM.L2-3.4.2",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "basic",
+   "text": "Establish and enforce security configuration settings for information technology products employed in organizational systems.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "The DISA STIG for AlmaLinux OS 10, tailored for Quorate (deviations listed in the report), is applied at install and checked by scheduled OpenSCAP scans.",
+   "org": "Approve the tailoring (the list of deviations) as your baseline. Describe this setting in your system security plan (SSP).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "scap",
+     "title": "OpenSCAP baseline scan",
+     "state": "partial",
+     "detail": "287 rules pass, 6 fail (2026-11-26, DISA STIG with GUI)",
+     "evidence": "/var/lib/quorate/compliance/scans/20261126-031512/report.html"
+    },
+    {
+     "source": "compliance",
+     "check": "selinux",
+     "title": "SELinux enforcing",
+     "state": "met",
+     "detail": "SELinux is enforcing (targeted policy).",
+     "evidence": "getenforce"
+    },
+    {
+     "source": "compliance",
+     "check": "crypto_policy",
+     "title": "System crypto policy FIPS",
+     "state": "met",
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.3",
+   "cmmc": "CM.L2-3.4.3",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "derived",
+   "text": "Track, review, approve or disapprove, and log changes to organizational systems.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Quorate Setup keeps a copy of every file it changes, AIDE reports changed files, auditd records configuration edits.",
+   "org": "Track, review and approve changes through your change control.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "aide",
+     "title": "AIDE file integrity",
+     "state": "met",
+     "detail": "AIDE found no changes on 2026-11-26 12:46.",
+     "evidence": "/var/lib/quorate/compliance/aide/last.json"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.4",
+   "cmmc": "CM.L2-3.4.4",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "derived",
+   "text": "Analyze the security impact of changes prior to implementation.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Analyze the security impact of changes before making them.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.5",
+   "cmmc": "CM.L2-3.4.5",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "derived",
+   "text": "Define, document, approve, and enforce physical and logical access restrictions associated with changes to organizational systems.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Only administrators can change the system, and changes are audited.",
+   "org": "Define who may make changes, and restrict physical access to the machine.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.6",
+   "cmmc": "CM.L2-3.4.6",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "derived",
+   "text": "Employ the principle of least functionality by configuring organizational systems to provide only essential capabilities.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "DOD editions carry only what the mission needs: no games, media or download apps, no app store; services are off until you turn them on.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "least_functionality",
+     "title": "Least functionality",
+     "state": "met",
+     "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+     "evidence": "Control Center > Apps"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.7",
+   "cmmc": "CM.L2-3.4.7",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "derived",
+   "text": "Restrict, disable, or prevent the use of nonessential programs, functions, ports, protocols, and services.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Unneeded services, ports and protocols are off; the firewall opens only what you turn on.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "least_functionality",
+     "title": "Least functionality",
+     "state": "met",
+     "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+     "evidence": "Control Center > Apps"
+    },
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.8",
+   "cmmc": "CM.L2-3.4.8",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "derived",
+   "text": "Apply deny-by-exception (blacklisting) policy to prevent the use of unauthorized software or deny-all, permit-by-exception (whitelisting) policy to allow the execution of authorized software.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "fapolicyd allows only installed (signed package) programs to run when set to enforce.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "fapolicyd",
+     "title": "Allow-list (fapolicyd)",
+     "state": "met",
+     "detail": "fapolicyd lets only trusted (installed, signed package) programs run; Docker's runtime may start the containers' programs (checked by Quorate's image pins, isolated by Docker and SELinux).",
+     "evidence": "/etc/fapolicyd/fapolicyd.conf; /etc/fapolicyd/rules.d/35-quorate.rules; ausearch -m FANOTIFY"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.4.9",
+   "cmmc": "CM.L2-3.4.9",
+   "family": "Configuration Management",
+   "family_id": "CM",
+   "kind": "derived",
+   "text": "Control and monitor user-installed software.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Users cannot install system software (no sudo, no app store); fapolicyd reports or blocks other programs.",
+   "org": "Set and monitor a policy on user-installed software.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "least_functionality",
+     "title": "Least functionality",
+     "state": "met",
+     "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+     "evidence": "Control Center > Apps"
+    },
+    {
+     "source": "compliance",
+     "check": "fapolicyd",
+     "title": "Allow-list (fapolicyd)",
+     "state": "met",
+     "detail": "fapolicyd lets only trusted (installed, signed package) programs run; Docker's runtime may start the containers' programs (checked by Quorate's image pins, isolated by Docker and SELinux).",
+     "evidence": "/etc/fapolicyd/fapolicyd.conf; /etc/fapolicyd/rules.d/35-quorate.rules; ausearch -m FANOTIFY"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.1",
+   "cmmc": "IA.L2-3.5.1",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "basic",
+   "text": "Identify system users, processes acting on behalf of users, and devices.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "People, services and devices each have their own identity (accounts, service logins, enrolled devices).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.2",
+   "cmmc": "IA.L2-3.5.2",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "basic",
+   "text": "Authenticate (or verify) the identities of users, processes, or devices, as a prerequisite to allowing access to organizational systems.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Every person and service authenticates before access; devices authenticate with certificates.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.3",
+   "cmmc": "IA.L2-3.5.3",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Smart card (CAC/PIV) sign-in on DOD Desktop; multifactor sign-in for the Control Center and apps comes from Quorate's identity service (People).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "mfa",
+     "title": "Multifactor sign-in",
+     "state": "partial",
+     "detail": "Smart card (something you have + PIN) is required to sign in at this desktop; MFA for network sign-ins comes from the identity service.",
+     "evidence": "/etc/quorate/smartcard/state.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.4",
+   "cmmc": "IA.L2-3.5.4",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Employ replay-resistant authentication mechanisms for network access to privileged and non-privileged accounts.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Network sign-ins use replay-resistant protocols only (TLS, SSH, Kerberos).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "crypto_policy",
+     "title": "System crypto policy FIPS",
+     "state": "met",
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show"
+    },
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    },
+    {
+     "source": "compliance",
+     "check": "tls_gateway",
+     "title": "Gateway TLS (FIPS ciphers)",
+     "state": "met",
+     "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+     "evidence": "/etc/nginx/conf.d/quorate.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.5",
+   "cmmc": "IA.L2-3.5.5",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Prevent reuse of identifiers for a defined period.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "Quorate's identity service keeps removed user names.",
+   "org": "Do not reuse identifiers for a defined period.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.6",
+   "cmmc": "IA.L2-3.5.6",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Disable identifiers after a defined period of inactivity.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Accounts are disabled after the days without use you set (useradd INACTIVE).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "inactive_lock",
+     "title": "Unused accounts disabled",
+     "state": "met",
+     "detail": "New accounts are disabled 35 days after their password expires.",
+     "evidence": "/etc/default/useradd"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.7",
+   "cmmc": "IA.L2-3.5.7",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Enforce a minimum password complexity and change of characters when new passwords are created.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "New passwords must meet the length and complexity rules you set (pwquality), with a change of characters.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "password_policy",
+     "title": "Password rules",
+     "state": "met",
+     "detail": "At least 15 characters of 4 kinds, 5 old passwords remembered, hashed with SHA512.",
+     "evidence": "/etc/security/pwquality.conf.d/60-quorate.conf; /etc/security/pwhistory.conf; /etc/login.defs"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.8",
+   "cmmc": "IA.L2-3.5.8",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Prohibit password reuse for a specified number of generations.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "The last passwords cannot be reused (pam_pwhistory, generations you set).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "password_policy",
+     "title": "Password rules",
+     "state": "met",
+     "detail": "At least 15 characters of 4 kinds, 5 old passwords remembered, hashed with SHA512.",
+     "evidence": "/etc/security/pwquality.conf.d/60-quorate.conf; /etc/security/pwhistory.conf; /etc/login.defs"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.9",
+   "cmmc": "IA.L2-3.5.9",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Allow temporary password use for system logons with an immediate change to a permanent password.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Passwords Quorate makes for a person are one-time passwords that must be changed at the first sign-in (identity service).",
+   "org": "Use temporary passwords only for the first sign-in.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "Nothing on this machine reports this yet.",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.10",
+   "cmmc": "IA.L2-3.5.10",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Store and transmit only cryptographically-protected passwords.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Passwords are stored only as salted hashes (yescrypt/SHA-512) and sent only over TLS or SSH.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "password_policy",
+     "title": "Password rules",
+     "state": "met",
+     "detail": "At least 15 characters of 4 kinds, 5 old passwords remembered, hashed with SHA512.",
+     "evidence": "/etc/security/pwquality.conf.d/60-quorate.conf; /etc/security/pwhistory.conf; /etc/login.defs"
+    },
+    {
+     "source": "compliance",
+     "check": "crypto_policy",
+     "title": "System crypto policy FIPS",
+     "state": "met",
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show"
+    },
+    {
+     "source": "compliance",
+     "check": "tls_gateway",
+     "title": "Gateway TLS (FIPS ciphers)",
+     "state": "met",
+     "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+     "evidence": "/etc/nginx/conf.d/quorate.conf"
+    },
+    {
+     "source": "files",
+     "check": null,
+     "title": "File passwords stored hashed",
+     "state": "met",
+     "detail": "File (WebDAV) passwords are stored only as PBKDF2-HMAC-SHA512 hashes.",
+     "evidence": "/etc/quorate/files/passwords.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.5.11",
+   "cmmc": "IA.L2-3.5.11",
+   "family": "Identification and Authentication",
+   "family_id": "IA",
+   "kind": "derived",
+   "text": "Obscure feedback of authentication information.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Passwords are never shown as they are typed (console, SSH, Control Center, sign-in screen).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "builtin_obscure",
+     "title": "Passwords hidden while typed",
+     "state": "met",
+     "detail": "PAM, Cockpit and the sign-in screen never echo passwords.",
+     "evidence": "built into the system"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.6.1",
+   "cmmc": "IR.L2-3.6.1",
+   "family": "Incident Response",
+   "family_id": "IR",
+   "kind": "basic",
+   "text": "Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "Audit logs, AIDE reports and Quorate Heal's log help detection and analysis.",
+   "org": "Set up incident handling: preparation, detection, analysis, containment, recovery, user response.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.6.2",
+   "cmmc": "IR.L2-3.6.2",
+   "family": "Incident Response",
+   "family_id": "IR",
+   "kind": "basic",
+   "text": "Track, document, and report incidents to designated officials and/or authorities both internal and external to the organization.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "",
+   "org": "Track, document and report incidents (DFARS 252.204-7012: to DoD within 72 hours).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.6.3",
+   "cmmc": "IR.L2-3.6.3",
+   "family": "Incident Response",
+   "family_id": "IR",
+   "kind": "derived",
+   "text": "Test the organizational incident response capability.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Test your incident response capability.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.7.1",
+   "cmmc": "MA.L2-3.7.1",
+   "family": "Maintenance",
+   "family_id": "MA",
+   "kind": "basic",
+   "text": "Perform maintenance on organizational systems.",
+   "points": 3,
+   "owner": "org",
+   "quorate": "Updates are installed on a schedule (Updates).",
+   "org": "Perform and record maintenance.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.7.2",
+   "cmmc": "MA.L2-3.7.2",
+   "family": "Maintenance",
+   "family_id": "MA",
+   "kind": "basic",
+   "text": "Provide controls on the tools, techniques, mechanisms, and personnel used to conduct system maintenance.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Maintenance tools need administrator rights and their use is audited.",
+   "org": "Control the tools, techniques and people used for maintenance.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "source": "compliance",
+     "check": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.7.3",
+   "cmmc": "MA.L2-3.7.3",
+   "family": "Maintenance",
+   "family_id": "MA",
+   "kind": "derived",
+   "text": "Ensure equipment removed for off-site maintenance is sanitized of any CUI.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Sanitize equipment of CUI before it leaves for off-site maintenance.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.7.4",
+   "cmmc": "MA.L2-3.7.4",
+   "family": "Maintenance",
+   "family_id": "MA",
+   "kind": "derived",
+   "text": "Check media containing diagnostic and test programs for malicious code before the media are used in organizational systems.",
+   "points": 3,
+   "owner": "org",
+   "quorate": "USBGuard blocks USB media that have not been allowed.",
+   "org": "Check media with diagnostic and test programs for malicious code before use.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "usbguard",
+     "title": "USBGuard",
+     "state": "met",
+     "detail": "USBGuard blocks USB devices that are not in its policy (smart card readers allowed).",
+     "evidence": "/etc/usbguard/rules.conf; /etc/usbguard/rules.d/"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.7.5",
+   "cmmc": "MA.L2-3.7.5",
+   "family": "Maintenance",
+   "family_id": "MA",
+   "kind": "derived",
+   "text": "Require multifactor authentication to establish nonlocal maintenance sessions via external network connections and terminate such connections when nonlocal maintenance is complete.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Remote maintenance sessions end when idle; multifactor sign-in comes from smart cards / the identity service.",
+   "org": "Require MFA for remote maintenance and end those sessions when done.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "mfa",
+     "title": "Multifactor sign-in",
+     "state": "partial",
+     "detail": "Smart card (something you have + PIN) is required to sign in at this desktop; MFA for network sign-ins comes from the identity service.",
+     "evidence": "/etc/quorate/smartcard/state.json"
+    },
+    {
+     "source": "compliance",
+     "check": "session_timeout",
+     "title": "Idle sessions end",
+     "state": "met",
+     "detail": "Idle sessions end: shells 10 min, SSH 10 min, Control Center 10 min.",
+     "evidence": "/etc/profile.d/quorate-tmout.sh; /etc/ssh/sshd_config.d/10-quorate-dod.conf; /etc/cockpit/cockpit.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.7.6",
+   "cmmc": "MA.L2-3.7.6",
+   "family": "Maintenance",
+   "family_id": "MA",
+   "kind": "derived",
+   "text": "Supervise the maintenance activities of maintenance personnel without required access authorization.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Supervise maintenance personnel who do not have access authorization.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.1",
+   "cmmc": "MP.L2-3.8.1",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "basic",
+   "text": "Protect (i.e., physically control and securely store) system media containing CUI, both paper and digital.",
+   "points": 3,
+   "owner": "org",
+   "quorate": "Disks chosen for encryption in the installer are encrypted (LUKS).",
+   "org": "Physically control and securely store media with CUI, paper and digital.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "disk_encryption",
+     "title": "Disk encryption (LUKS)",
+     "state": "met",
+     "detail": "The system and data file systems are encrypted (LUKS): /.",
+     "evidence": "lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.2",
+   "cmmc": "MP.L2-3.8.2",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "basic",
+   "text": "Limit access to CUI on system media to authorized users.",
+   "points": 3,
+   "owner": "shared",
+   "quorate": "CUI folders are limited to their groups (Files); encrypted disks need the passphrase to start.",
+   "org": "Limit access to CUI on media to authorized users.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "disk_encryption",
+     "title": "Disk encryption (LUKS)",
+     "state": "met",
+     "detail": "The system and data file systems are encrypted (LUKS): /.",
+     "evidence": "lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS"
+    },
+    {
+     "source": "files",
+     "check": null,
+     "title": "CUI on the file server",
+     "state": "met",
+     "detail": "Only members of a folder's group (and administrators) can read it.",
+     "evidence": "/srv/files"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.3",
+   "cmmc": "MP.L2-3.8.3",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "basic",
+   "text": "Sanitize or destroy system media containing CUI before disposal or release for reuse.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "",
+   "org": "Sanitize or destroy media with CUI before disposal or reuse.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.4",
+   "cmmc": "MP.L2-3.8.4",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "derived",
+   "text": "Mark media with necessary CUI markings and distribution limitations.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "The classification banner marks every screen of this system.",
+   "org": "Mark media with CUI markings and distribution limitations.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "classification",
+     "title": "Classification marking",
+     "state": "met",
+     "detail": "This system is marked CUI on every screen.",
+     "evidence": "/etc/quorate/classification.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.5",
+   "cmmc": "MP.L2-3.8.5",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "derived",
+   "text": "Control access to media containing CUI and maintain accountability for media during transport outside of controlled areas.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Control and account for media with CUI carried outside controlled areas.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.6",
+   "cmmc": "MP.L2-3.8.6",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "derived",
+   "text": "Implement cryptographic mechanisms to protect the confidentiality of CUI stored on digital media during transport unless otherwise protected by alternative physical safeguards.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Encrypt CUI on digital media during transport (or protect it physically).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.7",
+   "cmmc": "MP.L2-3.8.7",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "derived",
+   "text": "Control the use of removable media on system components.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "USBGuard allows only the USB devices present at setup, smart card readers, and devices an administrator allows; everything else is blocked and logged.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "usbguard",
+     "title": "USBGuard",
+     "state": "met",
+     "detail": "USBGuard blocks USB devices that are not in its policy (smart card readers allowed).",
+     "evidence": "/etc/usbguard/rules.conf; /etc/usbguard/rules.d/"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.8",
+   "cmmc": "MP.L2-3.8.8",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "derived",
+   "text": "Prohibit the use of portable storage devices when such devices have no identifiable owner.",
+   "points": 3,
+   "owner": "system",
+   "quorate": "Unknown USB storage is blocked until an administrator allows that one device.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "usbguard",
+     "title": "USBGuard",
+     "state": "met",
+     "detail": "USBGuard blocks USB devices that are not in its policy (smart card readers allowed).",
+     "evidence": "/etc/usbguard/rules.conf; /etc/usbguard/rules.d/"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.8.9",
+   "cmmc": "MP.L2-3.8.9",
+   "family": "Media Protection",
+   "family_id": "MP",
+   "kind": "derived",
+   "text": "Protect the confidentiality of backup CUI at storage locations.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Protect the confidentiality of backups with CUI where they are stored.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.9.1",
+   "cmmc": "PS.L2-3.9.1",
+   "family": "Personnel Security",
+   "family_id": "PS",
+   "kind": "basic",
+   "text": "Screen individuals prior to authorizing access to organizational systems containing CUI.",
+   "points": 3,
+   "owner": "org",
+   "quorate": "",
+   "org": "Screen people before they get access to systems with CUI.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.9.2",
+   "cmmc": "PS.L2-3.9.2",
+   "family": "Personnel Security",
+   "family_id": "PS",
+   "kind": "basic",
+   "text": "Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "Accounts can be disabled at once in People.",
+   "org": "Protect systems when people leave or change jobs (disable access, collect cards and keys).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.10.1",
+   "cmmc": "PE.L2-3.10.1",
+   "family": "Physical Protection",
+   "family_id": "PE",
+   "kind": "basic",
+   "text": "Limit physical access to organizational systems, equipment, and the respective operating environments to authorized individuals.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "",
+   "org": "Limit physical access to systems and their rooms to authorized people.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.10.2",
+   "cmmc": "PE.L2-3.10.2",
+   "family": "Physical Protection",
+   "family_id": "PE",
+   "kind": "basic",
+   "text": "Protect and monitor the physical facility and support infrastructure for organizational systems.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "",
+   "org": "Protect and monitor the facility and its support infrastructure.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.10.3",
+   "cmmc": "PE.L2-3.10.3",
+   "family": "Physical Protection",
+   "family_id": "PE",
+   "kind": "derived",
+   "text": "Escort visitors and monitor visitor activity.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Escort visitors and monitor their activity.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.10.4",
+   "cmmc": "PE.L2-3.10.4",
+   "family": "Physical Protection",
+   "family_id": "PE",
+   "kind": "derived",
+   "text": "Maintain audit logs of physical access.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Keep audit logs of physical access.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.10.5",
+   "cmmc": "PE.L2-3.10.5",
+   "family": "Physical Protection",
+   "family_id": "PE",
+   "kind": "derived",
+   "text": "Control and manage physical access devices.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Control and manage physical access devices (keys, locks, cards).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.10.6",
+   "cmmc": "PE.L2-3.10.6",
+   "family": "Physical Protection",
+   "family_id": "PE",
+   "kind": "derived",
+   "text": "Enforce safeguarding measures for CUI at alternate work sites.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Enforce safeguards for CUI at alternate work sites.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.11.1",
+   "cmmc": "RA.L2-3.11.1",
+   "family": "Risk Assessment",
+   "family_id": "RA",
+   "kind": "basic",
+   "text": "Periodically assess the risk to organizational operations (including mission, functions, image, or reputation), organizational assets, and individuals, resulting from the operation of organizational systems and the associated processing, storage, or transmission of CUI.",
+   "points": 3,
+   "owner": "org",
+   "quorate": "",
+   "org": "Assess the risk to operations, assets and individuals periodically.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.11.2",
+   "cmmc": "RA.L2-3.11.2",
+   "family": "Risk Assessment",
+   "family_id": "RA",
+   "kind": "derived",
+   "text": "Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities affecting those systems and applications are identified.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Scheduled OpenSCAP scans check the configuration; the security advisories that apply to installed packages are listed every day.",
+   "org": "Scan for vulnerabilities in all systems and applications (including app images) periodically.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "scap",
+     "title": "OpenSCAP baseline scan",
+     "state": "partial",
+     "detail": "287 rules pass, 6 fail (2026-11-26, DISA STIG with GUI)",
+     "evidence": "/var/lib/quorate/compliance/scans/20261126-031512/report.html"
+    },
+    {
+     "source": "compliance",
+     "check": "updates",
+     "title": "Security updates",
+     "state": "met",
+     "detail": "Security updates are found and installed on a schedule.",
+     "evidence": "systemctl is-enabled dnf-automatic.timer; /etc/dnf/automatic.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.11.3",
+   "cmmc": "RA.L2-3.11.3",
+   "family": "Risk Assessment",
+   "family_id": "RA",
+   "kind": "derived",
+   "text": "Remediate vulnerabilities in accordance with risk assessments.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Security updates install on a schedule (Updates).",
+   "org": "Remediate vulnerabilities according to your risk assessments.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "updates",
+     "title": "Security updates",
+     "state": "met",
+     "detail": "Security updates are found and installed on a schedule.",
+     "evidence": "systemctl is-enabled dnf-automatic.timer; /etc/dnf/automatic.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.12.1",
+   "cmmc": "CA.L2-3.12.1",
+   "family": "Security Assessment",
+   "family_id": "CA",
+   "kind": "basic",
+   "text": "Periodically assess the security controls in organizational systems to determine if the controls are effective in their application.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Scheduled scans and this control matrix assess the system's controls.",
+   "org": "Assess all security controls periodically, including the organisation's.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "scap",
+     "title": "OpenSCAP baseline scan",
+     "state": "partial",
+     "detail": "287 rules pass, 6 fail (2026-11-26, DISA STIG with GUI)",
+     "evidence": "/var/lib/quorate/compliance/scans/20261126-031512/report.html"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.12.2",
+   "cmmc": "CA.L2-3.12.2",
+   "family": "Security Assessment",
+   "family_id": "CA",
+   "kind": "basic",
+   "text": "Develop and implement plans of action designed to correct deficiencies and reduce or eliminate vulnerabilities in organizational systems.",
+   "points": 3,
+   "owner": "shared",
+   "quorate": "The exported report lists every requirement not met, ready for your POA&M.",
+   "org": "Write and carry out plans of action for each deficiency.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "builtin_report",
+     "title": "POA&M and SSP export",
+     "state": "met",
+     "detail": "Compliance > Export writes the matrix as HTML, JSON and a CSV for the SSP and POA&M.",
+     "evidence": "/var/lib/quorate/compliance/reports/"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.12.3",
+   "cmmc": "CA.L2-3.12.3",
+   "family": "Security Assessment",
+   "family_id": "CA",
+   "kind": "basic",
+   "text": "Monitor security controls on an ongoing basis to ensure the continued effectiveness of the controls.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Scans, AIDE checks and Quorate Heal run on schedules and show their results here.",
+   "org": "Monitor the controls on an ongoing basis.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "scap",
+     "title": "OpenSCAP baseline scan",
+     "state": "partial",
+     "detail": "287 rules pass, 6 fail (2026-11-26, DISA STIG with GUI)",
+     "evidence": "/var/lib/quorate/compliance/scans/20261126-031512/report.html"
+    },
+    {
+     "source": "compliance",
+     "check": "aide",
+     "title": "AIDE file integrity",
+     "state": "met",
+     "detail": "AIDE found no changes on 2026-11-26 12:46.",
+     "evidence": "/var/lib/quorate/compliance/aide/last.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.12.4",
+   "cmmc": "CA.L2-3.12.4",
+   "family": "Security Assessment",
+   "family_id": "CA",
+   "kind": "basic",
+   "text": "Develop, document, and periodically update system security plans that describe system boundaries, system environments of operation, how security requirements are implemented, and the relationships with or connections to other systems.",
+   "points": 0,
+   "owner": "org",
+   "quorate": "The exported CSV and report are a starting point for the SSP (each requirement, its state and evidence).",
+   "org": "Write, keep and update the system security plan.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "builtin_report",
+     "title": "POA&M and SSP export",
+     "state": "met",
+     "detail": "Compliance > Export writes the matrix as HTML, JSON and a CSV for the SSP and POA&M.",
+     "evidence": "/var/lib/quorate/compliance/reports/"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.1",
+   "cmmc": "SC.L2-3.13.1",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "basic",
+   "text": "Monitor, control, and protect communications (i.e., information transmitted or received by organizational systems) at the external boundaries and key internal boundaries of organizational systems.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "This machine's firewall and its single TLS gateway protect its own boundary.",
+   "org": "Monitor and protect your network's external boundary and key internal boundaries.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    },
+    {
+     "source": "compliance",
+     "check": "tls_gateway",
+     "title": "Gateway TLS (FIPS ciphers)",
+     "state": "met",
+     "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+     "evidence": "/etc/nginx/conf.d/quorate.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.2",
+   "cmmc": "SC.L2-3.13.2",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "basic",
+   "text": "Employ architectural designs, software development techniques, and systems engineering principles that promote effective information security within organizational systems.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Services are confined (SELinux, containers on loopback behind one gateway, least privilege).",
+   "org": "Document the architecture and engineering principles of your whole system.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "selinux",
+     "title": "SELinux enforcing",
+     "state": "met",
+     "detail": "SELinux is enforcing (targeted policy).",
+     "evidence": "getenforce"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.3",
+   "cmmc": "SC.L2-3.13.3",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Separate user functionality from system management functionality.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "System management is separate from user functions: the Control Center (port 9090) needs an administrator; apps are reached through the gateway.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "builtin_admin_split",
+     "title": "Management separated from use",
+     "state": "met",
+     "detail": "The Control Center needs administrative access; apps and files are separate services behind the gateway.",
+     "evidence": "Cockpit :9090"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.4",
+   "cmmc": "SC.L2-3.13.4",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Prevent unauthorized and unintended information transfer via shared system resources.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "The kernel clears memory before reuse; SELinux and file permissions keep users' data apart.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "selinux",
+     "title": "SELinux enforcing",
+     "state": "met",
+     "detail": "SELinux is enforcing (targeted policy).",
+     "evidence": "getenforce"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.5",
+   "cmmc": "SC.L2-3.13.5",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Implement subnetworks for publicly accessible system components that are physically or logically separated from internal networks.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "Quorate offers no public-facing service by default.",
+   "org": "Put any publicly accessible component in a separate subnetwork (DMZ).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.6",
+   "cmmc": "SC.L2-3.13.6",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Deny network communications traffic by default and allow network communications traffic by exception (i.e., deny all, permit by exception).",
+   "points": 5,
+   "owner": "system",
+   "quorate": "firewalld denies incoming traffic by default and allows only the services you turn on.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.7",
+   "cmmc": "SC.L2-3.13.7",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Prevent remote devices from simultaneously establishing non-remote connections with organizational systems and communicating via some other connection to resources in external networks (i.e., split tunneling).",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Quorate's VPN set-up (Network) sends all traffic through the tunnel for CUI.",
+   "org": "Prevent split tunneling on remote devices.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "Nothing on this machine reports this yet.",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.8",
+   "cmmc": "SC.L2-3.13.8",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission unless otherwise protected by alternative physical safeguards.",
+   "points": 3,
+   "owner": "system",
+   "quorate": "CUI on the network travels only over TLS 1.2/1.3, SSH or SMB 3 encryption with FIPS-approved algorithms.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "tls_gateway",
+     "title": "Gateway TLS (FIPS ciphers)",
+     "state": "met",
+     "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+     "evidence": "/etc/nginx/conf.d/quorate.conf"
+    },
+    {
+     "source": "compliance",
+     "check": "crypto_policy",
+     "title": "System crypto policy FIPS",
+     "state": "met",
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show"
+    },
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    },
+    {
+     "source": "files",
+     "check": null,
+     "title": "Files over the network",
+     "state": "met",
+     "detail": "Files travel over TLS (the gateway).",
+     "evidence": "https://files.quorate.internal/"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.9",
+   "cmmc": "SC.L2-3.13.9",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Terminate network connections associated with communications sessions at the end of the sessions or after a defined period of inactivity.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "Idle SSH, console and Control Center sessions end after the time you set.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "session_timeout",
+     "title": "Idle sessions end",
+     "state": "met",
+     "detail": "Idle sessions end: shells 10 min, SSH 10 min, Control Center 10 min.",
+     "evidence": "/etc/profile.d/quorate-tmout.sh; /etc/ssh/sshd_config.d/10-quorate-dod.conf; /etc/cockpit/cockpit.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.10",
+   "cmmc": "SC.L2-3.13.10",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Establish and manage cryptographic keys for cryptography employed in organizational systems.",
+   "points": 1,
+   "owner": "shared",
+   "quorate": "Keys are made on this machine (internal CA ECDSA P-384, secrets in a root-only store); none are preset.",
+   "org": "Write and follow key management procedures (who holds keys, renewal, revocation).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "builtin_keys",
+     "title": "Keys made on this machine",
+     "state": "met",
+     "detail": "The internal CA and every secret are made on this machine at setup (root-only, 0600); none ship in the image.",
+     "evidence": "/etc/quorate/ca; /etc/quorate/secrets"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.11",
+   "cmmc": "SC.L2-3.13.11",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Employ FIPS-validated cryptography when used to protect the confidentiality of CUI.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "FIPS mode from the install and the FIPS crypto policy: only FIPS-approved algorithms are used.",
+   "org": "Track the module certificates; keep 3.13.11 on your POA&M until the modules are validated.",
+   "state": "not_met",
+   "label": "Not met (POA&M)",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "fips_mode",
+     "title": "FIPS mode (kernel)",
+     "state": "met",
+     "detail": "The kernel runs in FIPS mode (fips=1 on the boot line).",
+     "evidence": "/proc/sys/crypto/fips_enabled = 1"
+    },
+    {
+     "source": "compliance",
+     "check": "crypto_policy",
+     "title": "System crypto policy FIPS",
+     "state": "met",
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show"
+    },
+    {
+     "source": "compliance",
+     "check": "fips_validated",
+     "title": "FIPS 140-3 certificates for the modules",
+     "state": "not_met",
+     "detail": "AlmaLinux OS 10: FIPS mode with the FIPS crypto policy, but no FIPS 140-3 certificate exists yet for AlmaLinux 10's modules (none on the CMVP in-process lists, Nov 2026). Encryption is employed but not FIPS-validated. Keep SC.L2-3.13.11 on the POA&M (3 points) until a certificate is issued.",
+     "evidence": "/etc/os-release"
+    }
+   ],
+   "points_lost": 3,
+   "poam_eligible": true
+  },
+  {
+   "id": "3.13.12",
+   "cmmc": "SC.L2-3.13.12",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Prohibit remote activation of collaborative computing devices and provide indication of devices in use to users present at the device.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "CIPHER shows when its capture devices are recording.",
+   "org": "Prohibit remote activation of cameras and microphones and show users when they are in use.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.13",
+   "cmmc": "SC.L2-3.13.13",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Control and monitor the use of mobile code.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "Firefox on DOD Desktop blocks add-ons; no Java or Flash is installed.",
+   "org": "Control and monitor the use of mobile code.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.14",
+   "cmmc": "SC.L2-3.13.14",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Control and monitor the use of Voice over Internet Protocol (VoIP) technologies.",
+   "points": 1,
+   "owner": "org",
+   "quorate": "",
+   "org": "Control and monitor the use of VoIP.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.15",
+   "cmmc": "SC.L2-3.13.15",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Protect the authenticity of communications sessions.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Sessions are authenticated: TLS with certificates from this machine's CA, SSH host keys.",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "tls_gateway",
+     "title": "Gateway TLS (FIPS ciphers)",
+     "state": "met",
+     "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+     "evidence": "/etc/nginx/conf.d/quorate.conf"
+    },
+    {
+     "source": "compliance",
+     "check": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.13.16",
+   "cmmc": "SC.L2-3.13.16",
+   "family": "System and Communications Protection",
+   "family_id": "SC",
+   "kind": "derived",
+   "text": "Protect the confidentiality of CUI at rest.",
+   "points": 1,
+   "owner": "system",
+   "quorate": "CUI at rest is protected when the disks are encrypted (LUKS, chosen in the installer).",
+   "org": "Choose 'Encrypt my data' when installing, or keep CUI only on encrypted drives.",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "disk_encryption",
+     "title": "Disk encryption (LUKS)",
+     "state": "met",
+     "detail": "The system and data file systems are encrypted (LUKS): /.",
+     "evidence": "lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.14.1",
+   "cmmc": "SI.L2-3.14.1",
+   "family": "System and Information Integrity",
+   "family_id": "SI",
+   "kind": "basic",
+   "text": "Identify, report, and correct system flaws in a timely manner.",
+   "points": 5,
+   "owner": "system",
+   "quorate": "Security updates are found and installed on a schedule (Updates).",
+   "org": "Describe this setting in your system security plan (SSP).",
+   "state": "met",
+   "label": "Met by Quorate",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "updates",
+     "title": "Security updates",
+     "state": "met",
+     "detail": "Security updates are found and installed on a schedule.",
+     "evidence": "systemctl is-enabled dnf-automatic.timer; /etc/dnf/automatic.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.14.2",
+   "cmmc": "SI.L2-3.14.2",
+   "family": "System and Information Integrity",
+   "family_id": "SI",
+   "kind": "basic",
+   "text": "Provide protection from malicious code at designated locations within organizational systems.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "Quorate does not include anti-malware scanning. AIDE (file integrity) and fapolicyd (allow-list) help but are not malware protection.",
+   "org": "Provide malicious code protection (your endpoint protection product).",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.14.3",
+   "cmmc": "SI.L2-3.14.3",
+   "family": "System and Information Integrity",
+   "family_id": "SI",
+   "kind": "basic",
+   "text": "Monitor system security alerts and advisories and take action in response.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "The security advisories for installed packages are checked every day and shown in Updates.",
+   "org": "Monitor security alerts and advisories (CISA, vendors) and act on them.",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "updates",
+     "title": "Security updates",
+     "state": "met",
+     "detail": "Security updates are found and installed on a schedule.",
+     "evidence": "systemctl is-enabled dnf-automatic.timer; /etc/dnf/automatic.conf"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.14.4",
+   "cmmc": "SI.L2-3.14.4",
+   "family": "System and Information Integrity",
+   "family_id": "SI",
+   "kind": "derived",
+   "text": "Update malicious code protection mechanisms when new releases are available.",
+   "points": 5,
+   "owner": "org",
+   "quorate": "",
+   "org": "Update malicious code protection when new releases are available.",
+   "state": "org",
+   "label": "Organisation's responsibility",
+   "note": "",
+   "evidence": [],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.14.5",
+   "cmmc": "SI.L2-3.14.5",
+   "family": "System and Information Integrity",
+   "family_id": "SI",
+   "kind": "derived",
+   "text": "Perform periodic scans of organizational systems and real-time scans of files from external sources as files are downloaded, opened, or executed.",
+   "points": 3,
+   "owner": "org",
+   "quorate": "AIDE checks the system files on a schedule.",
+   "org": "Scan systems periodically and files from external sources in real time (anti-malware).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "aide",
+     "title": "AIDE file integrity",
+     "state": "met",
+     "detail": "AIDE found no changes on 2026-11-26 12:46.",
+     "evidence": "/var/lib/quorate/compliance/aide/last.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.14.6",
+   "cmmc": "SI.L2-3.14.6",
+   "family": "System and Information Integrity",
+   "family_id": "SI",
+   "kind": "derived",
+   "text": "Monitor organizational systems, including inbound and outbound communications traffic, to detect attacks and indicators of potential attacks.",
+   "points": 5,
+   "owner": "shared",
+   "quorate": "auditd, the system log and the firewall log record activity on this machine.",
+   "org": "Monitor systems and traffic to detect attacks (e.g. IDS, SIEM).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    },
+    {
+     "source": "compliance",
+     "check": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  },
+  {
+   "id": "3.14.7",
+   "cmmc": "SI.L2-3.14.7",
+   "family": "System and Information Integrity",
+   "family_id": "SI",
+   "kind": "derived",
+   "text": "Identify unauthorized use of organizational systems.",
+   "points": 3,
+   "owner": "shared",
+   "quorate": "Audit records and AIDE reports show unusual use and changes.",
+   "org": "Identify unauthorized use of your systems (review the records).",
+   "state": "partial",
+   "label": "Partial: Quorate does part, the organisation the rest",
+   "note": "",
+   "evidence": [
+    {
+     "source": "compliance",
+     "check": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    },
+    {
+     "source": "compliance",
+     "check": "aide",
+     "title": "AIDE file integrity",
+     "state": "met",
+     "detail": "AIDE found no changes on 2026-11-26 12:46.",
+     "evidence": "/var/lib/quorate/compliance/aide/last.json"
+    }
+   ],
+   "points_lost": 0,
+   "poam_eligible": false
+  }
+ ],
+ "checks": {
+  "fips_mode": {
+   "id": "fips_mode",
+   "title": "FIPS mode (kernel)",
+   "state": "met",
+   "detail": "The kernel runs in FIPS mode (fips=1 on the boot line).",
+   "evidence": "/proc/sys/crypto/fips_enabled = 1"
+  },
+  "crypto_policy": {
+   "id": "crypto_policy",
+   "title": "System crypto policy FIPS",
+   "state": "met",
+   "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+   "evidence": "update-crypto-policies --show"
+  },
+  "fips_validated": {
+   "id": "fips_validated",
+   "title": "FIPS 140-3 certificates for the modules",
+   "state": "not_met",
+   "detail": "AlmaLinux OS 10: FIPS mode with the FIPS crypto policy, but no FIPS 140-3 certificate exists yet for AlmaLinux 10's modules (none on the CMVP in-process lists, Nov 2026). Encryption is employed but not FIPS-validated. Keep SC.L2-3.13.11 on the POA&M (3 points) until a certificate is issued.",
+   "evidence": "/etc/os-release"
+  },
+  "selinux": {
+   "id": "selinux",
+   "title": "SELinux enforcing",
+   "state": "met",
+   "detail": "SELinux is enforcing (targeted policy).",
+   "evidence": "getenforce"
+  },
+  "auditd": {
+   "id": "auditd",
+   "title": "Audit daemon",
+   "state": "met",
+   "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+   "evidence": "auditctl -l"
+  },
+  "audit_rules": {
+   "id": "audit_rules",
+   "title": "Audit rules",
+   "state": "met",
+   "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+   "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+  },
+  "audit_storage": {
+   "id": "audit_storage",
+   "title": "Audit storage and protection",
+   "state": "met",
+   "detail": "Low space: syslog, nearly full: syslog, full: suspend; logs readable by root only; rules locked until restart.",
+   "evidence": "/etc/audit/auditd.conf; auditctl -s"
+  },
+  "time_sync": {
+   "id": "time_sync",
+   "title": "Clock synchronisation",
+   "state": "met",
+   "detail": "chrony is synchronised (1 sources).",
+   "evidence": "chronyc sources"
+  },
+  "usbguard": {
+   "id": "usbguard",
+   "title": "USBGuard",
+   "state": "met",
+   "detail": "USBGuard blocks USB devices that are not in its policy (smart card readers allowed).",
+   "evidence": "/etc/usbguard/rules.conf; /etc/usbguard/rules.d/"
+  },
+  "aide": {
+   "id": "aide",
+   "title": "AIDE file integrity",
+   "state": "met",
+   "detail": "AIDE found no changes on 2026-11-26 12:46.",
+   "evidence": "/var/lib/quorate/compliance/aide/last.json"
+  },
+  "faillock": {
+   "id": "faillock",
+   "title": "Failed sign-in lock",
+   "state": "met",
+   "detail": "After 3 failed sign-ins in 15 minutes the account is locked for 15 minutes.",
+   "evidence": "/etc/security/faillock.conf; /etc/pam.d/system-auth"
+  },
+  "password_policy": {
+   "id": "password_policy",
+   "title": "Password rules",
+   "state": "met",
+   "detail": "At least 15 characters of 4 kinds, 5 old passwords remembered, hashed with SHA512.",
+   "evidence": "/etc/security/pwquality.conf.d/60-quorate.conf; /etc/security/pwhistory.conf; /etc/login.defs"
+  },
+  "inactive_lock": {
+   "id": "inactive_lock",
+   "title": "Unused accounts disabled",
+   "state": "met",
+   "detail": "New accounts are disabled 35 days after their password expires.",
+   "evidence": "/etc/default/useradd"
+  },
+  "session_timeout": {
+   "id": "session_timeout",
+   "title": "Idle sessions end",
+   "state": "met",
+   "detail": "Idle sessions end: shells 10 min, SSH 10 min, Control Center 10 min.",
+   "evidence": "/etc/profile.d/quorate-tmout.sh; /etc/ssh/sshd_config.d/10-quorate-dod.conf; /etc/cockpit/cockpit.conf"
+  },
+  "desktop_lock": {
+   "id": "desktop_lock",
+   "title": "Desktop screen lock",
+   "state": "met",
+   "detail": "The screen locks after 15 minutes; users cannot change it.",
+   "evidence": "/etc/xdg/kscreenlockerrc"
+  },
+  "login_notice": {
+   "id": "login_notice",
+   "title": "Notice before sign-in",
+   "state": "partial",
+   "detail": "The notice is missing on: the apps' own sign-in pages (Accounts is off).",
+   "evidence": "/etc/quorate/notice.txt"
+  },
+  "ssh": {
+   "id": "ssh",
+   "title": "SSH hardening",
+   "state": "met",
+   "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+   "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+  },
+  "tls_gateway": {
+   "id": "tls_gateway",
+   "title": "Gateway TLS (FIPS ciphers)",
+   "state": "met",
+   "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+   "evidence": "/etc/nginx/conf.d/quorate.conf"
+  },
+  "firewall": {
+   "id": "firewall",
+   "title": "Firewall",
+   "state": "met",
+   "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+   "evidence": "firewall-cmd --state"
+  },
+  "updates": {
+   "id": "updates",
+   "title": "Security updates",
+   "state": "met",
+   "detail": "Security updates are found and installed on a schedule.",
+   "evidence": "systemctl is-enabled dnf-automatic.timer; /etc/dnf/automatic.conf"
+  },
+  "scap": {
+   "id": "scap",
+   "title": "OpenSCAP baseline scan",
+   "state": "partial",
+   "detail": "287 rules pass, 6 fail (2026-11-26, DISA STIG with GUI)",
+   "evidence": "/var/lib/quorate/compliance/scans/20261126-031512/report.html"
+  },
+  "disk_encryption": {
+   "id": "disk_encryption",
+   "title": "Disk encryption (LUKS)",
+   "state": "met",
+   "detail": "The system and data file systems are encrypted (LUKS): /.",
+   "evidence": "lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS"
+  },
+  "wireless": {
+   "id": "wireless",
+   "title": "Wi-Fi",
+   "state": "na",
+   "detail": "No Wi-Fi adapter on this machine.",
+   "evidence": "nmcli device"
+  },
+  "fapolicyd": {
+   "id": "fapolicyd",
+   "title": "Allow-list (fapolicyd)",
+   "state": "met",
+   "detail": "fapolicyd lets only trusted (installed, signed package) programs run; Docker's runtime may start the containers' programs (checked by Quorate's image pins, isolated by Docker and SELinux).",
+   "evidence": "/etc/fapolicyd/fapolicyd.conf; /etc/fapolicyd/rules.d/35-quorate.rules; ausearch -m FANOTIFY"
+  },
+  "accounts": {
+   "id": "accounts",
+   "title": "Accounts and privileges",
+   "state": "met",
+   "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+   "evidence": "/etc/shadow; /etc/group"
+  },
+  "least_functionality": {
+   "id": "least_functionality",
+   "title": "Least functionality",
+   "state": "met",
+   "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+   "evidence": "Control Center > Apps"
+  },
+  "mfa": {
+   "id": "mfa",
+   "title": "Multifactor sign-in",
+   "state": "partial",
+   "detail": "Smart card (something you have + PIN) is required to sign in at this desktop; MFA for network sign-ins comes from the identity service.",
+   "evidence": "/etc/quorate/smartcard/state.json"
+  },
+  "classification": {
+   "id": "classification",
+   "title": "Classification marking",
+   "state": "met",
+   "detail": "This system is marked CUI on every screen.",
+   "evidence": "/etc/quorate/classification.json"
+  },
+  "builtin_obscure": {
+   "id": "builtin_obscure",
+   "title": "Passwords hidden while typed",
+   "state": "met",
+   "detail": "PAM, Cockpit and the sign-in screen never echo passwords.",
+   "evidence": "built into the system"
+  },
+  "builtin_report": {
+   "id": "builtin_report",
+   "title": "POA&M and SSP export",
+   "state": "met",
+   "detail": "Compliance > Export writes the matrix as HTML, JSON and a CSV for the SSP and POA&M.",
+   "evidence": "/var/lib/quorate/compliance/reports/"
+  },
+  "builtin_admin_split": {
+   "id": "builtin_admin_split",
+   "title": "Management separated from use",
+   "state": "met",
+   "detail": "The Control Center needs administrative access; apps and files are separate services behind the gateway.",
+   "evidence": "Cockpit :9090"
+  },
+  "builtin_keys": {
+   "id": "builtin_keys",
+   "title": "Keys made on this machine",
+   "state": "met",
+   "detail": "The internal CA and every secret are made on this machine at setup (root-only, 0600); none ship in the image.",
+   "evidence": "/etc/quorate/ca; /etc/quorate/secrets"
+  }
+ },
+ "meta": {
+  "version": "2.0.0",
+  "edition_name": "Quorate DOD Desktop",
+  "os": "Quorate 2.0 (AlmaLinux OS 10.3 base)",
+  "classification": "CUI",
+  "scan": {
+   "started_at": 1795703983.0444973,
+   "finished_at": 1795704403.0444973,
+   "profile": "xccdf_org.quorate_profile_quorate_stig",
+   "profile_title": "DISA STIG with GUI",
+   "passed": 287,
+   "failed": 6,
+   "high": 2,
+   "score": 94.2,
+   "report": "/var/lib/quorate/compliance/scans/20261126-031512/report.html",
+   "failed_rules": [
+    {
+     "id": "partition_for_var_log_audit",
+     "title": "Partition for var log audit",
+     "severity": "high"
+    },
+    {
+     "id": "grub2_password",
+     "title": "Grub2 password",
+     "severity": "high"
+    },
+    {
+     "id": "accounts_password_set_max_life_existing",
+     "title": "Accounts password set max life existing",
+     "severity": "medium"
+    },
+    {
+     "id": "sshd_set_max_sessions",
+     "title": "Sshd set max sessions",
+     "severity": "medium"
+    },
+    {
+     "id": "audit_rules_suid_auid_privilege_function",
+     "title": "Audit rules suid auid privilege function",
+     "severity": "medium"
+    },
+    {
+     "id": "file_permissions_sshd_private_key",
+     "title": "File permissions sshd private key",
+     "severity": "low"
+    }
+   ]
+  },
+  "fips": {
+   "stream": "current",
+   "major": 10,
+   "validated": false,
+   "about": "AlmaLinux OS 10: FIPS mode with the FIPS crypto policy, but no FIPS 140-3 certificate exists yet for AlmaLinux 10's modules (none on the CMVP in-process lists, Nov 2026). Encryption is employed but not FIPS-validated."
+  },
+  "deviations": {
+   "sysctl_net_ipv4_conf_all_forwarding": "Quorate's apps run in containers; Docker needs IPv4 forwarding between its bridge and the host. The firewall restricts what is forwarded.",
+   "sysctl_net_ipv6_conf_all_forwarding": "As IPv4 forwarding: needed by the container network.",
+   "kernel_module_usb-storage_disabled": "AI packs and driver packs come on USB drives (air gap). USBGuard decides which USB device may be used instead (3.8.7).",
+   "package_tuned_removed": "tuned sets the power and performance profiles of the AI hardware; it offers no network service.",
+   "package_subscription-manager_installed": "Red Hat's subscription tool does not apply to AlmaLinux OS.",
+   "wireless_disable_interfaces": "Wi-Fi is a choice in Compliance (some machines have no wired network); 3.1.16 and 3.1.17 show its state.",
+   "partition_for_tmp": "The disk layout is chosen in the installer; Quorate never repartitions a disk.",
+   "partition_for_var": "As /tmp: the disk layout is the person's choice in the installer.",
+   "partition_for_var_log": "As /tmp: the disk layout is the person's choice in the installer.",
+   "partition_for_var_log_audit": "As /tmp: the disk layout is the person's choice in the installer.",
+   "partition_for_var_tmp": "As /tmp: the disk layout is the person's choice in the installer.",
+   "partition_for_home": "As /tmp: the disk layout is the person's choice in the installer.",
+   "configure_opensc_card_drivers": "Forcing the CAC driver only would refuse PIV and PIV-I cards that contractors use; OpenSC detects the card type.",
+   "dconf_gnome_banner_enabled": "KDE Plasma: the SDDM sign-in theme shows the notice and needs consent.",
+   "dconf_gnome_login_banner_text": "KDE Plasma: SDDM shows /etc/quorate/notice.txt.",
+   "dconf_gnome_disable_user_list": "KDE Plasma: the SDDM theme shows no user list.",
+   "dconf_gnome_disable_restart_shutdown": "KDE Plasma: the SDDM theme has no power buttons.",
+   "dconf_gnome_disable_ctrlaltdel_reboot": "KDE Plasma: systemd ctrl-alt-del is masked (disable_ctrlaltdel_reboot).",
+   "dconf_gnome_screensaver_idle_delay": "KDE Plasma: kscreenlocker Timeout (locked, [$i]).",
+   "dconf_gnome_screensaver_lock_delay": "KDE Plasma: kscreenlocker LockGrace=0.",
+   "dconf_gnome_screensaver_lock_enabled": "KDE Plasma: kscreenlocker Autolock=true.",
+   "dconf_gnome_screensaver_lock_locked": "KDE Plasma: the lock settings are immutable ([$i]).",
+   "dconf_gnome_screensaver_mode_blank": "KDE Plasma: the lock screen hides the desktop.",
+   "dconf_gnome_screensaver_user_locks": "KDE Plasma: users cannot change the lock settings ([$i]).",
+   "dconf_gnome_session_idle_user_locks": "KDE Plasma: users cannot change the idle time ([$i]).",
+   "dconf_gnome_disable_automount_open": "KDE Plasma: no automatic opening of media (Solid actions off).",
+   "dconf_gnome_disable_autorun": "KDE Plasma: no autorun.",
+   "dconf_gnome_lock_screen_on_smartcard_removal": "KDE Plasma: lock on card removal is a known gap (U3).",
+   "dconf_db_up_to_date": "No GNOME dconf database on a KDE Plasma desktop.",
+   "gnome_gdm_disable_automatic_login": "KDE Plasma: SDDM has no automatic sign-in (checked by U3's sync)."
+  },
+  "claims_from": [
+   "files"
+  ],
+  "claims_at": 1795715203.0559962
+ },
+ "disclaimer": "Quorate helps meet NIST SP 800-171 Rev. 2 requirements and produces evidence for them. It does not make an organisation CMMC certified or compliant: certification (or a self-assessment) covers the whole organisation, its policies, people and facilities, and is decided by the organisation's assessment, not by this machine. Requirements marked Organisation's responsibility or Partial need work outside Quorate.",
+ "fips_position": "SC.L2-3.13.11 (FIPS-validated cryptography): the DOD editions run AlmaLinux OS 10 in FIPS mode with the FIPS crypto policy, so only FIPS-approved algorithms are used. No FIPS 140-3 certificate exists yet for AlmaLinux 10's cryptographic modules. Encryption is employed but not FIPS-validated: under 32 CFR 170.21(a)(2)(ii) this requirement may stay on a POA&M (3 points lost, to be closed within 180 days of conditional status) until certificates are issued, or the machine is rebuilt on the AlmaLinux 9.6 validated stream (TuxCare certificates #5374, #5373).",
+ "revision_note": "CMMC Level 2 assesses NIST SP 800-171 Revision 2 (32 CFR 170). DoD keeps Rev. 2 for DFARS 252.204-7012 through a class deviation and will move to Rev. 3 (May 2024) only by future rulemaking (DoD CIO CMMC FAQs, rev. 2.3/2.4, July 2026). The DoD CIO memorandum of 13 July 2026 suspended the move to CMMC Phase 2 (third-party assessments); the Rev. 2 requirements still apply. Checked 26 Nov 2026.",
+ "not_accredited": "Quorate is not accredited for classified information. Use it only for UNCLASSIFIED and Controlled Unclassified Information (CUI)."
+}

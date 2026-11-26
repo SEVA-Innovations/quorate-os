@@ -1,0 +1,22 @@
+# Quorate OS - vLLM on AMD GPUs with ROCm 10.2 (AMD's image, which lists gfx1151, the Ryzen AI Max+ 395/495):
+# Hugging Face (safetensors) models as they are, one at a time. Off unless chosen in Setup > AI or a safetensors
+# model is added: the image is about 23 GB, so it is never on the offline installer (an AI pack can carry it).
+name: ai-vllm-rocm
+services:
+  ai-vllm-rocm:
+    image: rocm/vllm:rocm10.2.0_ubuntu24.04_py3.14-pytorch_2.14.0_vllm-0.32.0
+    container_name: ai-vllm-rocm
+    restart: unless-stopped
+    command: ["vllm", "serve", "${VLLM_MODEL:-/models/none}", "--served-model-name", "${VLLM_NAME:-none}",
+              "--host", "0.0.0.0", "--port", "8000", "--gpu-memory-utilization", "${VLLM_GPU_UTIL:-0.6}",
+              "--max-model-len", "${VLLM_MAX_LEN:-32768}"]
+    devices: ["/dev/kfd:/dev/kfd", "/dev/dri:/dev/dri"]
+    group_add: ["${VIDEO_GID:-39}", "${RENDER_GID:-105}"]
+    ipc: host
+    shm_size: 16g
+    environment:
+      VLLM_API_KEY: "${VLLM_API_KEY}"
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - /srv/ai/models/hf:/models:ro
+      - /srv/appdata/ai/vllm-rocm/cache:/root/.cache

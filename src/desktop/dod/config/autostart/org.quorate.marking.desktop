@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Quorate classification banner
+Comment=Second way to start the banner; exits at once when it already runs
+Exec=/usr/libexec/quorate/quorate-marking
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=1
+X-GNOME-Autostart-enabled=true

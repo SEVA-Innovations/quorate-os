@@ -1,0 +1,52 @@
+# Quorate OS - watching the watchers: Uptime Kuma, Scrutiny (disk health), Filebrowser, Duplicati (backups).
+# QUORATE_BIND (from .env): 0.0.0.0 in the consumer editions, 127.0.0.1 in DOD (only through the gateway).
+name: monitoring
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports: ["${QUORATE_BIND:-0.0.0.0}:3001:3001"]
+    volumes: ["/srv/appdata/uptime-kuma:/app/data"]
+
+  # Reads SMART data of every disk, so it needs the devices (privileged, read-only udev).
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:v0.10-omnibus
+    container_name: scrutiny
+    restart: unless-stopped
+    privileged: true
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8082:8080"]
+    volumes:
+      - /run/udev:/run/udev:ro
+      - /srv/appdata/scrutiny/config:/opt/scrutiny/config
+      - /srv/appdata/scrutiny/influxdb:/opt/scrutiny/influxdb
+
+  # Its first start prints a generated admin password in its log (Dozzle shows it).
+  filebrowser:
+    image: filebrowser/filebrowser:v2
+    profiles: [file-tools]        # R1-013: on in the consumer editions; off by default on DOD (unaudited files, root backups)
+    container_name: filebrowser
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8083:80"]
+    volumes:
+      - /mnt/media:/srv:rslave
+      - /srv/appdata/filebrowser/database:/database
+      - /srv/appdata/filebrowser/config:/config
+
+  duplicati:
+    image: lscr.io/linuxserver/duplicati:2.4.1
+    profiles: [file-tools]        # R1-013: on in the consumer editions; off by default on DOD (unaudited files, root backups)
+    container_name: duplicati
+    restart: unless-stopped
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8200:8200"]
+    environment:
+      PUID: "0"                   # reads every app's settings, whoever owns them
+      PGID: "0"
+      TZ: ${TZ}
+      SETTINGS_ENCRYPTION_KEY: ${DUPLICATI_KEY}
+    volumes:
+      - /srv/appdata/duplicati:/config
+      - /srv/appdata:/source/appdata:ro
+      - /srv/stacks:/source/stacks:ro
+      - /srv/backups:/backups

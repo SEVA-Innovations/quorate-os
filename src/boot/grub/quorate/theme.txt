@@ -1,0 +1,53 @@
+# Quorate GRUB theme (opt-in: quorate-grub2-theme, then `quorate-grub-theme enable`).
+# Fedora and EL hide the boot menu unless a key is held or the last boot failed (menu_auto_hide); this theme
+# only shows when the menu does, and changes nothing else in the boot path.
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0B0E14"
+terminal-font: "Inter Regular 16"
+
++ image {
+    left = 6%
+    top = 8%
+    file = "logo.png"
+}
+
++ boot_menu {
+    left = 6%
+    top = 26%
+    width = 44%
+    height = 48%
+    item_font = "Inter Regular 16"
+    item_color = "#8A94A8"
+    selected_item_font = "Inter Regular 16"
+    selected_item_color = "#E6EAF2"
+    item_height = 40
+    item_padding = 14
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ label {
+    left = 6%
+    top = 88%
+    width = 60%
+    height = 24
+    text = "Arrow keys to choose, Enter to start, E to edit"
+    font = "Inter Regular 16"
+    color = "#8A94A8"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 6%
+    top = 82%
+    width = 30%
+    height = 4
+    show_text = false
+    fg_color = "#7C5CFF"
+    bg_color = "#1C2333"
+    border_color = "#1C2333"
+}

@@ -1,0 +1,477 @@
+{
+ "edition": "dod-server",
+ "groups": [
+  "Basics",
+  "Storage",
+  "Connect",
+  "People",
+  "Apps",
+  "AI",
+  "Security",
+  "Advanced"
+ ],
+ "modules": [
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "q-field-01",
+     "error": "Server name: letters, digits and '-' (no dots)",
+     "help": "How this server shows up on your network, e.g. quorate.",
+     "key": "hostname",
+     "label": "Server name",
+     "max_length": 63,
+     "pattern": "[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?",
+     "required": true,
+     "type": "hostname"
+    },
+    {
+     "default": "Pacific/Auckland",
+     "key": "timezone",
+     "label": "Time zone",
+     "options": [
+      {
+       "label": "UTC",
+       "value": "UTC"
+      },
+      {
+       "label": "Pacific/Auckland",
+       "value": "Pacific/Auckland"
+      },
+      {
+       "label": "Europe/London",
+       "value": "Europe/London"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "key": "",
+     "label": "Files the apps make belong to the administrator and the group media (gid 13000).",
+     "type": "info"
+    }
+   ],
+   "group": "Basics",
+   "id": "system",
+   "optional": false,
+   "order": 10,
+   "requires": [],
+   "summary": "Its name on the network and its time zone.",
+   "title": "This server",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "Ryzen AI Max+ PRO 495: profile amd-halo, 187.5 GB memory (shared by CPU and GPU)",
+     "type": "info"
+    },
+    {
+     "key": "",
+     "label": "AMD graphics: amdgpu driver ready, compute (/dev/kfd) ready, ROCm missing; gfx1151",
+     "type": "info"
+    }
+   ],
+   "group": "Advanced",
+   "id": "gpu",
+   "optional": false,
+   "order": 15,
+   "requires": [],
+   "summary": "What this machine has for video and AI, and whether its drivers are ready.",
+   "title": "Graphics and AI hardware",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "Drives are never formatted here: format a new drive in Cockpit > Storage first. Every drive is mounted with 'nofail', so an unplugged drive never stops the server from starting.",
+     "type": "info"
+    },
+    {
+     "default": "",
+     "help": "A Linux filesystem (XFS, ext4 or Btrfs). Choose it before the apps first start.",
+     "key": "apps_disk",
+     "label": "Disk for apps and their settings (/srv)",
+     "options": [
+      {
+       "label": "Keep apps and settings on the system disk",
+       "value": ""
+      },
+      {
+       "label": "/dev/sdb - 2.0 TB XFS",
+       "value": "APPS1"
+      }
+     ],
+     "strict": false,
+     "type": "select"
+    }
+   ],
+   "group": "Storage",
+   "id": "storage",
+   "optional": false,
+   "order": 20,
+   "requires": [
+    "system"
+   ],
+   "summary": "Where apps keep their settings, and the drives with your media. Nothing is ever formatted.",
+   "title": "Drives",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": true,
+     "help": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+     "key": "core",
+     "label": "Front door and tools",
+     "locked": true,
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "help": "They hold the Docker socket (root on this server). DOD: off unless your organisation needs them; the compliance report lists them (3.4.6, 3.4.7) when they are on.",
+     "key": "core.profile.docker-tools",
+     "label": "Docker tools: Dockge, Portainer, Watchtower",
+     "type": "toggle",
+     "when": {
+      "key": "core",
+      "truthy": true
+     }
+    },
+    {
+     "default": true,
+     "help": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+     "key": "monitoring",
+     "label": "Watching the watchers",
+     "locked": false,
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "help": "Filebrowser changes files outside the audited file shares; Duplicati reads every app's data as root and can send backups anywhere. DOD: off unless your organisation needs them (listed for 3.4.6/3.4.7).",
+     "key": "monitoring.profile.file-tools",
+     "label": "Filebrowser and Duplicati",
+     "type": "toggle",
+     "when": {
+      "key": "monitoring",
+      "truthy": true
+     }
+    },
+    {
+     "action": "dockge_password",
+     "help": "For https://dockge.quorate.internal. Made on this server; Dockge answers only here until it has its administrator.",
+     "key": "dockge_password",
+     "label": "Dockge password (user admin)",
+     "type": "secret_reveal"
+    },
+    {
+     "action": "portainer_password",
+     "help": "For https://portainer.quorate.internal. Made on this server.",
+     "key": "portainer_password",
+     "label": "Portainer password (user admin)",
+     "type": "secret_reveal"
+    }
+   ],
+   "group": "Apps",
+   "id": "stacks",
+   "optional": false,
+   "order": 25,
+   "requires": [
+    "system",
+    "storage"
+   ],
+   "summary": "The apps this server runs, in groups you can turn on and off.",
+   "title": "Apps",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "quorate.internal",
+     "error": "Name for the apps: two or more parts, e.g. quorate.internal",
+     "help": "Apps are reached as https://<app>.quorate.internal. Your network's DNS (the Network settings) answers for these names.",
+     "key": "domain",
+     "label": "Name for the apps",
+     "pattern": "[a-z0-9-]+(\\.[a-z0-9-]+)+",
+     "required": true,
+     "type": "hostname"
+    },
+    {
+     "key": "",
+     "label": "Phones and laptops trust these names once they have this server's certificate: open the address below on each device (or scan the code) and install it.",
+     "type": "info"
+    },
+    {
+     "key": "ca_url",
+     "label": "Certificate for your devices",
+     "type": "qr",
+     "value": "http://192.168.1.10/quorate-ca.crt"
+    },
+    {
+     "key": "",
+     "label": "TLS uses FIPS-approved settings only (TLS 1.2 and 1.3, ECDHE with AES-GCM, ECDSA P-256/P-384 certificates).",
+     "type": "info"
+    }
+   ],
+   "group": "Connect",
+   "id": "gateway",
+   "optional": true,
+   "order": 30,
+   "requires": [],
+   "summary": "Every app at its own https:// name, with certificates this server makes itself.",
+   "title": "Names and certificates",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "default": true,
+     "help": "IKEv2 with FIPS-approved algorithms and a certificate per device from this server's CA.",
+     "key": "ipsec",
+     "label": "Remote CUI access over IPsec (FIPS)",
+     "type": "toggle"
+    },
+    {
+     "default": "vpn.quorate.internal",
+     "help": "The name in this server's VPN certificate.",
+     "key": "ipsec_name",
+     "label": "VPN name",
+     "required": true,
+     "type": "hostname",
+     "when": {
+      "key": "ipsec",
+      "truthy": true
+     }
+    },
+    {
+     "default": "192.168.1.10",
+     "help": "From outside the site: your public address or name, forwarded to this server (UDP 500 and 4500).",
+     "key": "ipsec_public",
+     "label": "Address devices connect to",
+     "required": true,
+     "type": "text",
+     "when": {
+      "key": "ipsec",
+      "truthy": true
+     }
+    },
+    {
+     "default": "10.250.0.0/24",
+     "key": "ipsec_pool",
+     "label": "Addresses for remote devices",
+     "type": "cidr",
+     "version": 4,
+     "when": {
+      "key": "ipsec",
+      "truthy": true
+     }
+    },
+    {
+     "key": "no_split",
+     "label": "No split tunnelling (NIST SP 800-171 3.13.7): a connected device sends everything through the tunnel, and it may only reach the CUI network.",
+     "type": "info",
+     "when": {
+      "key": "ipsec",
+      "truthy": true
+     }
+    },
+    {
+     "default": "none",
+     "key": "overlay",
+     "label": "Also for administration (no CUI)",
+     "options": [
+      {
+       "help": "Recommended.",
+       "label": "None",
+       "value": "none"
+      },
+      {
+       "help": "Administration only, never CUI.",
+       "label": "Tailscale (WireGuard)",
+       "value": "tailscale"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "key": "fips_warning",
+     "label": "WireGuard, and so Tailscale and Headscale, is not FIPS-approved. Use it only to administer this server, never to reach or move CUI: its devices reach only the Control Center and SSH.",
+     "type": "warning",
+     "when": {
+      "in": [
+       "tailscale",
+       "headscale"
+      ],
+      "key": "overlay"
+     }
+    },
+    {
+     "default": false,
+     "key": "ssh",
+     "label": "Tailscale SSH",
+     "type": "toggle",
+     "when": {
+      "equals": "tailscale",
+      "key": "overlay"
+     }
+    },
+    {
+     "action": "connect",
+     "help": "Shows a sign-in link; scan the code to sign in on your phone.",
+     "icon": "link",
+     "key": "connect",
+     "label": "Connect to Tailscale",
+     "payload_keys": [
+      "ssh"
+     ],
+     "type": "action",
+     "when": {
+      "equals": "tailscale",
+      "key": "overlay"
+     }
+    },
+    {
+     "key": "login_qr",
+     "label": "Sign in",
+     "type": "qr",
+     "value_from": "auth_url",
+     "when": {
+      "key": "auth_url",
+      "truthy": true
+     }
+    },
+    {
+     "help": "Scan on a phone, or open on a laptop, and install the certificate once: then every app and this server's VPN open without warnings.",
+     "key": "trust",
+     "label": "Trust this server on your devices",
+     "type": "qr",
+     "value": "http://192.168.1.10/quorate-ca.crt"
+    }
+   ],
+   "group": "Connect",
+   "id": "remote-access",
+   "optional": true,
+   "order": 50,
+   "requires": [],
+   "summary": "Reach this server from outside the site. IPsec is FIPS-approved: use it for CUI.",
+   "title": "Remote access",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "key": "",
+     "label": "30 % until 45 \u00b0C, full speed at 75 \u00b0C; disks over 50 \u00b0C force full speed. Off, the BIOS controls the fans.",
+     "type": "info"
+    }
+   ],
+   "group": "Advanced",
+   "id": "fans",
+   "optional": true,
+   "order": 85,
+   "requires": [],
+   "summary": "A gentle fan curve on the motherboard's fan headers instead of the BIOS's.",
+   "title": "Quiet fans",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "security",
+     "key": "os",
+     "label": "System updates",
+     "options": [
+      {
+       "label": "Install security updates by themselves",
+       "value": "security"
+      },
+      {
+       "label": "Install all updates by themselves",
+       "value": "all"
+      },
+      {
+       "label": "Download them; I install them (Cockpit > Software updates)",
+       "value": "download"
+      },
+      {
+       "label": "Do nothing; I look myself",
+       "value": "off"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "03:30",
+     "error": "When to look: write it as HH:MM, e.g. 03:30",
+     "key": "time",
+     "label": "When to look (24-hour time)",
+     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+     "type": "text"
+    },
+    {
+     "default": "never",
+     "key": "reboot",
+     "label": "Restart after updates",
+     "options": [
+      {
+       "label": "Never (Cockpit says when a restart is needed)",
+       "value": "never"
+      },
+      {
+       "label": "When an update needs it (the kernel, for instance)",
+       "value": "when-needed"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "notify",
+     "key": "stacks",
+     "label": "App updates",
+     "options": [
+      {
+       "label": "Update the apps by themselves at 4 AM",
+       "value": "auto"
+      },
+      {
+       "label": "Only check for new versions (the Watchtower log lists them)",
+       "value": "notify"
+      },
+      {
+       "label": "Do not check",
+       "value": "off"
+      }
+     ],
+     "type": "select"
+    }
+   ],
+   "group": "Security",
+   "id": "updates",
+   "optional": false,
+   "order": 90,
+   "requires": [],
+   "summary": "Security updates for the system, and new versions of the apps.",
+   "title": "Updates",
+   "values": {}
+  }
+ ]
+}

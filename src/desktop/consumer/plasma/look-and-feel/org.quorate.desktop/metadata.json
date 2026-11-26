@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Category": "",
+        "Description": "Quorate Desktop, dark: glass dock, quorum-ring wallpaper, Quorate Night colors",
+        "Id": "org.quorate.desktop",
+        "License": "MIT",
+        "Name": "Quorate Night",
+        "Version": "2.0.0",
+        "Website": "https://localhost:9090/quorate"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

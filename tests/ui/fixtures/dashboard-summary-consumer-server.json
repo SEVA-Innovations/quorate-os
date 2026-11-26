@@ -1,0 +1,19 @@
+{"schema": 1, "quorate": "2.0.0", "generated_at": "@-1mZ", "edition": "consumer-server", "edition_name": "Quorate Server", "is_dod": false,
+ "hostname": "quorate", "domain": "quorate.home.arpa", "setup_done": true, "health": "degraded",
+ "services": [
+   {"name": "Docker", "ok": true, "detail": ""},
+   {"name": "Apps", "ok": false, "detail": "21 running; not well: qbittorrent"},
+   {"name": "Tailscale", "ok": true, "detail": "Running"},
+   {"name": "Network", "ok": true, "detail": "gateway 192.168.68.1"},
+   {"name": "Drives", "ok": true, "detail": ""},
+   {"name": "Disk space", "ok": true, "detail": ""},
+   {"name": "File share", "ok": true, "detail": "", "module": "share"},
+   {"name": "Quiet fans", "ok": true, "detail": "", "module": "fans"},
+   {"name": "Update timer", "ok": true, "detail": "", "module": "updates"},
+   {"name": "Gateway", "ok": true, "detail": "", "module": "gateway"}
+ ],
+ "modules": {"share": {"ok": true, "detail": ""}, "fans": {"ok": true, "detail": ""}, "updates": {"ok": true, "detail": ""}, "stacks": {"ok": true, "detail": ""}},
+ "updates": {"os": "security", "stacks": "auto", "pending": 3, "checked_at": "@-3hZ"},
+ "ai": {"state": "ready", "model": "Llama 3.3 70B"},
+ "classification": null,
+ "public": {"stacks": {"stacks": {"core": {"running": 5, "containers": 5}, "media": {"running": 4, "containers": 4}, "arr": {"running": 5, "containers": 6}}}}}

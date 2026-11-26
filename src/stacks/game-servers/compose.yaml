@@ -1,0 +1,59 @@
+# Quorate OS - game servers: Valheim, Palworld and a Fabric Minecraft server that sleeps when empty.
+# Off unless chosen in Quorate Setup. EULA comes from .env: Quorate Setup sets it only when the Minecraft EULA box is ticked.
+name: game-servers
+services:
+  valheim:
+    image: lloesche/valheim-server:sha-0ab6cdcc16dd
+    container_name: valheim
+    restart: unless-stopped
+    cap_add: [SYS_NICE]
+    stop_grace_period: 2m
+    ports: ["2456-2457:2456-2457/udp"]
+    environment:
+      TZ: ${TZ}
+      SERVER_NAME: ${VALHEIM_NAME:-Quorate}
+      WORLD_NAME: ${VALHEIM_WORLD:-Quorate}
+      SERVER_PASS: ${VALHEIM_PASSWORD}
+      SERVER_PUBLIC: "false"
+      BACKUPS_CRON: "0 */6 * * *"
+      BACKUPS_MAX_AGE: "14"
+    volumes:
+      - /srv/appdata/valheim/config:/config
+      - /srv/appdata/valheim/data:/opt/valheim
+
+  palworld:
+    image: thijsvanloef/palworld-server-docker:v2.8.1
+    container_name: palworld
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports: ["8211:8211/udp", "27015:27015/udp"]
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      PLAYERS: "16"
+      MULTITHREADING: "true"
+      BACKUP_ENABLED: "true"
+      BACKUP_CRON_EXPRESSION: "0 */6 * * *"
+      OLD_BACKUP_DAYS: "14"
+      SERVER_PASSWORD: ${PALWORLD_PASSWORD}
+      ADMIN_PASSWORD: ${PALWORLD_ADMIN_PASSWORD}
+    volumes: ["/srv/appdata/palworld:/palworld"]
+    deploy:
+      resources:
+        limits: {memory: 20g}
+
+  minecraft:
+    image: itzg/minecraft-server:2026.11.1
+    container_name: minecraft
+    restart: unless-stopped
+    ports: ["25565:25565"]
+    environment:
+      EULA: ${MINECRAFT_EULA:-FALSE}
+      TYPE: FABRIC
+      MEMORY: 8G
+      TZ: ${TZ}
+      ENABLE_AUTOPAUSE: "TRUE"
+      AUTOPAUSE_TIMEOUT_EST: "600"
+      MAX_TICK_TIME: "-1"
+    volumes: ["/srv/appdata/minecraft:/data"]

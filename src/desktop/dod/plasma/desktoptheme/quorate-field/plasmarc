@@ -1,0 +1,17 @@
+# Quorate Field Plasma style: no blur, no contrast effect, no adaptive transparency. Panels and popups are solid,
+# which keeps text sharp and the screen calm. Missing SVGs fall back to the default (Breeze) Plasma style, and with no
+# "colors" file here Plasma uses the system color scheme (Quorate Field or Quorate Field Day).
+[ContrastEffect]
+enabled=false
+
+[BlurBehindEffect]
+enabled=false
+
+[AdaptiveTransparency]
+enabled=false
+
+[Wallpaper]
+defaultWallpaperTheme=QuorateField
+defaultFileSuffix=.png
+defaultWidth=1920
+defaultHeight=1080

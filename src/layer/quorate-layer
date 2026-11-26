@@ -1,0 +1,16 @@
+#!/usr/bin/python3
+"""quorate-layer - Quorate on top of DGX OS 7 (Ubuntu 24.04). `quorate-layer --help` lists the commands.
+Installed as /usr/sbin/quorate-layer; the code is in /usr/lib/quorate/layer (and the engine in
+/usr/lib/quorate/python), or next to this file in the repository (src/layer, src)."""
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.realpath(__file__))
+if os.path.isdir(os.path.join(_HERE, "quorate_layer")) and os.path.isdir(os.path.join(_HERE, "..", "quorate")):
+    sys.path[:0] = [_HERE, os.path.dirname(_HERE)]
+else:
+    sys.path[:0] = ["/usr/lib/quorate/layer", "/usr/lib/quorate/python"]
+
+if __name__ == "__main__":
+    from quorate_layer.cli import main
+    sys.exit(main(sys.argv[1:]))

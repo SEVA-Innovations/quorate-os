@@ -1,0 +1,127 @@
+# Quorate OS - AI: the one OpenAI-compatible endpoint (Quorate's router, https://ai.<domain>/v1 and 127.0.0.1:8000),
+# Open WebUI (chat with the models and agents, https://chat.<domain>) and the agents' read-only file tool (MCP).
+# The ai module (src/quorate/modules/ai.py) installs this stack, copies the router and tool code to ./app and writes
+# the router's config; the model servers are stacks of their own (ai-lemonade, ai-llamacpp, ai-llamacpp-cuda,
+# ai-vllm, ai-vllm-rocm), started only on the machines that use them. Nothing here talks to the internet except
+# Open WebUI when the person uses its web features (consumer editions).
+name: ai
+services:
+  ai-router:
+    image: registry.access.redhat.com/ubi10/python-312-minimal:10.3
+    container_name: ai-router
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    command: ["python3", "/app/router.py"]
+    environment:
+      QUORATE_AI_CONFIG: /config
+      QUORATE_AI_STATE: /state
+      QUORATE_AI_LISTEN: "0.0.0.0:8000"
+    # Loopback only: the gateway (https://ai.<domain>) and apps on this server; containers use http://ai-router:8000
+    ports: ["127.0.0.1:8000:8000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]   # a Lemonade on the host (the NPU) when S7 sets one up
+    # the shared network (gateway, runtimes, Open WebUI) and the tools' own internal one (R1-007)
+    networks: [default, tools]
+    volumes:
+      - /srv/stacks/ai/app:/app:ro
+      - /srv/appdata/ai/router/config:/config:ro
+      - /srv/appdata/ai/router/state:/state
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+
+  # The agents' "files" tool: read-only views of the knowledge folder and the folders chosen in Setup > AI. R1-007:
+  # only on the internal "tools" network (no other container reaches it) and it answers only the router's key.
+  ai-mcp-files:
+    image: registry.access.redhat.com/ubi10/python-312-minimal:10.3
+    container_name: ai-mcp-files
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    command: ["python3", "/app/mcp.py", "files"]
+    networks: [tools]
+    environment:
+      QUORATE_MCP_LISTEN: "0.0.0.0:8090"
+      QUORATE_MCP_KEY: "${AI_MCP_KEY:-}"
+      QUORATE_MCP_ROOTS: "${AI_FILES_ROOTS:-/data/knowledge=Knowledge}"
+    volumes:
+      - /srv/stacks/ai/app:/app:ro
+      - /srv/ai/knowledge:/data/knowledge:ro
+      - "${AI_FILES_SHARED:-/srv/ai/knowledge}:/data/files:ro,rslave"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.7.2-slim
+    profiles: [chat]              # COMPOSE_PROFILES=chat in .env (Setup > AI > Chat in the browser)
+    container_name: open-webui
+    restart: unless-stopped
+    depends_on: [ai-router]
+    ports: ["127.0.0.1:8001:8080"]   # through the gateway: https://chat.<domain>
+    # Single sign-on: Open WebUI asks Keycloak (https://auth.<domain>) itself, through this server's gateway, and
+    # trusts this server's certificate authority (the bundle the ai module writes: system CAs + Quorate's).
+    extra_hosts: ["auth.${QUORATE_DOMAIN}:host-gateway"]
+    volumes:
+      - /srv/appdata/ai/open-webui:/app/backend/data
+      - /etc/pki/quorate:/etc/pki/quorate:ro
+    environment:
+      SSL_CERT_FILE: /etc/pki/quorate/ca-bundle.crt
+      REQUESTS_CA_BUNDLE: /etc/pki/quorate/ca-bundle.crt
+      WEBUI_NAME: "Quorate Chat"
+      WEBUI_URL: "https://chat.${QUORATE_DOMAIN}"
+      WEBUI_SECRET_KEY: "${WEBUI_SECRET_KEY}"
+      # Everything goes through Quorate's endpoint (models and agents); Open WebUI's own Ollama client stays off.
+      ENABLE_OLLAMA_API: "false"
+      OPENAI_API_BASE_URL: "http://ai-router:8000/v1"
+      OPENAI_API_KEY: "${OPENWEBUI_AI_KEY:-}"
+      ENABLE_FORWARD_USER_INFO_HEADERS: "true"
+      # Document search uses this server's embedding model, not one downloaded by Open WebUI.
+      RAG_EMBEDDING_ENGINE: openai
+      RAG_OPENAI_API_BASE_URL: "http://ai-router:8000/v1"
+      RAG_OPENAI_API_KEY: "${OPENWEBUI_AI_KEY:-}"
+      RAG_EMBEDDING_MODEL: "${AI_EMBEDDING_MODEL:-}"
+      ENABLE_WEB_SEARCH: "${AI_WEB_SEARCH:-false}"
+      WEB_SEARCH_ENGINE: searxng
+      SEARXNG_QUERY_URL: "http://ai-searxng:8080/search?q=<query>"
+      # Single sign-on (S2): the values come from the oidc entry of stack.json
+      ENABLE_OAUTH_SIGNUP: "${OIDC_ENABLED:-false}"
+      OAUTH_CLIENT_ID: "${OIDC_CLIENT_ID:-}"
+      OAUTH_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-}"
+      OPENID_PROVIDER_URL: "${OPENID_PROVIDER_URL:-}"
+      OPENID_REDIRECT_URI: "https://chat.${QUORATE_DOMAIN}/oauth/oidc/callback"
+      OAUTH_PROVIDER_NAME: Quorate
+      OAUTH_MERGE_ACCOUNTS_BY_EMAIL: "true"
+      ENABLE_OAUTH_ROLE_MANAGEMENT: "${OIDC_ENABLED:-false}"
+      OAUTH_ROLES_CLAIM: groups
+      OAUTH_ADMIN_ROLES: quorate-admins
+      OAUTH_ALLOWED_ROLES: "${AI_CHAT_GROUPS:-quorate-users,quorate-admins}"
+      ENABLE_LOGIN_FORM: "${AI_LOGIN_FORM:-true}"
+      # R1-011: nobody signs up with a password (the first one would become the administrator); the administrator
+      # is made at the first start with the password Quorate made (Setup > AI > Chat administrator)
+      ENABLE_SIGNUP: "false"
+      WEBUI_ADMIN_EMAIL: "${AI_ADMIN_EMAIL:-}"
+      WEBUI_ADMIN_PASSWORD: "${AI_ADMIN_PASSWORD:-}"
+      WEBUI_ADMIN_NAME: "Quorate administrator"
+      DEFAULT_USER_ROLE: pending
+      # No telemetry, no model downloads by Open WebUI itself (DOD and offline machines: fully offline)
+      OFFLINE_MODE: "${AI_OFFLINE:-false}"
+      HF_HUB_OFFLINE: "${AI_HF_OFFLINE:-0}"
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+      SCARF_NO_ANALYTICS: "true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 6s
+      retries: 5
+      start_period: 90s
+
+networks:
+  # the router and its tools only; no route out (internal)
+  tools:
+    name: quorate-ai-tools
+    internal: true

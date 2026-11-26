@@ -1,0 +1,77 @@
+{
+  "id": "games",
+  "title": "Games",
+  "about": "RomM (ROM library, in-browser emulator) and Crafty (Minecraft server manager)",
+  "group": "Games",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop"
+  ],
+  "default": true,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 60,
+  "secrets": {
+    "ROMM_SECRET": 32,
+    "ROMM_DB_PASSWORD": 24,
+    "ROMM_DB_ROOT_PASSWORD": 24
+  },
+  "settings": [
+    {
+      "key": "rom_library",
+      "type": "text",
+      "env": "ROMM_LIBRARY",
+      "label": "ROM library folder",
+      "default": "/srv/romm/library",
+      "path_prefixes": [
+        "/mnt/media/",
+        "/srv/"
+      ],
+      "make_dirs": [
+        "roms",
+        "bios"
+      ],
+      "error": "The ROM library must be on a media drive (/mnt/media/...) or under /srv.",
+      "help": "Where the ROMs are: on a media drive (/mnt/media/<drive>/...) or under /srv."
+    }
+  ],
+  "services": [
+    {
+      "name": "RomM",
+      "container": "romm",
+      "port": 8084,
+      "scheme": "http",
+      "path": "",
+      "about": "ROM library with an in-browser emulator",
+      "route": "romm",
+      "icon": "romm",
+      "oidc": {
+        "client": "romm",
+        "redirect": [
+          "/api/oauth/openid"
+        ],
+        "env": {
+          "secret": "ROMM_OIDC_SECRET",
+          "issuer": "ROMM_OIDC_ISSUER",
+          "client_id": "ROMM_OIDC_CLIENT_ID",
+          "enabled": "ROMM_OIDC_ENABLED"
+        }
+      }
+    },
+    {
+      "name": "Crafty",
+      "container": "crafty",
+      "port": 8443,
+      "scheme": "https",
+      "path": "",
+      "about": "Minecraft server manager",
+      "route": "crafty",
+      "icon": "crafty"
+    }
+  ],
+  "module": "apps"
+}

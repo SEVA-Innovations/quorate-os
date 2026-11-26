@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Quorate kiosk
+Comment=One app, full screen (a kiosk login made by Quorate)
+Exec=/usr/share/quorate/identity/quorate-kiosk-session
+DesktopNames=quorate-kiosk
+NoDisplay=false

@@ -1,0 +1,1 @@
+Quorate OS release @@BASE_VERSION@@ (@@SHORT_VERSION@@)

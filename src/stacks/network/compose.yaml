@@ -1,0 +1,17 @@
+# Quorate OS - network: AdGuard Home, private DNS (port 53) for your network that blocks ads and trackers.
+# Installed by the network module (Control Center > Network); edit freely - Quorate Setup never overwrites it.
+# Host networking so it sees every client's address. Its own page listens on loopback only (127.0.0.1:3080) and is
+# opened through the gateway as https://adguard.<domain>. The network module turns off systemd-resolved's own
+# listener on :53, sets AdGuard Home up through its API (admin password made on this server) and keeps a DNS
+# rewrite for every app name. Image pinned (S1, checked on Docker Hub 2026-11-26: v1.0.0, amd64 + arm64).
+name: network
+services:
+  adguardhome:
+    image: adguard/adguardhome:v1.0.0
+    container_name: adguardhome
+    restart: unless-stopped
+    network_mode: host
+    command: ["--no-check-update", "-c", "/opt/adguardhome/conf/AdGuardHome.yaml", "-w", "/opt/adguardhome/work", "--web-addr", "127.0.0.1:3080"]
+    volumes:
+      - /srv/appdata/adguardhome/work:/opt/adguardhome/work
+      - /srv/appdata/adguardhome/conf:/opt/adguardhome/conf

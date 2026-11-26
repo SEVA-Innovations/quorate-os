@@ -1,0 +1,49 @@
+{
+  "format": "quorate-ai-pack/1",
+  "id": "field-kit",
+  "title": "Field kit: chat, analysis and search",
+  "version": "2026.11.1",
+  "created": "2026-11-26T09:00:00Z",
+  "publisher": "Example publisher",
+  "models": [
+    {"name": "gpt-oss-20b", "title": "gpt-oss 20B", "kind": "chat", "format": "gguf",
+     "source": "models/gpt-oss-20b-MXFP4.gguf", "size": 12109566624,
+     "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901", "quant": "MXFP4",
+     "license": "apache-2.0", "default": true,
+     "runtime": {"prefer": ["lemonade", "llamacpp-cuda", "llamacpp"], "ctx": 32768}},
+    {"name": "qwen3-embedding-0.6b", "title": "Qwen3 Embedding 0.6B", "kind": "embedding", "format": "gguf",
+     "source": "models/Qwen3-Embedding-0.6B-Q8_0.gguf", "size": 639150592,
+     "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439", "license": "apache-2.0"},
+    {"name": "gpt-oss-120b", "title": "gpt-oss 120B (vLLM)", "kind": "chat", "format": "safetensors",
+     "profiles": ["nvidia-gb10"], "license": "apache-2.0",
+     "files": [
+       {"source": "hf://openai/gpt-oss-120b/config.json@b5c939de8f754692c1647ca79fbf85e8c1e70f8a", "path": "config.json",
+        "size": 2089, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+       {"source": "hf://openai/gpt-oss-120b/model-00000-of-00014.safetensors@b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+        "path": "model-00000-of-00014.safetensors", "size": 4625017896,
+        "sha256": "695218884684c611fe08a74751ee443f971e9bd9bc062edba822da3fe45969b7"}
+     ],
+     "runtime": {"prefer": ["vllm"], "ctx": 32768}}
+  ],
+  "agents": [
+    {"id": "field-analyst", "name": "Field analyst", "model": "gpt-oss-20b",
+     "description": "Summarises field reports and finds what was said in CIPHER recordings.",
+     "instructions": "You help analysts. Cite the file or recording and time for every fact you use.",
+     "tools": ["files", "cipher"],
+     "knowledge": [{"source": "knowledge/sop-reporting.md", "path": "sop-reporting.md", "size": 2048,
+                    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"}]}
+  ],
+  "runtimes": [
+    {"name": "llamacpp-vulkan", "target": "lemonade", "source": "runtimes/lemonade-llamacpp-vulkan.tar.gz",
+     "size": 41943040, "sha256": "2222222222222222222222222222222222222222222222222222222222222222"}
+  ],
+  "images": [
+    {"ref": "vllm/vllm-openai:v0.34.0", "arch": "aarch64", "source": "images/vllm-openai-v0.34.0-arm64.tar",
+     "size": 11300000000, "sha256": "3333333333333333333333333333333333333333333333333333333333333333"}
+  ],
+  "drivers": [
+    {"name": "amdxdna and XRT for Fedora 45", "kind": "rpm", "source": "drivers/fedora45/x86_64/xrt-npu.rpm",
+     "size": 10485760, "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+     "for": {"base": ["fedora"], "profile": ["amd-halo"], "arch": ["x86_64"]}}
+  ]
+}

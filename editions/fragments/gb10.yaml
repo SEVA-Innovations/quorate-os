@@ -1,0 +1,117 @@
+# NVIDIA GB10 (DGX Spark and the OEM GB10 boxes) - EXPERIMENTAL aarch64 Quorate installer. Owner: S6.
+# Every edition lists this fragment for aarch64 only ({name: gb10, arch: [aarch64]}); it applies to Quorate Server
+# (Fedora 45) and Quorate DOD Server (AlmaLinux 10). The supported way to run Quorate on a GB10 is the layer on DGX OS
+# (src/layer/, nothing wiped); this installer WIPES the machine's disk and runs a kernel NVIDIA does not support off
+# DGX OS. Decisions, sources and risks: docs/decisions/gb10.md.
+#
+# How it works: the image stays a normal aarch64 image (it installs on any aarch64 machine). On a GB10 only (PCI
+# 10de:2e12, or the DMI names), the installer's last step installs from the GB10 repository on the image
+# (/gb10-repo, made by build/aarch64/build-gb10.sh; or the same RPMs in /quorate-repo): NVIDIA's patched kernel
+# (EL: Red Hat's RHEL 10 GB10 kernel; Fedora: NVIDIA's DGX OS kernel), the open GPU kernel modules built for it,
+# and NVIDIA's driver + container toolkit (from the image, else from NVIDIA's repository / RPM Fusion online).
+# Without that repository the machine is told so (/root/QUORATE-GB10.txt) and boots the distribution's kernel: no
+# GPU, and the 10 GbE/ConnectX-7 ports may not work.
+area: gb10
+editions: [consumer-server, dod-server]
+description: NVIDIA GB10 kernel, GPU driver, ConnectX-7 and Realtek networking (experimental)
+owner: S6
+packages:
+  # Network and firmware: ConnectX-7 (mlx5, in the kernel; RDMA user space), the Realtek RTL8127 10 GbE (r8169 /
+  # r8127, firmware rtl_nic/rtl8127a), MediaTek MT7925 Wi-Fi/Bluetooth; tools to look at them.
+  common: [linux-firmware, rdma-core, libibverbs-utils, ethtool, pciutils, mokutil, dracut]
+  fedora: [realtek-firmware, mt7xxx-firmware]
+boot_args:
+  # NVIDIA's driver drives the display (DisplayPort over USB-C, HDMI); nouveau stays away. On the installer these do
+  # nothing (it runs the distribution's kernel: its picture comes from the firmware's framebuffer, if at all).
+  common: [nvidia-drm.modeset=1, nvidia-drm.fbdev=1, rd.driver.blacklist=nouveau, modprobe.blacklist=nouveau]
+kickstart_post_nochroot: |
+  # NVIDIA GB10 (EXPERIMENTAL, S6): NVIDIA's patched kernel, the open GPU kernel modules and NVIDIA's driver, on a
+  # GB10 only. Never stops the install: whatever is missing is written to /root/QUORATE-GB10.txt.
+  sysroot="${ANA_INSTALL_PATH:-/mnt/sysroot}"
+  sys="${QUORATE_GB10_SYS:-/sys}"                      # (tests point these elsewhere)
+  media="${QUORATE_GB10_MEDIA:-/run/install/repo}"
+  note="$sysroot/root/QUORATE-GB10.txt"
+  gb10=
+  for dev in "$sys"/bus/pci/devices/*; do
+    [ "$(cat "$dev/vendor" 2>/dev/null)" = 0x10de ] && [ "$(cat "$dev/device" 2>/dev/null)" = 0x2e12 ] && gb10=1
+  done
+  grep -qiE 'DGX Spark|GB10|GX10|ThinkStation PGX|ZGX Nano|EdgeXpert|GN100|AI TOP ATOM' \
+    "$sys/class/dmi/id/product_name" 2>/dev/null && gb10=1
+  if [ -z "$gb10" ]; then
+    echo "quorate-gb10: not a GB10 machine, nothing to do"
+  else
+    repo=
+    for r in "$media/gb10-repo" "$media/quorate-repo"; do
+      if ls "$r"/kmod-nvidia-open-gb10-*.rpm >/dev/null 2>&1; then repo=$r; break; fi
+    done
+    if [ -z "$repo" ]; then
+      cat > "$note" <<'EOF'
+  This is an NVIDIA GB10 machine, but this Quorate image has no GB10 repository (build/aarch64/build-gb10.sh):
+  it runs the distribution's kernel, so the GPU is not used and the 10 GbE / ConnectX-7 ports may not work.
+  The supported way to run Quorate on a GB10 is DGX OS with the Quorate layer (quorate-layer).
+  EOF
+      echo "quorate-gb10: GB10 found, but no GB10 repository on this image (see /root/QUORATE-GB10.txt)"
+    else
+      kernel_pkgs=$(cd "$repo" && ls kernel-*.rpm | grep -vE '^kernel-(debug|headers|tools|selftests|doc|uki|abi)' \
+                    | grep -E 'gb10' | sed "s|^|$repo/|" | tr '\n' ' ')
+      if [ "$QUORATE_BASE" = el ]; then
+        nvidia="nvidia-driver nvidia-driver-cuda nvidia-persistenced nvidia-container-toolkit"
+      else
+        nvidia="xorg-x11-drv-nvidia xorg-x11-drv-nvidia-cuda nvidia-container-toolkit"
+      fi
+      dnf -y --installroot="$sysroot" --setopt=reposdir="$sysroot/etc/yum.repos.d" \
+          --repofrompath="quorate-gb10,file://$repo" --setopt=quorate-gb10.gpgcheck=0 \
+          --setopt=install_weak_deps=False --exclude='kmod-nvidia*-dkms' --exclude='akmod-nvidia*' \
+          install $kernel_pkgs "$repo"/kmod-nvidia-open-gb10-*.rpm $nvidia > /tmp/quorate-gb10.log 2>&1 \
+        || echo "! quorate-gb10: dnf failed, see /root/quorate-gb10.log" | tee -a "$note"
+      cp /tmp/quorate-gb10.log "$sysroot/root/quorate-gb10.log" 2>/dev/null || :
+      # NVIDIA's driver userspace on the image (Jim, 26 Nov: unmodified, with its licence): the licence goes along
+      for lic in "$repo"/NVIDIA-LICENSE*; do
+        [ -f "$lic" ] && install -D -m 0644 "$lic" "$sysroot/usr/share/licenses/quorate-gb10/$(basename "$lic")"
+      done
+      kver=$(cat "$repo/GB10-BUILD.txt" 2>/dev/null | sed -n 's/^kernel_release=//p')
+      if [ -n "$kver" ] && [ -e "$sysroot/lib/modules/$kver" ]; then
+        chroot "$sysroot" grubby --set-default="/boot/vmlinuz-$kver" || :
+        echo "quorate-gb10: NVIDIA GB10 kernel $kver is the default"
+      fi
+      # Inside the new system (the chroot post scripts ran before this one): keep the GB10 kernel the one that
+      # boots (the distribution's kernels are held back in its repositories) and Docker able to use the GPU.
+      cat > "$sysroot/root/quorate-gb10-post.sh" <<'EOF'
+  python3 - <<'PY'
+  import configparser, glob
+  held = "kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra kernel-devel kernel-64k*"
+  for path in glob.glob("/etc/yum.repos.d/*.repo"):
+      cfg = configparser.RawConfigParser()
+      cfg.read(path)
+      changed = False
+      for section in cfg.sections():
+          if "gb10" in section or "nvidia" in section or "cuda" in section:
+              continue
+          old = cfg.get(section, "excludepkgs", fallback="")
+          if "kernel-core" not in old:
+              cfg.set(section, "excludepkgs", (old + " " + held).strip())
+              changed = True
+      if changed:
+          with open(path, "w") as fh:
+              cfg.write(fh)
+  PY
+  if command -v nvidia-ctk >/dev/null 2>&1; then nvidia-ctk runtime configure --runtime=docker || :; fi
+  systemctl enable nvidia-persistenced.service 2>/dev/null || :
+  EOF
+      chroot "$sysroot" bash /root/quorate-gb10-post.sh >> "$sysroot/root/quorate-gb10.log" 2>&1 || :
+      cat > "$note" <<EOF
+  EXPERIMENTAL: this Quorate runs a GB10 kernel ($kver) built by Quorate from $(sed -n 's/^source=//p' "$repo/GB10-BUILD.txt" 2>/dev/null) sources,
+  with NVIDIA's open GPU kernel modules. NVIDIA supports the GB10 on DGX OS only. Kernel updates come from Quorate's
+  GB10 repository; the distribution's kernels are held back (/etc/yum.repos.d: excludepkgs) so they cannot replace it.
+  EOF
+    fi
+  fi
+# The offline aarch64 images carry NVIDIA's driver userspace in the gb10 repository (build-gb10.sh --bundle-nvidia,
+# run by the build: I2) with NVIDIA's licence as NVIDIA-LICENSE.txt next to the RPMs (Jim, 26 Nov).
+x-gb10-repo:
+  offline: {bundle_nvidia: true, licence_files: [NVIDIA-LICENSE.txt]}
+x-display: >-
+  Displays: the GB10's picture comes from its GPU. The installer runs the distribution's kernel without NVIDIA's
+  driver, so it shows only what the firmware's framebuffer gives (connect the monitor to HDMI before power-on; USB-C
+  DisplayPort monitors often stay dark). If the screen stays black, install remotely (Anaconda's inst.rdp) or
+  use the DGX OS layer instead. After the install nvidia-drm drives the displays (modeset, fbdev).

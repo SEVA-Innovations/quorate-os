@@ -1,0 +1,63 @@
+/* quorate-theme Quorate Night and Day (U4). Made by Quorate Setup from src/stacks/core/homepage-theme; renewed on every Apply while this
+   first line is here. Delete the first line to keep your own changes. */
+:root { --q-font: Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+html, body, #__next { font-family: var(--q-font) !important; font-feature-settings: "cv11" 1, "ss03" 1; -webkit-font-smoothing: antialiased; }
+html.dark, html.dark body { --color-50: 246 247 251; --color-100: 230 234 242; --color-200: 201 207 219; --color-300: 167 175 191; --color-400: 138 148 168; --color-500: 102 111 130; --color-600: 59 68 89; --color-700: 42 51 70; --color-800: 28 35 51; --color-900: 11 14 20; color-scheme: dark; --q-bg: #0B0E14; --q-surface: #141924; --q-surface-2: #1C2333; --q-border: #2A3346;
+  --q-border-strong: #666F82; --q-text: #E6EAF2; --q-muted: #8A94A8; --q-accent: #7C5CFF; --q-accent-2: #22D3EE;
+  --q-accent-text: #A28FFF; --q-grad: linear-gradient(135deg,#7C5CFF 0%,#22D3EE 100%); --q-card: color-mix(in srgb, #141924 88%, transparent); --q-shadow: 0 1px 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.035); --q-ambient: radial-gradient(1100px 560px at 12% -8%, color-mix(in srgb, #7C5CFF 13%, transparent), transparent 62%), radial-gradient(800px 460px at 96% -4%, color-mix(in srgb, #22D3EE 7%, transparent), transparent 60%); }
+html:not(.dark), html:not(.dark) body { --color-50: 246 247 251; --color-100: 238 241 247; --color-200: 220 225 235; --color-300: 184 192 206; --color-400: 91 100 120; --color-500: 131 138 153; --color-600: 91 100 120; --color-700: 58 66 83; --color-800: 28 35 51; --color-900: 20 25 36; color-scheme: light; --q-bg: #F6F7FB; --q-surface: #FFFFFF; --q-surface-2: #EEF1F7; --q-border: #DCE1EB;
+  --q-border-strong: #838A99; --q-text: #141924; --q-muted: #5B6478; --q-accent: #6A4BF5; --q-accent-2: #0EA5C6;
+  --q-accent-text: #5B3BEA; --q-grad: linear-gradient(135deg,#6A4BF5 0%,#0EA5C6 100%); --q-card: #FFFFFF; --q-shadow: 0 1px 2px rgba(20,25,36,.08); --q-ambient: radial-gradient(1100px 560px at 12% -8%, color-mix(in srgb, #6A4BF5 8%, transparent), transparent 62%), radial-gradient(800px 460px at 96% -4%, color-mix(in srgb, #0EA5C6 7%, transparent), transparent 60%); }
+
+html, body { background: var(--q-bg) !important; color: var(--q-text); }
+#page_wrapper { background: var(--q-ambient), var(--q-bg) !important; background-attachment: fixed !important; }
+#page_wrapper > div[style], #background { display: none; }
+#inner_wrapper > div { max-width: 1240px; margin-inline: auto; padding-inline: 12px; }
+
+/* header: the Quorate mark and name before the system meters */
+#information-widgets { flex-wrap: nowrap !important; align-items: center; margin: 28px 16px 10px !important; padding: 12px 16px 12px 18px; border-radius: 14px;
+  background: var(--q-card); border: 1px solid var(--q-border); box-shadow: var(--q-shadow); }
+#information-widgets::before { content: "Quorate"; display: flex; align-items: center; gap: 10px; flex: none; margin-right: 26px;
+  padding-left: 40px; min-height: 30px; font-size: 19px; font-weight: 680; letter-spacing: -0.02em; color: var(--q-text);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='q' x1='8' y1='8' x2='56' y2='56' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%237C5CFF'/%3E%3Cstop offset='1' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='30' cy='30' r='20' fill='none' stroke='url(%23q)' stroke-width='7' stroke-linecap='round' stroke-dasharray='17.415 14' stroke-dashoffset='8.69'/%3E%3Cline x1='41' y1='41' x2='55' y2='55' stroke='url(%23q)' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='30' cy='30' r='5.5' fill='url(%23q)'/%3E%3C/svg%3E") left center / 30px 30px no-repeat; }
+#information-widgets > .widgets-wrap { width: auto !important; flex: 1; min-width: 0; }
+.information-widget-resource, .information-widget-resource * { color: var(--q-muted) !important; }
+.information-widget-resource svg { color: var(--q-accent-text) !important; }
+.information-widget-resource .resource-value { color: var(--q-text) !important; font-weight: 600; }
+.resource-usage { background: color-mix(in srgb, var(--q-text) 10%, transparent) !important; height: 5px !important; }
+.resource-usage > div { background: var(--q-grad) !important; height: 5px !important; }
+.information-widget-datetime span { color: var(--q-text) !important; font-weight: 640; letter-spacing: -0.01em; }
+
+/* groups and services */
+.services-group { padding: 10px 8px 0 !important; margin-top: 8px; }
+.service-group-name { font-size: 12px !important; font-weight: 650 !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--q-muted) !important; }
+.services-group > button svg { color: var(--q-muted) !important; }
+.services-list { gap: 10px !important; margin-top: 10px !important; }
+.service-card { margin-bottom: 0 !important; padding: 12px 14px 12px 12px !important; border-radius: 14px !important; background: var(--q-card) !important;
+  border: 1px solid var(--q-border); box-shadow: var(--q-shadow) !important; color: var(--q-text) !important;
+  transition: border-color 120ms, transform 200ms cubic-bezier(.2,.8,.2,1), box-shadow 200ms; }
+.service-card:hover { border-color: var(--q-border-strong); transform: translateY(-2px); }
+.service-title { align-items: center; gap: 12px; }
+.service-title::before { content: ""; flex: none; width: 40px; height: 40px; border-radius: 11px;
+  background: var(--q-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='M10 4v4'/%3E%3Cpath d='M2 8h20'/%3E%3Cpath d='M6 4v4'/%3E%3C/svg%3E")) center / 20px 20px no-repeat, linear-gradient(145deg, hsl(var(--q-hue, 230) 62% 60%), hsl(calc(var(--q-hue, 230) + 28) 64% 42%)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 14px -8px hsl(var(--q-hue, 230) 70% 50% / .7); }
+.service-title-text { min-width: 0; overflow: hidden; }
+.service-name { min-width: 0; overflow: hidden; padding: 0 !important; font-size: 14px !important; font-weight: 620; color: var(--q-text) !important; line-height: 1.3; }
+.service-description { margin-top: 2px; font-size: 12.5px !important; font-weight: 450 !important; color: var(--q-muted) !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.service-tags { top: 50% !important; transform: translateY(-50%); margin-right: 12px !important; }
+.docker-status, .ping-status, .site-monitor-status { border-radius: 99px !important; background: color-mix(in srgb, var(--q-text) 7%, transparent) !important; }
+.service-stats, .service-container-stats + div { color: var(--q-muted); }
+.service-block { border-radius: 8px !important; background: color-mix(in srgb, var(--q-text) 5%, transparent) !important; }
+
+/* footer: Quorate picks the colors, so the palette chooser goes; light/dark stays */
+#footer #color, #footer #version, #footer .version { display: none !important; }
+#footer { padding-top: 20px !important; }
+#footer button, #footer svg { color: var(--q-muted) !important; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--q-accent-text); outline-offset: 2px; border-radius: 8px; }
+@media (max-width: 640px) {
+  #information-widgets { margin: 14px 10px 4px !important; padding: 10px 12px; }
+  #information-widgets { flex-wrap: wrap !important; }
+  #information-widgets::before { width: 100%; margin: 0 0 6px; }
+  .services-group { padding: 8px 4px 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) { .service-card { transition: none; } .service-card:hover { transform: none; } }

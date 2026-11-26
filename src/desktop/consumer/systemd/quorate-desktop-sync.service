@@ -1,0 +1,19 @@
+[Unit]
+Description=Update Firefox's Quorate bookmarks from the server summary
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate-desktop/quorate-desktop-sync
+# Reads one public file, writes one folder.
+ProtectSystem=strict
+ReadWritePaths=/etc/firefox
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_CHOWN CAP_FOWNER

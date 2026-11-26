@@ -1,0 +1,120 @@
+# Quorate OS - identity: one sign-in per person for every app (Keycloak, realm "quorate", at https://auth.<domain>)
+# and the gateway's sign-in in front of apps that have none of their own (oauth2-proxy).
+# Made by Quorate Setup (Accounts); its settings and secrets are in .env next to this file (0600). Both answer on
+# this machine's loopback address only: people reach them through the gateway (host nginx, TLS).
+# DOD editions: KC_FEATURES=fips and KC_FIPS_MODE=strict (keycloak.env) with the Bouncy Castle FIPS jars in providers/ (the host
+# must be in FIPS mode); oauth2-proxy runs with GODEBUG=fips140=on (Go's FIPS 140-3 mode).
+name: identity
+services:
+  keycloak-db:
+    image: postgres:17-alpine
+    container_name: keycloak-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD}
+    volumes:
+      - /srv/appdata/keycloak/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    container_name: keycloak
+    restart: unless-stopped
+    command: ["start"]
+    ports: ["127.0.0.1:8950:8080"]
+    # S8 (Directory): the directory server by the name on its certificate, for LDAPS (set in .env by Setup)
+    extra_hosts: ["${QUORATE_DIRECTORY_HOST:-directory.invalid}:${QUORATE_DIRECTORY_ADDRESS:-127.0.0.1}"]
+    # FIPS (DOD): KC_FEATURES=fips and KC_FIPS_MODE=strict, written by Quorate Setup. Keycloak refuses an empty
+    # value for either, so they live in this file and are simply absent elsewhere.
+    env_file:
+      - path: ./keycloak.env
+        required: false
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_HOSTNAME: https://auth.${QUORATE_DOMAIN}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_TRUSTSTORE_PATHS: /opt/keycloak/conf/truststores
+      KC_SPI_X509CERT_LOOKUP__PROVIDER: nginx
+      KC_SPI_X509CERT_LOOKUP__NGINX__SSL_CLIENT_CERT: ssl-client-cert
+      KC_SPI_X509CERT_LOOKUP__NGINX__TRUST_PROXY_VERIFICATION: "false"
+      KC_BOOTSTRAP_ADMIN_CLIENT_ID: quorate-bootstrap
+      KC_BOOTSTRAP_ADMIN_CLIENT_SECRET: ${KC_BOOTSTRAP_SECRET}
+    volumes:
+      - /srv/appdata/keycloak/providers:/opt/keycloak/providers:ro
+      - /srv/appdata/keycloak/truststores:/opt/keycloak/conf/truststores:ro
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # The gateway sign-in's sessions (tokens stay here, the browser only gets a small ticket): memory only.
+  sso-sessions:
+    image: valkey/valkey:8.1-alpine
+    container_name: sso-sessions
+    restart: unless-stopped
+    # its password is in valkey.conf (written by Quorate Setup, 0640), never on a command line
+    command: ["valkey-server", "/usr/local/etc/valkey/valkey.conf"]
+    volumes:
+      - /srv/appdata/sso-sessions/valkey.conf:/usr/local/etc/valkey/valkey.conf:ro
+
+  # Sign-in in front of apps without single sign-on of their own: nginx asks it (auth_request) on every request.
+  # It talks to Keycloak inside the Docker network; only the browser goes to https://auth.<domain>.
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+    container_name: oauth2-proxy
+    restart: unless-stopped
+    ports: ["127.0.0.1:8951:4180"]
+    environment:
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: Quorate
+      OAUTH2_PROXY_OIDC_ISSUER_URL: https://auth.${QUORATE_DOMAIN}/realms/quorate
+      OAUTH2_PROXY_SKIP_OIDC_DISCOVERY: "true"
+      OAUTH2_PROXY_LOGIN_URL: https://auth.${QUORATE_DOMAIN}/realms/quorate/protocol/openid-connect/auth
+      OAUTH2_PROXY_REDEEM_URL: http://keycloak:8080/realms/quorate/protocol/openid-connect/token
+      OAUTH2_PROXY_OIDC_JWKS_URL: http://keycloak:8080/realms/quorate/protocol/openid-connect/certs
+      OAUTH2_PROXY_PROFILE_URL: http://keycloak:8080/realms/quorate/protocol/openid-connect/userinfo
+      OAUTH2_PROXY_CLIENT_ID: oauth2-proxy
+      OAUTH2_PROXY_CLIENT_SECRET: ${OAUTH2_PROXY_CLIENT_SECRET:-}
+      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
+      OAUTH2_PROXY_SCOPE: openid profile email groups
+      OAUTH2_PROXY_OIDC_GROUPS_CLAIM: groups
+      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
+      OAUTH2_PROXY_REDIRECT_URL: /oauth2/callback
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"
+      OAUTH2_PROXY_COOKIE_NAME: _quorate_sso
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH2_PROXY_COOKIE_SECRET}
+      OAUTH2_PROXY_COOKIE_SECURE: "true"
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_EXPIRE: ${SSO_COOKIE_EXPIRE:-168h}
+      OAUTH2_PROXY_COOKIE_REFRESH: ${SSO_COOKIE_REFRESH:-1h}
+      OAUTH2_PROXY_WHITELIST_DOMAINS: .${QUORATE_DOMAIN}
+      OAUTH2_PROXY_SESSION_STORE_TYPE: redis
+      OAUTH2_PROXY_REDIS_CONNECTION_URL: redis://sso-sessions:6379
+      OAUTH2_PROXY_REDIS_PASSWORD: ${SSO_SESSIONS_PASSWORD}
+      OAUTH2_PROXY_SILENCE_PING_LOGGING: "true"
+      GODEBUG: ${OAUTH2_PROXY_GODEBUG:-}
+    depends_on:
+      keycloak:
+        condition: service_started
+      sso-sessions:
+        condition: service_started

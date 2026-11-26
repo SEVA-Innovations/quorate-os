@@ -1,0 +1,612 @@
+{
+ "version": "2.0.0",
+ "edition": "dod-server",
+ "base": "el",
+ "arch": "x86_64",
+ "hostname": "q-field-01",
+ "hardware": {
+  "profile": "amd-halo",
+  "cpu_model": "AMD Ryzen AI Max+ 395",
+  "machine": "Ryzen AI Max+ 395",
+  "gpus": [
+   {
+    "name": "Radeon 8060S",
+    "vendor": "amd"
+   }
+  ],
+  "gfx": "gfx1151",
+  "npu": true,
+  "memory_gb": 128,
+  "unified_memory": true,
+  "gpu_memory_gb": 96
+ },
+ "done": true,
+ "health": {
+  "state": "degraded",
+  "issues": [
+   "Scrutiny: unhealthy"
+  ]
+ },
+ "classification": "CUI",
+ "modules": {
+  "system": {
+   "hostname": "q-field-01",
+   "timezone": "America/New_York",
+   "heal_log": [
+    "2026-11-24 03:12 restarted qbittorrent (unhealthy for 6 minutes)",
+    "2026-11-24 04:00 updates: 14 packages, no restart needed",
+    "2026-11-25 02:41 remounted /mnt/media/backup (USB drive came back)",
+    "2026-11-25 09:30 cleared 3.1 GB of old container images"
+   ]
+  },
+  "storage": {
+   "apps_disk": "c0ffee00-1",
+   "disks": [
+    {
+     "name": "movies",
+     "size": 14000000000000.0,
+     "used": 9800000000000.0,
+     "fstype": "ntfs3",
+     "mount": "/mnt/media/movies"
+    },
+    {
+     "name": "fast",
+     "size": 2000000000000.0,
+     "used": 410000000000.0,
+     "fstype": "xfs",
+     "mount": "/srv"
+    },
+    {
+     "name": "backup",
+     "size": 8000000000000.0,
+     "used": 2200000000000.0,
+     "fstype": "exfat",
+     "mount": "/mnt/media/backup"
+    }
+   ]
+  },
+  "gateway": {
+   "domain": "quorate.internal",
+   "ca_url": "http://192.168.68.10/quorate-ca.crt",
+   "routes": 14
+  },
+  "stacks": {
+   "stacks": [
+    {
+     "id": "core",
+     "title": "Front door",
+     "state": "running",
+     "services": [
+      {
+       "name": "Homepage",
+       "url": "https://home.quorate.internal",
+       "about": "Dashboard for everything",
+       "state": "running"
+      }
+     ]
+    },
+    {
+     "id": "cipher",
+     "title": "CIPHER",
+     "state": "running",
+     "services": [
+      {
+       "name": "CIPHER",
+       "url": "https://cipher.quorate.internal",
+       "about": "Capture and analysis",
+       "state": "running",
+       "icon": "audio-lines"
+      }
+     ]
+    },
+    {
+     "id": "ai",
+     "title": "AI",
+     "state": "running",
+     "services": [
+      {
+       "name": "Open WebUI",
+       "url": "https://chat.quorate.internal",
+       "about": "Chat with the local models",
+       "state": "running",
+       "icon": "bot"
+      },
+      {
+       "name": "Agents",
+       "url": "https://agents.quorate.internal",
+       "about": "Agent services",
+       "state": "running",
+       "icon": "sparkles"
+      }
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "state": "running",
+     "services": [
+      {
+       "name": "File shares",
+       "url": "https://files.quorate.internal",
+       "about": "SMB 3 with Kerberos",
+       "state": "running",
+       "icon": "folder-open"
+      }
+     ]
+    },
+    {
+     "id": "monitoring",
+     "title": "Monitoring",
+     "state": "partial",
+     "services": [
+      {
+       "name": "Grafana",
+       "url": "https://metrics.quorate.internal",
+       "about": "Metrics and audit dashboards",
+       "state": "running"
+      },
+      {
+       "name": "Scrutiny",
+       "url": "https://disks.quorate.internal",
+       "about": "Disk health (SMART)",
+       "state": "unhealthy"
+      }
+     ]
+    }
+   ]
+  },
+  "identity": {
+   "people": 3,
+   "sso": true
+  },
+  "vault": {
+   "enabled": true,
+   "sealed": false
+  },
+  "logins": {
+   "enabled": false
+  },
+  "network": {
+   "enabled": false,
+   "address": "192.168.68.10/22",
+   "gateway": "192.168.68.1"
+  },
+  "firewall": {
+   "enabled": true,
+   "profile": "strict"
+  },
+  "ai": {
+   "state": "ready",
+   "model": "Llama 3.3 70B",
+   "models": [
+    "Llama 3.3 70B",
+    "Qwen3 32B",
+    "Nomic Embed"
+   ],
+   "backend": "rocm"
+  },
+  "cipher": {
+   "enabled": true,
+   "state": "running"
+  },
+  "gpu": {
+   "vendor": "amd",
+   "driver": true
+  },
+  "fans": {
+   "enabled": false,
+   "fans": [
+    {
+     "label": "Fan 1",
+     "name": "nct6798",
+     "rpm": 900
+    }
+   ]
+  },
+  "updates": {
+   "schedule": "weekly",
+   "pending": 3
+  },
+  "remote-access": {
+   "enabled": false,
+   "method": "ipsec"
+  },
+  "files": {
+   "enabled": true,
+   "shares": [
+    {
+     "group": "cui-users",
+     "path": "/srv/files/groups/cui-users",
+     "members": [
+      "admin",
+      "alice"
+     ],
+     "smb": null,
+     "web": "/cui-users"
+    },
+    {
+     "group": "cipher-analysts",
+     "path": "/srv/files/groups/cipher-analysts",
+     "members": [
+      "admin",
+      "bchen",
+      "mlopez"
+     ],
+     "smb": null,
+     "web": "/cipher-analysts"
+    }
+   ],
+   "web": true,
+   "web_running": true,
+   "smb": "off",
+   "smb_running": false,
+   "joined": false,
+   "urls": {
+    "files": "https://files.quorate.internal/",
+    "files_webdav": "webdavs://files.quorate.internal/dav/"
+   },
+   "file_passwords": [
+    "admin"
+   ],
+   "volume": {
+    "total": 3840000000000,
+    "used": 912000000000,
+    "free": 2928000000000
+   },
+   "media_share": null,
+   "filebrowser": false,
+   "links": [
+    {
+     "name": "Files",
+     "url": "https://files.quorate.internal/",
+     "about": "Group folders"
+    }
+   ],
+   "controls": [
+    {
+     "id": "3.1.2",
+     "state": "met",
+     "title": "Group folders",
+     "detail": "Each group folder opens only for its group's members (web, WebDAV and SMB).",
+     "evidence": "/srv/files/groups; /srv/appdata/files/provision/provision.json"
+    },
+    {
+     "id": "3.1.3",
+     "state": "met",
+     "title": "CUI folders by group",
+     "detail": "CUI stays in the folders of the groups allowed to see it; public sharing links are off.",
+     "evidence": "/srv/appdata/files/provision/provision.json"
+    },
+    {
+     "id": "3.3.1",
+     "state": "met",
+     "title": "File access audit",
+     "detail": "Every upload, download, rename and delete is logged with the person and address (/var/log/quorate/files); changes under /srv/files are also in the audit log.",
+     "evidence": "/var/log/quorate/files; /etc/audit/rules.d/61-quorate-files.rules"
+    },
+    {
+     "id": "3.5.10",
+     "state": "met",
+     "title": "File passwords stored hashed",
+     "detail": "File (WebDAV) passwords are stored only as PBKDF2-HMAC-SHA512 hashes.",
+     "evidence": "/etc/quorate/files/passwords.json"
+    },
+    {
+     "id": "3.13.8",
+     "state": "met",
+     "title": "Files over the network",
+     "detail": "Files travel over TLS (the gateway).",
+     "evidence": "https://files.quorate.internal/"
+    },
+    {
+     "id": "3.8.2",
+     "state": "met",
+     "title": "CUI on the file server",
+     "detail": "Only members of a folder's group (and administrators) can read it.",
+     "evidence": "/srv/files"
+    }
+   ]
+  },
+  "compliance": {
+   "classification": "CUI",
+   "classification_set": true,
+   "banner_text": null,
+   "not_accredited": "Quorate is not accredited for classified information. Use it only for UNCLASSIFIED and Controlled Unclassified Information (CUI).",
+   "consent_text": "This computer system is provided by your organization for authorized use only. It stores, processes and transmits Controlled Unclassified Information (CUI), which must be protected as required by 32 CFR Part 2002, NIST SP 800-171 and the contracts under which your organization receives it.\n\nBy signing in, you acknowledge and agree that:\n\n- You will use this system only for purposes your organization has authorized, and you will handle CUI according to its markings, your training and the applicable laws, regulations and contract terms.\n\n- Use of this system, including communications and stored data, is monitored, recorded and audited. You have no expectation of privacy in any data on this system.\n\n- Information on this system may be inspected and disclosed to authorized officials, including U.S. Government representatives, for security, incident response, audit and legal purposes.\n\n- Unauthorized access or use, or the improper handling or disclosure of CUI, may result in disciplinary action and in civil and criminal penalties.\n\nSigning in means you consent to these conditions. If you do not agree, do not sign in. Report suspected security incidents to your security officer.",
+   "notice_kind": "cui",
+   "fips": true,
+   "fips_state": {
+    "enabled": true,
+    "policy": "FIPS",
+    "stream": "current",
+    "validated": false,
+    "about": "AlmaLinux OS 10: FIPS mode with the FIPS crypto policy, but no FIPS 140-3 certificate exists yet for AlmaLinux 10's modules (none on the CMVP in-process lists, Nov 2026). Encryption is employed but not FIPS-validated."
+   },
+   "selinux": "enforcing",
+   "fapolicyd": {
+    "mode": "enforce",
+    "rules": "/etc/fapolicyd/rules.d/35-quorate.rules",
+    "blocked": [],
+    "allowed": [],
+    "folders": {}
+   },
+   "blocked": [],
+   "controls": {
+    "met": 36,
+    "partial": 38,
+    "organisation": 34,
+    "org": 34,
+    "not_met": 2,
+    "total": 110,
+    "poam": [
+     "3.5.3",
+     "3.13.11"
+    ],
+    "generated_at": "2026-11-26T17:46:42Z",
+    "system": 76,
+    "score": 33,
+    "sentence": "36 of 110 requirements met by Quorate (34 are your organisation's)",
+    "claims_at": "2026-11-26T17:46:42Z"
+   },
+   "checks": [
+    {
+     "id": "fips_mode",
+     "title": "FIPS mode (kernel)",
+     "state": "met",
+     "detail": "The kernel runs in FIPS mode (fips=1 on the boot line).",
+     "evidence": "/proc/sys/crypto/fips_enabled = 1"
+    },
+    {
+     "id": "crypto_policy",
+     "title": "System crypto policy FIPS",
+     "state": "met",
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show"
+    },
+    {
+     "id": "fips_validated",
+     "title": "FIPS 140-3 certificates for the modules",
+     "state": "not_met",
+     "detail": "AlmaLinux OS 10: FIPS mode with the FIPS crypto policy, but no FIPS 140-3 certificate exists yet for AlmaLinux 10's modules (none on the CMVP in-process lists, Nov 2026). Encryption is employed but not FIPS-validated. Keep SC.L2-3.13.11 on the POA&M (3 points) until a certificate is issued.",
+     "evidence": "/etc/os-release"
+    },
+    {
+     "id": "selinux",
+     "title": "SELinux enforcing",
+     "state": "met",
+     "detail": "SELinux is enforcing (targeted policy).",
+     "evidence": "getenforce"
+    },
+    {
+     "id": "auditd",
+     "title": "Audit daemon",
+     "state": "met",
+     "detail": "auditd is running with 7 rules loaded; ausearch and aureport are available.",
+     "evidence": "auditctl -l"
+    },
+    {
+     "id": "audit_rules",
+     "title": "Audit rules",
+     "state": "met",
+     "detail": "Quorate's watches and the STIG rules are loaded (identity, perm_mod, privileged, delete).",
+     "evidence": "/etc/audit/rules.d/60-quorate.rules; auditctl -l"
+    },
+    {
+     "id": "audit_storage",
+     "title": "Audit storage and protection",
+     "state": "met",
+     "detail": "Low space: syslog, nearly full: syslog, full: suspend; logs readable by root only; rules locked until restart.",
+     "evidence": "/etc/audit/auditd.conf; auditctl -s"
+    },
+    {
+     "id": "time_sync",
+     "title": "Clock synchronisation",
+     "state": "met",
+     "detail": "chrony is synchronised (1 sources).",
+     "evidence": "chronyc sources"
+    },
+    {
+     "id": "usbguard",
+     "title": "USBGuard",
+     "state": "met",
+     "detail": "USBGuard blocks USB devices that are not in its policy (smart card readers allowed).",
+     "evidence": "/etc/usbguard/rules.conf; /etc/usbguard/rules.d/"
+    },
+    {
+     "id": "aide",
+     "title": "AIDE file integrity",
+     "state": "met",
+     "detail": "AIDE found no changes on 2026-11-26 12:46.",
+     "evidence": "/var/lib/quorate/compliance/aide/last.json"
+    },
+    {
+     "id": "faillock",
+     "title": "Failed sign-in lock",
+     "state": "met",
+     "detail": "After 3 failed sign-ins in 15 minutes the account is locked for 15 minutes.",
+     "evidence": "/etc/security/faillock.conf; /etc/pam.d/system-auth"
+    },
+    {
+     "id": "password_policy",
+     "title": "Password rules",
+     "state": "met",
+     "detail": "At least 15 characters of 4 kinds, 5 old passwords remembered, hashed with SHA512.",
+     "evidence": "/etc/security/pwquality.conf.d/60-quorate.conf; /etc/security/pwhistory.conf; /etc/login.defs"
+    },
+    {
+     "id": "inactive_lock",
+     "title": "Unused accounts disabled",
+     "state": "met",
+     "detail": "New accounts are disabled 35 days after their password expires.",
+     "evidence": "/etc/default/useradd"
+    },
+    {
+     "id": "session_timeout",
+     "title": "Idle sessions end",
+     "state": "met",
+     "detail": "Idle sessions end: shells 10 min, SSH 10 min, Control Center 10 min.",
+     "evidence": "/etc/profile.d/quorate-tmout.sh; /etc/ssh/sshd_config.d/10-quorate-dod.conf; /etc/cockpit/cockpit.conf"
+    },
+    {
+     "id": "desktop_lock",
+     "title": "Desktop screen lock",
+     "state": "na",
+     "detail": "No desktop on this machine: sessions end instead of locking.",
+     "evidence": ""
+    },
+    {
+     "id": "login_notice",
+     "title": "Notice before sign-in",
+     "state": "partial",
+     "detail": "The notice is missing on: the apps' own sign-in pages (Accounts is off).",
+     "evidence": "/etc/quorate/notice.txt"
+    },
+    {
+     "id": "ssh",
+     "title": "SSH hardening",
+     "state": "met",
+     "detail": "SSH: no root sign-in, no X11 forwarding, notice shown, idle sessions end; algorithms from the FIPS crypto policy.",
+     "evidence": "/etc/ssh/sshd_config.d/10-quorate-dod.conf"
+    },
+    {
+     "id": "tls_gateway",
+     "title": "Gateway TLS (FIPS ciphers)",
+     "state": "met",
+     "detail": "The gateway serves TLS 1.2/1.3 with ECDHE and AES-GCM on NIST curves only.",
+     "evidence": "/etc/nginx/conf.d/quorate.conf"
+    },
+    {
+     "id": "firewall",
+     "title": "Firewall",
+     "state": "met",
+     "detail": "firewalld is running (default zone public): incoming traffic is refused unless a service is allowed.",
+     "evidence": "firewall-cmd --state"
+    },
+    {
+     "id": "updates",
+     "title": "Security updates",
+     "state": "met",
+     "detail": "Security updates are found and installed on a schedule.",
+     "evidence": "systemctl is-enabled dnf-automatic.timer; /etc/dnf/automatic.conf"
+    },
+    {
+     "id": "scap",
+     "title": "OpenSCAP baseline scan",
+     "state": "partial",
+     "detail": "287 rules pass, 6 fail (2026-11-26, DISA STIG)",
+     "evidence": "/var/lib/quorate/compliance/scans/20261126-031512/report.html"
+    },
+    {
+     "id": "disk_encryption",
+     "title": "Disk encryption (LUKS)",
+     "state": "met",
+     "detail": "The system and data file systems are encrypted (LUKS): /.",
+     "evidence": "lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS"
+    },
+    {
+     "id": "wireless",
+     "title": "Wi-Fi",
+     "state": "na",
+     "detail": "No Wi-Fi adapter on this machine.",
+     "evidence": "nmcli device"
+    },
+    {
+     "id": "fapolicyd",
+     "title": "Allow-list (fapolicyd)",
+     "state": "met",
+     "detail": "fapolicyd lets only trusted (installed, signed package) programs run; Docker's runtime may start the containers' programs (checked by Quorate's image pins, isolated by Docker and SELinux).",
+     "evidence": "/etc/fapolicyd/fapolicyd.conf; /etc/fapolicyd/rules.d/35-quorate.rules; ausearch -m FANOTIFY"
+    },
+    {
+     "id": "accounts",
+     "title": "Accounts and privileges",
+     "state": "met",
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group"
+    },
+    {
+     "id": "least_functionality",
+     "title": "Least functionality",
+     "state": "met",
+     "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+     "evidence": "Control Center > Apps"
+    },
+    {
+     "id": "mfa",
+     "title": "Multifactor sign-in",
+     "state": "unknown",
+     "detail": "No smart card sign-in on this server; multifactor sign-in comes from the identity service (People).",
+     "evidence": "/etc/quorate/smartcard/state.json"
+    },
+    {
+     "id": "classification",
+     "title": "Classification marking",
+     "state": "met",
+     "detail": "This system is marked CUI on every screen.",
+     "evidence": "/etc/quorate/classification.json"
+    },
+    {
+     "id": "builtin_obscure",
+     "title": "Passwords hidden while typed",
+     "state": "met",
+     "detail": "PAM, Cockpit and the sign-in screen never echo passwords.",
+     "evidence": "built into the system"
+    },
+    {
+     "id": "builtin_report",
+     "title": "POA&M and SSP export",
+     "state": "met",
+     "detail": "Compliance > Export writes the matrix as HTML, JSON and a CSV for the SSP and POA&M.",
+     "evidence": "/var/lib/quorate/compliance/reports/"
+    },
+    {
+     "id": "builtin_admin_split",
+     "title": "Management separated from use",
+     "state": "met",
+     "detail": "The Control Center needs administrative access; apps and files are separate services behind the gateway.",
+     "evidence": "Cockpit :9090"
+    },
+    {
+     "id": "builtin_keys",
+     "title": "Keys made on this machine",
+     "state": "met",
+     "detail": "The internal CA and every secret are made on this machine at setup (root-only, 0600); none ship in the image.",
+     "evidence": "/etc/quorate/ca; /etc/quorate/secrets"
+    }
+   ],
+   "baseline": {
+    "content": "/usr/share/xml/scap/ssg/content/ssg-almalinux10-ds.xml",
+    "profile": "xccdf_org.ssgproject.content_profile_stig",
+    "profile_title": "DISA STIG",
+    "tailored": "xccdf_org.quorate_profile_quorate_stig"
+   },
+   "last_scan": "2026-11-26T14:46:42Z",
+   "scan": {
+    "finished_at": 1795704402.9907742,
+    "passed": 287,
+    "failed": 6,
+    "score": 94.2,
+    "profile": "xccdf_org.quorate_profile_quorate_stig",
+    "profile_title": "DISA STIG",
+    "report": "/var/lib/quorate/compliance/scans/20261126-031512/report.html",
+    "error": null,
+    "high": 2
+   },
+   "scan_running": false,
+   "fix_running": false,
+   "aide": {
+    "at": 1795697202.9910002,
+    "ok": true,
+    "added": 0,
+    "removed": 0,
+    "changed": 0,
+    "error": null
+   },
+   "aide_running": false,
+   "revision": "NIST SP 800-171 Revision 2",
+   "revision_note": "CMMC Level 2 assesses NIST SP 800-171 Revision 2 (32 CFR 170). DoD keeps Rev. 2 for DFARS 252.204-7012 through a class deviation and will move to Rev. 3 (May 2024) only by future rulemaking (DoD CIO CMMC FAQs, rev. 2.3/2.4, July 2026). The DoD CIO memorandum of 13 July 2026 suspended the move to CMMC Phase 2 (third-party assessments); the Rev. 2 requirements still apply. Checked 26 Nov 2026.",
+   "fips_position": "SC.L2-3.13.11 (FIPS-validated cryptography): the DOD editions run AlmaLinux OS 10 in FIPS mode with the FIPS crypto policy, so only FIPS-approved algorithms are used. No FIPS 140-3 certificate exists yet for AlmaLinux 10's cryptographic modules. Encryption is employed but not FIPS-validated: under 32 CFR 170.21(a)(2)(ii) this requirement may stay on a POA&M (3 points lost, to be closed within 180 days of conditional status) until certificates are issued, or the machine is rebuilt on the AlmaLinux 9.6 validated stream (TuxCare certificates #5374, #5373).",
+   "disclaimer": "Quorate helps meet NIST SP 800-171 Rev. 2 requirements and produces evidence for them. It does not make an organisation CMMC certified or compliant: certification (or a self-assessment) covers the whole organisation, its policies, people and facilities, and is decided by the organisation's assessment, not by this machine. Requirements marked Organisation's responsibility or Partial need work outside Quorate."
+  }
+ }
+}

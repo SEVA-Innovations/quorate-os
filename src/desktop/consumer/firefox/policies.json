@@ -1,0 +1,49 @@
+{
+  "policies": {
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableTelemetry": true,
+    "DisplayBookmarksToolbar": "newtab",
+    "DontCheckDefaultBrowser": true,
+    "FirefoxHome": {
+      "Locked": false,
+      "Pocket": false,
+      "SponsoredPocket": false,
+      "SponsoredStories": false,
+      "SponsoredTopSites": false,
+      "Stories": false
+    },
+    "FirefoxSuggest": {
+      "ImproveSuggest": false,
+      "Locked": false,
+      "SponsoredSuggestions": false
+    },
+    "Homepage": {
+      "Locked": false,
+      "StartPage": "homepage",
+      "URL": "https://home.quorate.home.arpa"
+    },
+    "ManagedBookmarks": [
+      {
+        "toplevel_name": "Quorate"
+      },
+      {
+        "name": "Control Center",
+        "url": "https://localhost:9090/quorate"
+      },
+      {
+        "name": "Home",
+        "url": "https://home.quorate.home.arpa"
+      }
+    ],
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "UserMessaging": {
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "Locked": false,
+      "MoreFromMozilla": false,
+      "SkipOnboarding": true
+    }
+  }
+}

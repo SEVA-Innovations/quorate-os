@@ -1,0 +1,68 @@
+# Quorate OS - files: a folder for each group and person, in the browser and over WebDAV.
+# Made by Quorate Setup (Cockpit > Quorate > Files); it is copied only the first time, so your edits stay.
+# SFTPGo (AGPL-3.0, github.com/drakkan/sftpgo) serves the web client on 127.0.0.1:8751 and WebDAV on
+# 127.0.0.1:8752 (/dav); a small nginx joins them on 127.0.0.1:8750, which the gateway publishes as
+# https://files.<domain>/ (TLS by the host nginx: the system OpenSSL, FIPS on DOD editions). Host networking,
+# loopback only: nothing here is reachable from the network except through the gateway.
+# People, groups and their folders come from Quorate Setup (provision.json, loaded at every start);
+# SFTPGo's own admin pages and REST API are off. Variables: .env (PUID, PGID, QUORATE_DOMAIN, FILES_*).
+name: files
+services:
+  files-sftpgo:
+    image: drakkan/sftpgo:v2.7-alpine
+    container_name: files-sftpgo
+    restart: unless-stopped
+    network_mode: host
+    user: "${PUID}:${PGID}"
+    environment:
+      SFTPGO_SFTPD__BINDINGS__0__PORT: "0"
+      SFTPGO_HTTPD__BINDINGS__0__ADDRESS: "127.0.0.1"
+      SFTPGO_HTTPD__BINDINGS__0__PORT: "8751"
+      SFTPGO_HTTPD__BINDINGS__0__ENABLE_WEB_ADMIN: "false"
+      SFTPGO_HTTPD__BINDINGS__0__ENABLE_REST_API: "false"
+      SFTPGO_HTTPD__BINDINGS__0__RENDER_OPENAPI: "false"
+      SFTPGO_HTTPD__BINDINGS__0__PROXY_ALLOWED: "127.0.0.1"
+      SFTPGO_HTTPD__BINDINGS__0__CLIENT_IP_PROXY_HEADER: "X-Forwarded-For"
+      SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_ID: "${FILES_OIDC_CLIENT_ID:-}"
+      SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_SECRET: "${FILES_OIDC_SECRET:-}"
+      SFTPGO_HTTPD__BINDINGS__0__OIDC__CONFIG_URL: "${FILES_OIDC_ISSUER:-}"
+      SFTPGO_HTTPD__BINDINGS__0__OIDC__REDIRECT_BASE_URL: "https://files.${QUORATE_DOMAIN}"
+      SFTPGO_HTTPD__BINDINGS__0__OIDC__USERNAME_FIELD: "preferred_username"
+      SFTPGO_HTTPD__BINDINGS__0__BRANDING__WEB_CLIENT__NAME: "Quorate Files"
+      SFTPGO_HTTPD__BINDINGS__0__BRANDING__WEB_CLIENT__SHORT_NAME: "Files"
+      SFTPGO_WEBDAVD__BINDINGS__0__ADDRESS: "127.0.0.1"
+      SFTPGO_WEBDAVD__BINDINGS__0__PORT: "8752"
+      SFTPGO_WEBDAVD__BINDINGS__0__PREFIX: "/dav"
+      SFTPGO_WEBDAVD__BINDINGS__0__PROXY_ALLOWED: "127.0.0.1"
+      SFTPGO_WEBDAVD__BINDINGS__0__CLIENT_IP_PROXY_HEADER: "X-Forwarded-For"
+      SFTPGO_COMMON__IDLE_TIMEOUT: "${FILES_IDLE_MINUTES:-15}"
+      SFTPGO_COMMON__DEFENDER__ENABLED: "true"
+      SFTPGO_DATA_PROVIDER__CREATE_DEFAULT_ADMIN: "false"
+      SFTPGO_DATA_PROVIDER__USERS_BASE_DIR: "/srv/files/home"
+      SFTPGO_LOADDATA_FROM: "/var/lib/sftpgo/quorate/provision.json"
+      SFTPGO_LOADDATA_MODE: "0"
+      SFTPGO_LOG_FILE_PATH: "/var/log/sftpgo/sftpgo.log"
+      SFTPGO_LOG_MAX_SIZE: "50"
+      SFTPGO_LOG_MAX_BACKUPS: "20"
+      SFTPGO_LOG_MAX_AGE: "400"
+      SFTPGO_LOG_LEVEL: "info"
+      GODEBUG: "${FILES_GODEBUG:-}"
+    volumes:
+      - /srv/appdata/files/sftpgo:/var/lib/sftpgo
+      - /srv/appdata/files/provision:/var/lib/sftpgo/quorate:ro
+      - /srv/files:/srv/files
+      - /var/log/quorate/files:/var/log/sftpgo
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8751/healthz >/dev/null || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  files-router:
+    image: nginxinc/nginx-unprivileged:1.30-alpine-slim
+    container_name: files-router
+    restart: unless-stopped
+    network_mode: host
+    depends_on: [files-sftpgo]
+    volumes:
+      - /srv/appdata/files/router/default.conf:/etc/nginx/conf.d/default.conf:ro

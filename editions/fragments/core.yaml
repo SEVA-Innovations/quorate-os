@@ -1,0 +1,50 @@
+# What every Quorate is made of (Quorate 1's kickstart, both bases). Owner: A2.
+area: core
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  common:
+    - quorate-os
+    # Server tools in the browser
+    - cockpit
+    - cockpit-storaged
+    - cockpit-networkmanager
+    - cockpit-packagekit
+    - cockpit-selinux
+    - cockpit-files
+    - quorate-cockpit-branding   # the Quorate sign-in page (U1, rpms/quorate-cockpit-branding.spec)
+    # Containers: Docker CE, not Podman (Docker's own repository for Fedora / for RHEL)
+    - docker-ce
+    - docker-ce-cli
+    - containerd.io
+    - docker-buildx-plugin
+    - docker-compose-plugin
+    # The gateway: host nginx with the system OpenSSL (its FIPS provider, in FIPS mode, on DOD editions)
+    - nginx
+    - openssl
+    # Drives, sharing, sensors
+    - samba
+    - samba-common-tools
+    - lm_sensors
+    - smartmontools
+    - nvme-cli
+    - exfatprogs
+    - hdparm
+    - ntfs-3g                    # EPEL on EL
+    - ntfsprogs                  # EPEL on EL
+    # Hardware and power
+    - tuned
+    - mokutil
+    - pciutils
+    - usbutils
+    - fwupd
+    - kernel-devel
+exclude:
+  common:
+    - podman
+    - podman-docker
+services_enable:
+  common: [sshd, cockpit.socket, docker, containerd, smartd, tuned, firewalld]
+  # tailscale / tailscaled: in S1's network fragment
+firewall_services:
+  common: [ssh, cockpit]
+  consumer: [mdns]

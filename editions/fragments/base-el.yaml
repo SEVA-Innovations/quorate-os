@@ -1,0 +1,18 @@
+# The EL base (AlmaLinux OS 9 by default, Rocky Linux with one line in editions/bases.yaml). Owner: A2.
+# Vendor names (release, logos, repo and key packages) come from bases.yaml, so this file names no vendor.
+area: base-el
+editions: [dod-server, dod-desktop]
+packages:
+  el:
+    - "@core"
+    - "@standard"
+    - quorate-release            # + quorate-release-<edition>; replaces the vendor's release package
+    - generic-logos              # no-marks logos (see bases.yaml) until quorate-logos builds on EL
+    - epel-release               # EPEL's repository and key, unmodified, from the vendor's extras repository
+    - crypto-policies-scripts    # update-crypto-policies (FIPS policy)
+    - dnf-plugins-core
+    - policycoreutils-python-utils
+exclude:
+  el:
+    - runc                       # containerd.io (Docker CE) brings its own
+    - buildah

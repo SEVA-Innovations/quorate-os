@@ -1,0 +1,5 @@
+Quorate OS (a Fedora Remix)
+  Manage this server in a browser:  https://<this server>:9090  ->  Quorate
+  Dashboard of every app:           http://<this server>:3000
+  What Quorate Heal did lately:     /var/log/quorate/heal.log
+

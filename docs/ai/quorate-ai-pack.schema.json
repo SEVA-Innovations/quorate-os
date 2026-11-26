@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:quorate:ai-pack:1",
+  "title": "Quorate AI pack manifest (quorate-ai-pack.json)",
+  "description": "Models, agents and optional runtimes, container images and driver packages for a Quorate server. Every file is listed with its SHA-256 and size; a detached signature quorate-ai-pack.json.sig (ECDSA P-256/P-384 or RSA >= 3072, made with `openssl dgst -sha384 -sign`) over this file's bytes covers them all. docs/ai/quorate-ai-pack.md explains the format.",
+  "type": "object",
+  "required": ["format", "id"],
+  "properties": {
+    "format": {"const": "quorate-ai-pack/1"},
+    "id": {"$ref": "#/$defs/name"},
+    "title": {"type": "string", "maxLength": 200},
+    "version": {"type": "string", "maxLength": 64},
+    "created": {"type": "string", "description": "RFC 3339 time"},
+    "publisher": {"type": "string", "maxLength": 200},
+    "description": {"type": "string"},
+    "models": {"type": "array", "items": {"$ref": "#/$defs/model"}},
+    "agents": {"type": "array", "items": {"$ref": "#/$defs/agent"}},
+    "runtimes": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/localFile"}, {
+      "type": "object", "required": ["target"],
+      "properties": {"name": {"type": "string"}, "target": {"enum": ["lemonade"],
+        "description": "lemonade: a tar of Lemonade's llama.cpp builds (/opt/lemonade/llama), for offline machines"}}}]}},
+    "images": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/localFile"}, {
+      "type": "object", "required": ["ref"],
+      "properties": {"ref": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?(@sha256:[0-9a-f]{64})?$"},
+                     "arch": {"enum": ["x86_64", "aarch64", "amd64", "arm64"]}}}]},
+      "description": "docker save archives (vLLM images are 10-23 GB and not on the offline installer)"},
+    "drivers": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/localFile"}, {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "kind": {"enum": ["rpm", "tar", "firmware", "deb"]},
+                     "for": {"type": "object", "properties": {
+                       "base": {"type": "array", "items": {"enum": ["fedora", "el", "ubuntu-layer"]}},
+                       "profile": {"type": "array", "items": {"type": "string"}},
+                       "arch": {"type": "array", "items": {"enum": ["x86_64", "aarch64"]}}}}}}]},
+      "description": "handed to the ai-drivers module (S7), which checks and installs them"}
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "relpath": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[^\\\\\\u0000]+$"},
+    "destpath": {"type": "string", "pattern": "^[A-Za-z0-9_+@=-][A-Za-z0-9._+@=-]{0,199}(/[A-Za-z0-9_+@=-][A-Za-z0-9._+@=-]{0,199}){0,7}$",
+                 "description": "a file's place in its model's or agent's folder: plain names, no '..', no leading dot (R1-001)"},
+    "hfsource": {"type": "string", "pattern": "^hf://[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*(/[^\\s]+)?(@[A-Za-z0-9._-]+)?$"},
+    "file": {
+      "type": "object", "required": ["source", "sha256", "size"],
+      "properties": {"source": {"anyOf": [{"$ref": "#/$defs/relpath"}, {"$ref": "#/$defs/hfsource"}]},
+                     "sha256": {"$ref": "#/$defs/sha256"}, "size": {"type": "integer", "minimum": 0},
+                     "path": {"$ref": "#/$defs/destpath", "description": "name in the model's folder (default: the source's file name)"}}},
+    "localFile": {
+      "type": "object", "required": ["source", "sha256", "size"],
+      "properties": {"source": {"$ref": "#/$defs/relpath"}, "sha256": {"$ref": "#/$defs/sha256"},
+                     "size": {"type": "integer", "minimum": 0}}},
+    "model": {
+      "type": "object", "required": ["name", "format"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "title": {"type": "string"},
+        "kind": {"enum": ["chat", "embedding", "rerank", "vision", "speech", "other"], "default": "chat"},
+        "format": {"enum": ["gguf", "safetensors", "flm"]},
+        "source": {"anyOf": [{"$ref": "#/$defs/relpath"}, {"$ref": "#/$defs/hfsource"}]},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size": {"type": "integer", "minimum": 0},
+        "files": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/file"},
+                  "description": "several files (split GGUF, a safetensors folder): instead of source/sha256/size"},
+        "quant": {"type": "string"},
+        "license": {"type": "string"},
+        "default": {"type": "boolean", "description": "the default chat model after the import"},
+        "profiles": {"type": "array", "items": {"enum": ["amd-halo", "amd", "nvidia-gb10", "nvidia", "cpu"]},
+                     "description": "import only on these machines"},
+        "min_memory_gb": {"type": "number"},
+        "runtime": {"type": "object", "properties": {
+          "prefer": {"type": "array", "items": {"enum": ["lemonade", "llamacpp", "llamacpp-cuda", "vllm", "vllm-rocm", "npu"]}},
+          "ctx": {"type": "integer", "minimum": 512},
+          "args": {"type": "object", "propertyNames": {"pattern": "^[a-z][a-z0-9-]{0,40}$"}}}}
+      },
+      "oneOf": [{"required": ["source", "sha256", "size"]}, {"required": ["files"]}]
+    },
+    "agent": {
+      "type": "object", "required": ["id", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "name": {"type": "string", "minLength": 1},
+        "description": {"type": "string"},
+        "model": {"type": "string", "description": "a model name of this pack or of the server; empty: the default"},
+        "instructions": {"type": "string"},
+        "tools": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"},
+                  "description": "files, web (consumer editions), cipher (when CIPHER is there)"},
+        "knowledge": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/localFile"},
+                      {"type": "object", "properties": {"path": {"$ref": "#/$defs/destpath"}}}]},
+                      "description": "files copied to the agent's knowledge folder (read by the files tool)"}
+      }
+    }
+  }
+}

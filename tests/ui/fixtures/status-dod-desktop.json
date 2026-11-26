@@ -1,0 +1,229 @@
+{
+ "version": "2.0.0",
+ "edition": "dod-desktop",
+ "base": "el",
+ "arch": "x86_64",
+ "hostname": "q-field-01",
+ "hardware": {
+  "profile": "amd-halo",
+  "cpu_model": "AMD Ryzen AI Max+ PRO 495",
+  "machine": "Ryzen AI Max+ PRO 495",
+  "gpus": [
+   {
+    "name": "Radeon 8065S",
+    "vendor": "amd"
+   }
+  ],
+  "gfx": "gfx1151",
+  "npu": true,
+  "memory_gb": 192,
+  "unified_memory": true,
+  "gpu_memory_gb": 160
+ },
+ "done": true,
+ "health": {
+  "state": "degraded",
+  "issues": [
+   "Scrutiny: unhealthy"
+  ]
+ },
+ "classification": "CUI",
+ "modules": {
+  "system": {
+   "hostname": "q-field-01",
+   "timezone": "America/New_York",
+   "heal_log": [
+    "2026-11-24 03:12 restarted qbittorrent (unhealthy for 6 minutes)",
+    "2026-11-24 04:00 updates: 14 packages, no restart needed",
+    "2026-11-25 02:41 remounted /mnt/media/backup (USB drive came back)",
+    "2026-11-25 09:30 cleared 3.1 GB of old container images"
+   ]
+  },
+  "storage": {
+   "apps_disk": "c0ffee00-1",
+   "disks": [
+    {
+     "name": "movies",
+     "size": 14000000000000.0,
+     "used": 9800000000000.0,
+     "fstype": "ntfs3",
+     "mount": "/mnt/media/movies"
+    },
+    {
+     "name": "fast",
+     "size": 2000000000000.0,
+     "used": 410000000000.0,
+     "fstype": "xfs",
+     "mount": "/srv"
+    },
+    {
+     "name": "backup",
+     "size": 8000000000000.0,
+     "used": 2200000000000.0,
+     "fstype": "exfat",
+     "mount": "/mnt/media/backup"
+    }
+   ]
+  },
+  "gateway": {
+   "domain": "quorate.internal",
+   "ca_url": "http://192.168.68.10/quorate-ca.crt",
+   "routes": 14
+  },
+  "stacks": {
+   "stacks": [
+    {
+     "id": "core",
+     "title": "Front door",
+     "state": "running",
+     "services": [
+      {
+       "name": "Homepage",
+       "url": "https://home.quorate.internal",
+       "about": "Dashboard for everything",
+       "state": "running"
+      }
+     ]
+    },
+    {
+     "id": "cipher",
+     "title": "CIPHER",
+     "state": "running",
+     "services": [
+      {
+       "name": "CIPHER",
+       "url": "https://cipher.quorate.internal",
+       "about": "Capture and analysis",
+       "state": "running",
+       "icon": "audio-lines"
+      }
+     ]
+    },
+    {
+     "id": "ai",
+     "title": "AI",
+     "state": "running",
+     "services": [
+      {
+       "name": "Open WebUI",
+       "url": "https://chat.quorate.internal",
+       "about": "Chat with the local models",
+       "state": "running",
+       "icon": "bot"
+      },
+      {
+       "name": "Agents",
+       "url": "https://agents.quorate.internal",
+       "about": "Agent services",
+       "state": "running",
+       "icon": "sparkles"
+      }
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "state": "running",
+     "services": [
+      {
+       "name": "File shares",
+       "url": "https://files.quorate.internal",
+       "about": "SMB 3 with Kerberos",
+       "state": "running",
+       "icon": "folder-open"
+      }
+     ]
+    },
+    {
+     "id": "monitoring",
+     "title": "Monitoring",
+     "state": "partial",
+     "services": [
+      {
+       "name": "Grafana",
+       "url": "https://metrics.quorate.internal",
+       "about": "Metrics and audit dashboards",
+       "state": "running"
+      },
+      {
+       "name": "Scrutiny",
+       "url": "https://disks.quorate.internal",
+       "about": "Disk health (SMART)",
+       "state": "unhealthy"
+      }
+     ]
+    }
+   ]
+  },
+  "identity": {
+   "people": 3,
+   "sso": true
+  },
+  "vault": {
+   "enabled": true,
+   "sealed": false
+  },
+  "logins": {
+   "enabled": false
+  },
+  "network": {
+   "enabled": false,
+   "address": "192.168.68.10/22",
+   "gateway": "192.168.68.1"
+  },
+  "firewall": {
+   "enabled": true,
+   "profile": "strict"
+  },
+  "ai": {
+   "state": "ready",
+   "model": "Llama 3.3 70B",
+   "models": [
+    "Llama 3.3 70B",
+    "Qwen3 32B",
+    "Nomic Embed"
+   ],
+   "backend": "rocm"
+  },
+  "cipher": {
+   "enabled": true,
+   "state": "running"
+  },
+  "gpu": {
+   "vendor": "amd",
+   "driver": true
+  },
+  "fans": {
+   "enabled": false,
+   "fans": [
+    {
+     "label": "Fan 1",
+     "name": "nct6798",
+     "rpm": 900
+    }
+   ]
+  },
+  "updates": {
+   "schedule": "weekly",
+   "pending": 3
+  },
+  "remote-access": {
+   "enabled": false,
+   "method": "ipsec"
+  },
+  "files": {
+   "shares": 2
+  },
+  "compliance": {
+   "classification": "CUI",
+   "fips": true,
+   "selinux": "enforcing",
+   "controls": {
+    "met": 98,
+    "total": 110,
+    "organisation": 12
+   },
+   "last_scan": "2026-11-25T06:00:00Z"
+  }
+ }
+}

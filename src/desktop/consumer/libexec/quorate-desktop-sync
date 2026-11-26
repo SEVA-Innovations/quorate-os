@@ -1,0 +1,98 @@
+#!/usr/bin/python3
+"""quorate-desktop-sync - keep Firefox's Quorate bookmarks in step with the server (run as root by
+quorate-desktop-sync.service whenever /run/quorate/summary.json changes).
+
+Writes /etc/firefox/policies/policies.json: a "Quorate" bookmarks folder (Control Center, Home and every app by its
+gateway name), Quorate Home as the start page, and Firefox's telemetry, studies, sponsored content and first-run
+pages off. Rewrites the file only when its content changes; keeps the previous one as policies.json.quorate.bak.
+Standard library only.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+
+SUMMARY = "/run/quorate/summary.json"
+TARGET = "/etc/firefox/policies/policies.json"
+DEFAULT_DOMAIN = "quorate.home.arpa"
+
+
+def load_summary(path: str = SUMMARY) -> dict:
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def policies(s: dict) -> dict:
+    domain = s.get("domain") or DEFAULT_DOMAIN
+    cc = s.get("control_center") or "https://localhost:9090/quorate"
+    home = s.get("home") or f"https://home.{domain}"
+    apps = []
+    for svc in s.get("services") or []:
+        if not isinstance(svc, dict):
+            continue
+        url, name = svc.get("url"), svc.get("name")
+        if not (isinstance(url, str) and isinstance(name, str) and url.startswith(("https://", "http://"))):
+            continue
+        if url.rstrip("/") == home.rstrip("/"):
+            continue
+        apps.append({"name": name, "url": url})
+    apps.sort(key=lambda a: a["name"].lower())
+    bookmarks = [{"toplevel_name": "Quorate"},
+                 {"name": "Control Center", "url": cc},
+                 {"name": "Home", "url": home}]
+    if apps:
+        bookmarks.append({"name": "Apps", "children": apps})
+    return {"policies": {
+        "DisableTelemetry": True,
+        "DisableFirefoxStudies": True,
+        "DisablePocket": True,
+        "DontCheckDefaultBrowser": True,
+        "OverrideFirstRunPage": "",
+        "OverridePostUpdatePage": "",
+        "FirefoxHome": {"SponsoredTopSites": False, "SponsoredPocket": False, "SponsoredStories": False,
+                        "Pocket": False, "Stories": False, "Locked": False},
+        "FirefoxSuggest": {"SponsoredSuggestions": False, "ImproveSuggest": False, "Locked": False},
+        "UserMessaging": {"ExtensionRecommendations": False, "FeatureRecommendations": False,
+                          "MoreFromMozilla": False, "SkipOnboarding": True, "Locked": False},
+        "Homepage": {"URL": home, "StartPage": "homepage", "Locked": False},
+        "DisplayBookmarksToolbar": "newtab",
+        "ManagedBookmarks": bookmarks,
+    }}
+
+
+def write_if_changed(data: dict, target: str = TARGET) -> bool:
+    text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+    try:
+        with open(target, encoding="utf-8") as f:
+            if f.read() == text:
+                return False
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(target), mode=0o755, exist_ok=True)
+    if os.path.exists(target):
+        with open(target, "rb") as src, open(target + ".quorate.bak", "wb") as dst:
+            dst.write(src.read())
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(target), prefix=".policies.")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, target)
+    return True
+
+
+def main(argv: list[str]) -> int:
+    summary = argv[1] if len(argv) > 1 and argv[0] == "--summary" else SUMMARY
+    target = argv[3] if len(argv) > 3 and argv[2] == "--target" else TARGET
+    changed = write_if_changed(policies(load_summary(summary)), target)
+    print("Firefox bookmarks updated." if changed else "Firefox bookmarks already up to date.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

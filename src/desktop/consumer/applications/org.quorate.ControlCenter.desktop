@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Quorate Control Center
+GenericName=Server settings
+Comment=Set up and look after this Quorate server: apps, people, storage, updates
+Exec=/usr/libexec/quorate-desktop/quorate-open control-center
+Icon=quorate-control-center
+Terminal=false
+Categories=System;Settings;
+Keywords=quorate;server;cockpit;settings;apps;setup;
+StartupNotify=false

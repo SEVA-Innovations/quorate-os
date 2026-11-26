@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- The splash orbit: a faint full ring and one bright arc of the Quorate gradient that turns around the mark. -->
+  <defs>
+    <linearGradient id="g" x1="100" y1="6" x2="194" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C5CFF" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="94" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="2"/>
+  <path d="M100 6 A94 94 0 0 1 194 100" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="194" cy="100" r="4" fill="#22D3EE"/>
+</svg>

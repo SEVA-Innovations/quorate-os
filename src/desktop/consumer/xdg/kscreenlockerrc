@@ -1,0 +1,7 @@
+# The lock screen shows the Quorate wallpaper (Night or Day follows the color scheme).
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/Quorate/
+PreviewImage=file:///usr/share/wallpapers/Quorate/

@@ -1,0 +1,19 @@
+# Quorate Plasma style: real glass when KWin's blur is on (translucent/), with a gentle contrast lift so text stays
+# readable over any wallpaper. Colors follow the system color scheme (Quorate Night / Day), so there is no colors file.
+[Wallpaper]
+defaultWallpaperTheme=Quorate
+defaultFileSuffix=.png
+defaultWidth=3840
+defaultHeight=2160
+
+[ContrastEffect]
+enabled=true
+contrast=0.25
+intensity=0.85
+saturation=1.6
+
+[BlurBehindEffect]
+enabled=true
+
+[AdaptiveTransparency]
+enabled=true

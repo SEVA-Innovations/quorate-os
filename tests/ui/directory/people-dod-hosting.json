@@ -1,0 +1,23 @@
+{
+ "ok": true,
+ "values": {
+  "people": [
+   {
+    "created_at": "",
+    "devices": 0,
+    "email": "",
+    "groups": [
+     "quorate-admins",
+     "quorate-users"
+    ],
+    "name": "Jane Doe",
+    "os_account": true,
+    "second_step": "",
+    "source": "directory",
+    "state": "invited",
+    "username": "jdoe"
+   }
+  ],
+  "writable": true
+ }
+}

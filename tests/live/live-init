@@ -1,0 +1,14 @@
+#!/bin/bash
+# PID 1 of a Quorate live-test container: gives systemd the unified cgroup hierarchy it needs, then becomes systemd.
+# The build host runs cgroup v1 only and systemd >= 258 no longer starts on v1, so this mounts cgroup2 over
+# /sys/fs/cgroup, moves itself into a cgroup of its own (two test containers never share one) and enters a new
+# cgroup namespace rooted there. Needs --privileged. Anything else: straight to /sbin/init.
+set -e
+name=${QUORATE_LIVE_NAME:-quorate-live-$(hostname)}
+if [ ! -f /sys/fs/cgroup/cgroup.controllers ]; then
+  mount -t cgroup2 -o nsdelegate none /sys/fs/cgroup 2>/dev/null || mount -t cgroup2 none /sys/fs/cgroup
+  mkdir -p "/sys/fs/cgroup/$name"
+  echo $$ > "/sys/fs/cgroup/$name/cgroup.procs"
+  exec unshare --cgroup /bin/bash -c 'mount -t cgroup2 none /sys/fs/cgroup && exec /sbin/init "$@"' init "$@"
+fi
+exec /sbin/init "$@"

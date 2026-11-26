@@ -1,0 +1,66 @@
+[Plymouth Theme]
+Name=Quorate DOD
+Description=The Quorate mark with an orbit turning around it, on Quorate Field (dark).
+ModuleName=two-step
+
+[two-step]
+Font=Noto Sans 12
+TitleFont=Noto Sans Light 26
+MonospaceFont=Noto Sans Mono 11
+ImageDir=/usr/share/plymouth/themes/quorate-dod
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.78
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.80
+HorizontalAlignment=.5
+VerticalAlignment=.45
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.45
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0e1113
+BackgroundEndColor=0x0e1113
+ProgressBarBackgroundColor=0x1e2327
+ProgressBarForegroundColor=0x5b8def
+DialogClearsFirmwareBackground=true
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates
+SubTitle=Keep the computer on. It restarts by itself when this is done.
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading Quorate
+SubTitle=Keep the computer on. It restarts by itself when this is done.
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Updating firmware
+SubTitle=Keep the computer on. It restarts by itself when this is done.
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Resetting the system
+SubTitle=Keep the computer on.

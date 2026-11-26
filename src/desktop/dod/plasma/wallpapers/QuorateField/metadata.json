@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Id": "QuorateField",
+        "License": "MIT",
+        "Name": "Quorate Field"
+    }
+}

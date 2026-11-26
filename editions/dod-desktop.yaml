@@ -1,0 +1,32 @@
+# Quorate DOD Desktop: everything in DOD Server plus a KDE Plasma desktop for DOD work (classification and consent
+# banners, smart-card login). On EL 9 the desktop is Plasma 5.27 (EPEL 9 has no Plasma 6); EL 10 has Plasma 6.
+id: dod-desktop
+name: Quorate DOD Desktop
+variant: DOD Desktop
+family: dod
+base: el
+desktop: plasma
+arches: [x86_64, aarch64]
+volid: Quorate-2-DODDesktop
+fragments:
+  - base-el
+  - core
+  - server
+  - branding
+  - desktop-dod              # U3: Plasma look, banners, smart card (CAC) login, DOD work apps
+  - network
+  - identity
+  - directory                # S8: FreeIPA / AD join, or FreeIPA on this machine
+  - ai
+  - ai-drivers               # S7: GPU/NPU drivers and runtimes, offline driver pack
+  - files
+  - compliance
+  - cipher
+  - {name: gb10, arch: [aarch64]}
+defaults:
+  hostname: quorate
+  domain: quorate.internal
+security:
+  selinux: enforcing
+  fips: true
+  crypto_policy: FIPS

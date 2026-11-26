@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -sE
+# quorate-dod-desktop-sync - Refresh banner, sign-in notice, Firefox policies and desktop links from /etc/quorate (Quorate DOD Desktop).
+import sys
+
+sys.path.insert(0, "/usr/lib/quorate/python")
+from quorate_dod_desktop.sync import main  # noqa: E402
+
+sys.exit(main())

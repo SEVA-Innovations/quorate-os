@@ -1,0 +1,8 @@
+# The consumer app stacks: media (Plex, Jellyfin, Seerr, Tdarr), library automation and downloads, games. Owner: S5
+# (module apps, docs/decisions/apps.md). Their images go on the offline image; the game servers never do (they
+# download their game when they start, so they need the internet anyway).
+area: apps
+owner: S5
+editions: [consumer-server, consumer-desktop]
+stacks:
+  consumer: [media, arr, games]

@@ -1,0 +1,35 @@
+/* Quorate branding for Anaconda's GTK installer (used for text-mode-capable and older flows).
+ * Set as the product style sheet by the installer profile: [User Interface] custom_stylesheet =
+ * /usr/share/anaconda/pixmaps/quorate.css (quorate-release's /etc/anaconda/profile.d/quorate.conf, A2).
+ * SPDX-License-Identifier: MIT
+ */
+@define-color quorate #0B0E14;
+
+.logo-sidebar {
+    background-image: url('/usr/share/anaconda/pixmaps/sidebar-bg.png');
+    background-color: @quorate;
+    background-repeat: no-repeat;
+}
+
+.logo {
+    background-image: url('/usr/share/anaconda/pixmaps/sidebar-logo.png');
+    background-position: 50% 24px;
+    background-repeat: no-repeat;
+    background-color: transparent;
+}
+
+.product-logo {
+    background-image: none;
+    background-color: transparent;
+}
+
+AnacondaSpokeWindow #nav-box {
+    background-color: @quorate;
+    background-image: url('/usr/share/anaconda/pixmaps/topbar-bg.png');
+    background-repeat: no-repeat;
+    color: white;
+}
+
+AnacondaSpokeWindow #nav-box GtkButton {
+    box-shadow: none;
+}

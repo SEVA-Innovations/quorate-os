@@ -1,0 +1,83 @@
+# Quorate OS - core: the front door and the tools that look after the other stacks.
+# Made by Quorate Setup (Cockpit > Quorate); edit it in Dockge (:5001) - Quorate Setup never overwrites it.
+# Variables come from .env next to this file (PUID, PGID, TZ, HOMEPAGE_ALLOWED_HOSTS, QUORATE_BIND).
+# QUORATE_BIND is 0.0.0.0 in the consumer editions (Quorate 1's ports on the network) and 127.0.0.1 in the DOD
+# editions (reached only through the gateway, https://<app>.<domain>). Images: pinned to a major version.
+name: core
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2
+    container_name: homepage
+    restart: unless-stopped
+    ports: ["${QUORATE_BIND:-0.0.0.0}:3000:3000"]
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      HOMEPAGE_ALLOWED_HOSTS: ${HOMEPAGE_ALLOWED_HOSTS}
+    volumes:
+      - /srv/appdata/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /mnt/media:/data:ro,rslave
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/healthcheck >/dev/null || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  # R1-011: Dockge makes its first visitor its administrator (with docker.sock: root). Quorate makes that
+  # administrator at setup (password in Setup > Apps); until it exists Dockge answers on this server only.
+  dockge:
+    image: louislam/dockge:1
+    profiles: [docker-tools]      # R1-013: on in the consumer editions; off by default on DOD (Docker socket)
+    container_name: dockge
+    restart: unless-stopped
+    ports: ["${DOCKGE_BIND:-127.0.0.1}:5001:5001"]
+    environment:
+      DOCKGE_STACKS_DIR: /srv/stacks
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/appdata/dockge:/app/data
+      - /srv/stacks:/srv/stacks
+
+  # R1-011: Portainer's first administrator (user admin) comes from the password Quorate made (Setup > Apps), not
+  # from whoever opens it first.
+  portainer:
+    image: portainer/portainer-ce:lts
+    profiles: [docker-tools]      # R1-013: on in the consumer editions; off by default on DOD (Docker socket)
+    container_name: portainer
+    restart: unless-stopped
+    command: ["--admin-password-file", "/run/secrets/portainer_admin"]
+    secrets: [portainer_admin]
+    ports: ["${QUORATE_BIND:-0.0.0.0}:9443:9443"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/appdata/portainer:/data
+
+  dozzle:
+    image: amir20/dozzle:v11
+    container_name: dozzle
+    restart: unless-stopped
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8888:8080"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  # containrrr/watchtower is no longer maintained and is too old for Docker 29; this is its maintained fork.
+  # Quorate Setup's Updates sets the policy in .env: MONITOR_ONLY=true only checks (DOD default); LABEL_ENABLE=true
+  # with no labelled containers touches nothing (off).
+  watchtower:
+    image: nickfedor/watchtower:1
+    profiles: [docker-tools]      # R1-013: on in the consumer editions; off by default on DOD (Docker socket)
+    container_name: watchtower
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      WATCHTOWER_SCHEDULE: "0 0 4 * * *"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_MONITOR_ONLY: ${WATCHTOWER_MONITOR_ONLY:-false}
+      WATCHTOWER_LABEL_ENABLE: ${WATCHTOWER_LABEL_ENABLE:-false}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+secrets:
+  portainer_admin:
+    environment: PORTAINER_ADMIN_PASSWORD

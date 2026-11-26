@@ -1,0 +1,987 @@
+{
+ "modules": [
+  {
+   "id": "system",
+   "title": "This server",
+   "group": "Basics",
+   "order": 10,
+   "optional": false,
+   "summary": "Its name on your network and its clock.",
+   "fields": [
+    {
+     "key": "hostname",
+     "type": "hostname",
+     "label": "Name on the network",
+     "single_label": true,
+     "required": true,
+     "value": "quorate",
+     "help": "Lower-case letters, digits and hyphens. Phones and laptops find it by this name."
+    },
+    {
+     "key": "timezone",
+     "type": "select",
+     "label": "Time zone",
+     "style": "dropdown",
+     "value": "Pacific/Auckland",
+     "options": [
+      {
+       "value": "UTC",
+       "label": "UTC"
+      },
+      {
+       "value": "America/New_York",
+       "label": "America/New York"
+      },
+      {
+       "value": "America/Chicago",
+       "label": "America/Chicago"
+      },
+      {
+       "value": "America/Denver",
+       "label": "America/Denver"
+      },
+      {
+       "value": "America/Los_Angeles",
+       "label": "America/Los Angeles"
+      },
+      {
+       "value": "Europe/London",
+       "label": "Europe/London"
+      },
+      {
+       "value": "Europe/Berlin",
+       "label": "Europe/Berlin"
+      },
+      {
+       "value": "Asia/Tokyo",
+       "label": "Asia/Tokyo"
+      },
+      {
+       "value": "Australia/Sydney",
+       "label": "Australia/Sydney"
+      },
+      {
+       "value": "Pacific/Auckland",
+       "label": "Pacific/Auckland"
+      }
+     ]
+    },
+    {
+     "key": "owner",
+     "type": "info",
+     "label": "Who owns the files",
+     "text": "Apps and files belong to jim (the administrator you made in the installer) and the group media."
+    }
+   ]
+  },
+  {
+   "id": "storage",
+   "title": "Drives",
+   "group": "Storage",
+   "order": 20,
+   "optional": false,
+   "summary": "Where apps keep their settings, and which drives hold your files.",
+   "fields": [
+    {
+     "key": "apps_disk",
+     "type": "select",
+     "label": "Apps and settings",
+     "value": "c0ffee00-1",
+     "style": "cards",
+     "options": [
+      {
+       "value": "",
+       "label": "System disk",
+       "help": "Keep everything on the disk Quorate is installed on.",
+       "icon": "hard-drive"
+      },
+      {
+       "value": "c0ffee00-1",
+       "label": "Samsung 990 PRO (2 TB)",
+       "help": "Fast NVMe, XFS. Recommended for apps.",
+       "icon": "zap",
+       "badge": "Fastest"
+      }
+     ]
+    },
+    {
+     "key": "media",
+     "type": "table",
+     "label": "Drives for files and media",
+     "fixed_rows": true,
+     "help": "Ticked drives appear as /mnt/media/<name> and inside every app as /data/<name>.",
+     "columns": [
+      {
+       "key": "drive",
+       "label": "Drive",
+       "type": "info"
+      },
+      {
+       "key": "size",
+       "label": "Size",
+       "type": "info"
+      },
+      {
+       "key": "fstype",
+       "label": "Format",
+       "type": "info"
+      },
+      {
+       "key": "use",
+       "label": "Use",
+       "type": "toggle"
+      },
+      {
+       "key": "name",
+       "label": "Name",
+       "type": "text",
+       "pattern": "[a-z0-9_-]{1,32}",
+       "pattern_message": "Lower-case letters, digits, - and _.",
+       "when": {
+        "key": "use",
+        "truthy": true
+       }
+      }
+     ],
+     "value": [
+      {
+       "uuid": "6E1C-55AA",
+       "drive": "Movies",
+       "detail": "WD Red 14 TB · SATA",
+       "size": "14 TB",
+       "fstype": "NTFS",
+       "use": true,
+       "name": "movies"
+      },
+      {
+       "uuid": "c0ffee00-1",
+       "drive": "Samsung 990 PRO",
+       "detail": "NVMe",
+       "size": "2 TB",
+       "fstype": "XFS",
+       "use": false,
+       "name": "fast"
+      },
+      {
+       "uuid": "BEEF-0042",
+       "drive": "Backup",
+       "detail": "Seagate 8 TB · USB",
+       "size": "8 TB",
+       "fstype": "exFAT",
+       "use": true,
+       "name": "backup"
+      }
+     ]
+    },
+    {
+     "key": "never_format",
+     "type": "info",
+     "icon": "shield-check",
+     "label": "Your data is safe",
+     "text": "Quorate never formats a drive. To use a brand-new disk, format it in Cockpit > Storage first, then come back."
+    }
+   ]
+  },
+  {
+   "id": "share",
+   "title": "File share",
+   "group": "Storage",
+   "order": 25,
+   "optional": true,
+   "default_enabled": false,
+   "summary": "Share the media drives with Windows and Mac computers as \\\\quorate\\media.",
+   "fields": [
+    {
+     "key": "password",
+     "type": "password",
+     "label": "Share password",
+     "min_length": 8,
+     "confirm": true,
+     "generate": true,
+     "required": true,
+     "has_value": false,
+     "help": "People type this on their computer the first time."
+    },
+    {
+     "key": "workgroup",
+     "type": "text",
+     "label": "Workgroup",
+     "default": "WORKGROUP",
+     "width": "half"
+    },
+    {
+     "key": "guest",
+     "type": "toggle",
+     "label": "Let guests read without a password",
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "gateway",
+   "title": "Addresses and certificates",
+   "group": "Connect",
+   "order": 30,
+   "optional": false,
+   "summary": "Every app gets its own address under one domain, with HTTPS from this server's own certificate authority.",
+   "fields": [
+    {
+     "key": "domain",
+     "type": "hostname",
+     "label": "Domain",
+     "value": "quorate.home.arpa",
+     "required": true,
+     "help": "Apps open at <app>.quorate.home.arpa. Keep the default unless you own a domain you want to use."
+    },
+    {
+     "key": "ca",
+     "type": "qr",
+     "label": "Trust this server on your devices",
+     "value": "http://192.168.68.10/quorate-ca.crt",
+     "help": "Scan on a phone, or open on a laptop, and install the certificate once. Then every app opens without warnings."
+    }
+   ]
+  },
+  {
+   "id": "network",
+   "title": "Network",
+   "group": "Connect",
+   "order": 35,
+   "optional": true,
+   "default_enabled": false,
+   "summary": "Fixed address, DNS and, if you want, routing for the whole network. Off: the server keeps what the installer set.",
+   "fields": [
+    {
+     "key": "mode",
+     "type": "select",
+     "label": "How this server joins your network",
+     "default": "dhcp",
+     "options": [
+      {
+       "value": "dhcp",
+       "label": "Automatic (DHCP)"
+      },
+      {
+       "value": "static",
+       "label": "Fixed address"
+      }
+     ]
+    },
+    {
+     "key": "address",
+     "type": "cidr",
+     "label": "Address",
+     "when": {
+      "key": "mode",
+      "equals": "static"
+     },
+     "required": true,
+     "placeholder": "192.168.68.10/22"
+    },
+    {
+     "key": "gateway",
+     "type": "ip",
+     "label": "Router",
+     "when": {
+      "key": "mode",
+      "equals": "static"
+     },
+     "required": true,
+     "version": 4,
+     "placeholder": "192.168.68.1"
+    },
+    {
+     "key": "dns",
+     "type": "list",
+     "label": "DNS servers",
+     "item_type": "ip",
+     "when": {
+      "key": "mode",
+      "in": [
+       "static"
+      ]
+     },
+     "value": [
+      "192.168.68.1"
+     ],
+     "add_label": "Add a DNS server"
+    },
+    {
+     "key": "router",
+     "type": "toggle",
+     "label": "Let this server be the router",
+     "help": "It hands out addresses (DHCP) and routes traffic for the whole network.",
+     "default": false
+    },
+    {
+     "key": "router_warning",
+     "type": "warning",
+     "level": "danger",
+     "label": "This can take your network offline",
+     "when": {
+      "key": "router",
+      "truthy": true
+     },
+     "text": "Turn off DHCP on your current router first, and keep a cable to this server. You can undo this from Setup at any time."
+    }
+   ]
+  },
+  {
+   "id": "remote-access",
+   "title": "Remote access",
+   "group": "Connect",
+   "order": 50,
+   "optional": true,
+   "default_enabled": true,
+   "recommended": true,
+   "summary": "Reach this server from your phone and laptop anywhere, privately. Nothing is opened to the internet.",
+   "fields": [
+    {
+     "key": "provider",
+     "type": "select",
+     "label": "Service",
+     "default": "tailscale",
+     "options": [
+      {
+       "value": "tailscale",
+       "label": "Tailscale",
+       "help": "Easiest. Sign in with your account.",
+       "icon": "waypoints"
+      },
+      {
+       "value": "headscale",
+       "label": "Headscale on this server",
+       "help": "Self-hosted. No outside account.",
+       "icon": "server"
+      }
+     ]
+    },
+    {
+     "key": "routes",
+     "type": "toggle",
+     "label": "Share my home network (192.168.68.0/22)",
+     "default": true,
+     "help": "Reach your other devices, like the printer, through this server."
+    },
+    {
+     "key": "exit_node",
+     "type": "toggle",
+     "label": "Offer this server as an exit node",
+     "default": false
+    },
+    {
+     "key": "ssh",
+     "type": "toggle",
+     "label": "Tailscale SSH",
+     "default": false
+    },
+    {
+     "key": "login",
+     "type": "action",
+     "action": "login",
+     "label": "Connect to Tailscale",
+     "icon": "link",
+     "when": {
+      "key": "provider",
+      "equals": "tailscale"
+     },
+     "payload_keys": [
+      "ssh"
+     ],
+     "help": "Opens a sign-in link. Scan the code with your phone to sign in there."
+    },
+    {
+     "key": "login_qr",
+     "type": "qr",
+     "label": "Sign in on your phone",
+     "value_from": "auth_url",
+     "when": {
+      "key": "auth_url",
+      "truthy": true
+     },
+     "help": "The link works for 10 minutes."
+    }
+   ]
+  },
+  {
+   "id": "firewall",
+   "title": "Firewall",
+   "group": "Security",
+   "order": 36,
+   "optional": true,
+   "default_enabled": false,
+   "summary": "Only the services you use are reachable, and only from the networks you choose.",
+   "fields": [
+    {
+     "key": "profile",
+     "type": "select",
+     "label": "Profile",
+     "default": "home",
+     "options": [
+      {
+       "value": "home",
+       "label": "Home",
+       "help": "Your apps from your home network and remote access."
+      },
+      {
+       "value": "strict",
+       "label": "Strict",
+       "help": "Only the Control Center and the gateway; everything else by rule."
+      }
+     ]
+    },
+    {
+     "key": "trusted",
+     "type": "list",
+     "label": "Trusted networks",
+     "item_type": "cidr",
+     "value": [
+      "192.168.68.0/22"
+     ],
+     "add_label": "Add a network"
+    }
+   ]
+  },
+  {
+   "id": "identity",
+   "title": "Accounts",
+   "group": "People",
+   "order": 40,
+   "optional": false,
+   "summary": "One sign-in per person for every app (single sign-on).",
+   "fields": [
+    {
+     "key": "admin_email",
+     "type": "email",
+     "label": "Your email",
+     "required": true,
+     "value": "jim@example.com",
+     "help": "For sign-in and account recovery. It stays on this server."
+    },
+    {
+     "key": "people",
+     "type": "table",
+     "label": "People",
+     "add_label": "Add a person",
+     "help": "Each person gets one sign-in for every app. They choose their own password on first sign-in.",
+     "columns": [
+      {
+       "key": "name",
+       "label": "Name",
+       "type": "text"
+      },
+      {
+       "key": "email",
+       "label": "Email",
+       "type": "email"
+      },
+      {
+       "key": "group",
+       "label": "Group",
+       "type": "select",
+       "options": [
+        {
+         "value": "quorate-admins",
+         "label": "Administrators"
+        },
+        {
+         "value": "quorate-users",
+         "label": "Everyone"
+        },
+        {
+         "value": "family",
+         "label": "Family"
+        },
+        {
+         "value": "media",
+         "label": "Media"
+        },
+        {
+         "value": "guests",
+         "label": "Guests"
+        }
+       ]
+      }
+     ],
+     "value": [
+      {
+       "name": "Jim",
+       "email": "jim@example.com",
+       "group": "quorate-admins"
+      },
+      {
+       "name": "Aroha",
+       "email": "aroha@example.com",
+       "group": "family"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vault",
+   "title": "Device vault",
+   "group": "People",
+   "order": 45,
+   "optional": true,
+   "default_enabled": true,
+   "summary": "Keeps the admin passwords of your devices and this server's keys, encrypted.",
+   "fields": [
+    {
+     "key": "recovery",
+     "type": "secret_reveal",
+     "action": "recovery_key",
+     "label": "Recovery key",
+     "help": "Opens the vault if every administrator loses access."
+    },
+    {
+     "key": "auto_lock",
+     "type": "number",
+     "label": "Lock after",
+     "unit": "minutes",
+     "min": 1,
+     "max": 240,
+     "default": 15,
+     "width": "half"
+    }
+   ]
+  },
+  {
+   "id": "logins",
+   "title": "Service and kiosk logins",
+   "group": "People",
+   "order": 46,
+   "optional": true,
+   "default_enabled": false,
+   "summary": "Accounts for things, not people: a TV, a wall tablet, a backup job.",
+   "fields": [
+    {
+     "key": "logins",
+     "type": "table",
+     "label": "Logins",
+     "add_label": "Add a login",
+     "columns": [
+      {
+       "key": "name",
+       "label": "Name",
+       "type": "text",
+       "placeholder": "living-room-tv"
+      },
+      {
+       "key": "kind",
+       "label": "Kind",
+       "type": "select",
+       "options": [
+        {
+         "value": "kiosk",
+         "label": "Kiosk"
+        },
+        {
+         "value": "service",
+         "label": "Service"
+        }
+       ]
+      },
+      {
+       "key": "apps",
+       "label": "Apps",
+       "type": "text",
+       "placeholder": "jellyfin"
+      }
+     ],
+     "value": []
+    }
+   ]
+  },
+  {
+   "id": "stacks",
+   "title": "Apps",
+   "group": "Apps",
+   "order": 70,
+   "optional": false,
+   "summary": "Each app runs in its own container and gets its own address.",
+   "fields": [
+    {
+     "key": "stacks",
+     "type": "multiselect",
+     "label": "What to run",
+     "required": true,
+     "value": [
+      "media",
+      "arr",
+      "monitoring",
+      "network"
+     ],
+     "options": [
+      {
+       "value": "media",
+       "label": "Media",
+       "help": "Plex, Jellyfin, Seerr and Tdarr.",
+       "icon": "film"
+      },
+      {
+       "value": "arr",
+       "label": "Library and downloads",
+       "help": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, SABnzbd.",
+       "icon": "download"
+      },
+      {
+       "value": "monitoring",
+       "label": "Monitoring",
+       "help": "Uptime Kuma, Scrutiny, Filebrowser, Duplicati.",
+       "icon": "activity"
+      },
+      {
+       "value": "games",
+       "label": "Games",
+       "help": "RomM and Crafty.",
+       "icon": "gamepad-2"
+      },
+      {
+       "value": "network",
+       "label": "Private DNS",
+       "help": "AdGuard Home blocks ads for the whole network.",
+       "icon": "shield"
+      },
+      {
+       "value": "game-servers",
+       "label": "Game servers",
+       "help": "Valheim, Palworld and Minecraft.",
+       "icon": "server"
+      }
+     ]
+    },
+    {
+     "key": "plex_claim",
+     "type": "text",
+     "label": "Plex claim code",
+     "when": {
+      "key": "stacks",
+      "equals": "media"
+     },
+     "placeholder": "claim-xxxxxxxxxxxxxxxxxxxx",
+     "pattern": "claim-[A-Za-z0-9_-]{10,}",
+     "pattern_message": "Claim codes start with claim-.",
+     "monospace": true,
+     "help": "Optional. Links Plex to your account at once. Get one at plex.tv/claim (it lasts 4 minutes)."
+    },
+    {
+     "key": "rom_library",
+     "type": "text",
+     "label": "ROM library folder",
+     "when": {
+      "key": "stacks",
+      "equals": "games"
+     },
+     "placeholder": "/mnt/media/<drive>/roms",
+     "monospace": true
+    },
+    {
+     "key": "minecraft_eula",
+     "type": "toggle",
+     "label": "I accept the Minecraft EULA",
+     "required": true,
+     "when": {
+      "key": "stacks",
+      "equals": "game-servers"
+     },
+     "required_message": "The Minecraft server needs this."
+    },
+    {
+     "key": "valheim_password",
+     "type": "password",
+     "label": "Valheim server password",
+     "min_length": 5,
+     "when": {
+      "key": "stacks",
+      "equals": "game-servers"
+     },
+     "width": "half"
+    },
+    {
+     "key": "palworld_password",
+     "type": "password",
+     "label": "Palworld server password",
+     "when": {
+      "key": "stacks",
+      "equals": "game-servers"
+     },
+     "placeholder": "Empty: no password",
+     "width": "half"
+    }
+   ]
+  },
+  {
+   "id": "cipher",
+   "title": "CIPHER",
+   "group": "Apps",
+   "order": 65,
+   "optional": true,
+   "default_enabled": false,
+   "summary": "Offline capture and AI analysis of audio and video. Everything stays on this server.",
+   "fields": [
+    {
+     "key": "sources",
+     "type": "multiselect",
+     "label": "Capture from",
+     "style": "chips",
+     "required": true,
+     "value": [
+      "usb-audio",
+      "rtsp"
+     ],
+     "options": [
+      {
+       "value": "usb-audio",
+       "label": "USB microphones"
+      },
+      {
+       "value": "rtsp",
+       "label": "Network cameras (RTSP)"
+      },
+      {
+       "value": "hdmi",
+       "label": "HDMI capture"
+      },
+      {
+       "value": "files",
+       "label": "Uploaded files"
+      }
+     ]
+    },
+    {
+     "key": "retention_days",
+     "type": "number",
+     "label": "Keep recordings for",
+     "unit": "days",
+     "min": 1,
+     "max": 3650,
+     "default": 90,
+     "width": "half"
+    },
+    {
+     "key": "store",
+     "type": "text",
+     "label": "Storage folder",
+     "default": "/srv/cipher",
+     "monospace": true,
+     "width": "half"
+    },
+    {
+     "key": "marking",
+     "type": "select",
+     "label": "Mark new recordings as",
+     "default": "UNCLASSIFIED",
+     "options": [
+      {
+       "value": "UNCLASSIFIED",
+       "label": "UNCLASSIFIED"
+      },
+      {
+       "value": "CUI",
+       "label": "CUI"
+      }
+     ],
+     "when": {
+      "key": "retention_days",
+      "truthy": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "title": "AI models and agents",
+   "group": "AI",
+   "order": 60,
+   "optional": false,
+   "summary": "A model server, a chat app and agent services, tuned to this machine and started now.",
+   "fields": [
+    {
+     "key": "detected",
+     "type": "info",
+     "icon": "cpu",
+     "label": "Tuned for this machine",
+     "text": "AMD Ryzen AI Max+ 395 with 128 GB unified memory, Radeon 8060S (gfx1151) and an XDNA 2 NPU. Models run on the GPU with ROCm; speech can run on the NPU."
+    },
+    {
+     "key": "gpu_memory_gb",
+     "type": "number",
+     "label": "Memory for the GPU",
+     "unit": "GB",
+     "min": 16,
+     "max": 112,
+     "step": 8,
+     "default": 96,
+     "width": "half",
+     "help": "The rest stays for apps and the system."
+    },
+    {
+     "key": "models",
+     "type": "multiselect",
+     "label": "Models to load",
+     "required": true,
+     "value": [
+      "llama-3.3-70b",
+      "qwen3-32b",
+      "nomic-embed"
+     ],
+     "options": [
+      {
+       "value": "llama-3.3-70b",
+       "label": "Llama 3.3 70B",
+       "help": "General chat and writing. 40 GB.",
+       "icon": "bot",
+       "badge": "Recommended"
+      },
+      {
+       "value": "qwen3-32b",
+       "label": "Qwen3 32B",
+       "help": "Reasoning and code. 20 GB.",
+       "icon": "brain"
+      },
+      {
+       "value": "gpt-oss-20b",
+       "label": "gpt-oss 20B",
+       "help": "Fast tool use for agents. 13 GB.",
+       "icon": "zap"
+      },
+      {
+       "value": "whisper-large-v3",
+       "label": "Whisper large-v3",
+       "help": "Speech to text. 3 GB.",
+       "icon": "mic"
+      },
+      {
+       "value": "nomic-embed",
+       "label": "Nomic Embed",
+       "help": "Search across your documents. 0.3 GB.",
+       "icon": "search"
+      }
+     ]
+    },
+    {
+     "key": "agents",
+     "type": "toggle",
+     "label": "Start the agent services",
+     "default": true,
+     "help": "Agents can read files you share with them and use the tools you allow."
+    },
+    {
+     "key": "npu_speech",
+     "type": "toggle",
+     "label": "Use the NPU for speech",
+     "default": true,
+     "when": {
+      "key": "agents",
+      "truthy": true
+     }
+    },
+    {
+     "key": "offline",
+     "type": "toggle",
+     "label": "Never download models",
+     "default": false,
+     "help": "Use only the models on the offline image."
+    }
+   ]
+  },
+  {
+   "id": "gpu",
+   "title": "Graphics",
+   "group": "Advanced",
+   "order": 15,
+   "optional": false,
+   "summary": "Hardware video and AI acceleration for the apps.",
+   "fields": [
+    {
+     "key": "gpus",
+     "type": "info",
+     "icon": "cpu",
+     "label": "Graphics",
+     "text": "AMD Radeon 8060S (gfx1151). Ready: apps get /dev/dri and ROCm."
+    }
+   ]
+  },
+  {
+   "id": "fans",
+   "title": "Quiet fans",
+   "group": "Advanced",
+   "order": 17,
+   "optional": true,
+   "default_enabled": false,
+   "summary": "Slows the case fans when the server is cool; full speed from 75 °C.",
+   "fields": [
+    {
+     "key": "readings",
+     "type": "info",
+     "label": "Fans found",
+     "text": "Fan 1 (nct6798): 900 RPM · Fan 2: 1 120 RPM"
+    },
+    {
+     "key": "full_speed_at",
+     "type": "number",
+     "label": "Full speed at",
+     "unit": "°C",
+     "min": 55,
+     "max": 90,
+     "default": 75,
+     "width": "half"
+    }
+   ]
+  },
+  {
+   "id": "updates",
+   "title": "Updates",
+   "group": "Advanced",
+   "order": 90,
+   "optional": false,
+   "summary": "Keeps the system and apps up to date on a schedule.",
+   "fields": [
+    {
+     "key": "schedule",
+     "type": "select",
+     "label": "Install updates",
+     "default": "weekly",
+     "style": "dropdown",
+     "options": [
+      {
+       "value": "nightly",
+       "label": "Every night"
+      },
+      {
+       "value": "weekly",
+       "label": "Every Sunday"
+      },
+      {
+       "value": "manual",
+       "label": "Only when I say"
+      }
+     ]
+    },
+    {
+     "key": "time",
+     "type": "text",
+     "label": "At",
+     "default": "04:00",
+     "pattern": "([01][0-9]|2[0-3]):[0-5][0-9]",
+     "pattern_message": "Use 24-hour time, like 04:00.",
+     "width": "half",
+     "when": {
+      "key": "schedule",
+      "in": [
+       "nightly",
+       "weekly"
+      ]
+     }
+    },
+    {
+     "key": "reboot",
+     "type": "toggle",
+     "label": "Restart by itself when an update needs it",
+     "default": true
+    }
+   ]
+  }
+ ]
+}

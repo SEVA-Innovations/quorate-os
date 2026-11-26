@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Quorate DOD</title>
+  <!-- DOD variant of the Quorate mark: same geometry, flat steel ring, olive core. No official insignia, ever. -->
+  <circle cx="30" cy="30" r="20" fill="none" stroke="#8FA3B8" stroke-width="7" stroke-linecap="round"
+          stroke-dasharray="17.415 14" stroke-dashoffset="8.69"/>
+  <line x1="41" y1="41" x2="55" y2="55" stroke="#8FA3B8" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="30" cy="30" r="5.5" fill="#A3A86B"/>
+</svg>

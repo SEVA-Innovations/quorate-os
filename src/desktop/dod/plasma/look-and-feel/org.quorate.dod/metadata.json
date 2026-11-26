@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Category": "",
+        "Description": "The work look of Quorate DOD Desktop: dark, flat and high-contrast, with the classification banner on every screen.",
+        "Id": "org.quorate.dod",
+        "License": "MIT",
+        "Name": "Quorate Field",
+        "Version": "2.0.0"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Quorate;DOD;",
+    "X-Plasma-APIVersion": "2"
+}

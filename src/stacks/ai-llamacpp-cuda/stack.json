@@ -1,0 +1,17 @@
+{
+  "id": "ai-llamacpp-cuda",
+  "title": "AI: llama.cpp (CUDA)",
+  "about": "GGUF models on the NVIDIA GPU",
+  "group": "AI",
+  "module": "ai",
+  "editions": ["consumer-server", "consumer-desktop", "dod-server", "dod-desktop"],
+  "default": false,
+  "required": false,
+  "arch": ["x86_64", "aarch64"],
+  "gpu": "required",
+  "order": 63,
+  "secrets": {"LLAMA_API_KEY": 32},
+  "services": [
+    {"name": "llama.cpp (CUDA)", "container": "ai-llamacpp-cuda", "about": "Model server on the NVIDIA GPU (only through the AI endpoint)", "homepage": false}
+  ]
+}

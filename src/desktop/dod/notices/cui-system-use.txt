@@ -1,0 +1,13 @@
+This computer system is provided by your organization for authorized use only. It stores, processes and transmits Controlled Unclassified Information (CUI), which must be protected as required by 32 CFR Part 2002, NIST SP 800-171 and the contracts under which your organization receives it.
+
+By signing in, you acknowledge and agree that:
+
+- You will use this system only for purposes your organization has authorized, and you will handle CUI according to its markings, your training and the applicable laws, regulations and contract terms.
+
+- Use of this system, including communications and stored data, is monitored, recorded and audited. You have no expectation of privacy in any data on this system.
+
+- Information on this system may be inspected and disclosed to authorized officials, including U.S. Government representatives, for security, incident response, audit and legal purposes.
+
+- Unauthorized access or use, or the improper handling or disclosure of CUI, may result in disciplinary action and in civil and criminal penalties.
+
+Signing in means you consent to these conditions. If you do not agree, do not sign in. Report suspected security incidents to your security officer.

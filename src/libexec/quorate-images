@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""Quorate Images: load the app images that came on the offline install image (load --all | load IMAGE... | status;
+quorate-images.service). The work is in quorate.images."""
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.realpath(__file__))
+_CHECKOUT = os.path.dirname(_HERE)
+sys.path.insert(0, _CHECKOUT if os.path.isfile(os.path.join(_CHECKOUT, "quorate", "__init__.py"))
+                else "/usr/lib/quorate/python")
+
+if __name__ == "__main__":
+    from quorate.images import main
+    sys.exit(main(sys.argv[1:]))

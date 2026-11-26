@@ -1,0 +1,46 @@
+{
+ "modules": {
+  "cipher": {
+   "admin_needed": true,
+   "ai": "own",
+   "capture_accounts": [
+    {
+     "created_at": "2026-11-25 14:02:11",
+     "name": "Room 1",
+     "role": "operator",
+     "username": "capture-room-1"
+    }
+   ],
+   "folder": "/srv/cipher",
+   "gpu": "cpu",
+   "installed": true,
+   "kit_path": "/usr/share/quorate/cipher/CIPHER-0.21.0.zip",
+   "kit_version": "0.21.0",
+   "links": [
+    {
+     "about": "Interview recording, live captions and transcript analysis",
+     "icon": "cipher",
+     "name": "CIPHER",
+     "url": "https://cipher.quorate.internal"
+    }
+   ],
+   "live_video": false,
+   "update": {
+    "running": false
+   },
+   "update_available": true,
+   "url": "https://cipher.quorate.internal",
+   "version": "0.20.1"
+  }
+ },
+ "state": {
+  "cipher": {
+   "applied_at": "2026-11-26 09:00:00",
+   "enabled": true,
+   "error": null,
+   "ok": true,
+   "optional": true,
+   "title": "CIPHER"
+  }
+ }
+}

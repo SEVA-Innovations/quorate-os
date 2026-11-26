@@ -1,0 +1,82 @@
+/* The Apps page (pages/apps.js, S5). Tokens only (src/brand/tokens.json); Quorate Field (DOD) stays flat. */
+.qa-page { --qa-gap: 16px; }
+.qa-page .q-stats { margin-bottom: 22px; }
+
+/* ------------------------------------------------------------------------------------------- catalogue */
+.qa-catalogue { margin-bottom: 26px; }
+.qa-group__title { font-size: var(--q-text-sm); text-transform: uppercase; letter-spacing: 0.08em; color: var(--q-muted);
+  font-weight: 650; margin: 0 0 12px; }
+.qa-grid { display: grid; gap: var(--qa-gap); grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
+@media (max-width: 520px) { .qa-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.qa-stack { padding: 18px 18px 8px; display: flex; flex-direction: column; gap: 12px;
+  transition: border-color var(--q-motion-fast), box-shadow var(--q-motion-base); }
+.qa-stack.is-on { border-color: color-mix(in srgb, var(--q-accent) 32%, var(--q-border)); }
+.qa-stack:not(.is-on) { padding-bottom: 18px; }
+.qa-stack__head { display: flex; align-items: flex-start; gap: 14px; }
+.qa-stack__icons { display: flex; flex-shrink: 0; }
+.qa-stack__icons .q-appicon { box-shadow: 0 0 0 2px var(--q-surface); }
+.qa-stack__icons .q-appicon + .q-appicon { margin-left: -9px; }
+.qa-stack__titles { flex: 1; min-width: 0; }
+.qa-stack__group { margin: 0 0 2px; font-size: var(--q-text-xs); text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--q-accent-text); font-weight: 650; }
+.qa-stack__title { font-size: var(--q-text-md); font-weight: 650; margin: 0; line-height: var(--q-leading-tight); }
+.qa-stack__about { margin: 4px 0 0; color: var(--q-muted); font-size: var(--q-text-sm); line-height: var(--q-leading-tight); }
+.qa-stack__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--q-text-sm); }
+.qa-stack__off { margin: 0; color: var(--q-muted); font-size: var(--q-text-sm); }
+
+.qa-svcs { list-style: none; margin: 0 -18px; padding: 0; border-top: 1px solid var(--q-border); }
+.qa-svc { display: flex; align-items: center; gap: 12px; padding: 10px 18px; min-height: 56px; }
+.qa-svc + .qa-svc { border-top: 1px solid color-mix(in srgb, var(--q-border) 70%, transparent); }
+.qa-svc__text { flex: 1; min-width: 0; }
+.qa-svc__name { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qa-svc__about { margin: 2px 0 0; color: var(--q-muted); font-size: var(--q-text-sm); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.qa-svc__actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.qa-svc__note { color: var(--q-muted); font-size: var(--q-text-xs); }
+
+/* ---------------------------------------------------------------------------------------------- CIPHER */
+.qa-cipher { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 26px; padding: 22px 24px;
+  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--q-accent) 36%, var(--q-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--q-accent) 12%, var(--q-surface)), var(--q-surface) 55%,
+    color-mix(in srgb, var(--q-accent-2) 7%, var(--q-surface))); box-shadow: var(--q-card-shadow); }
+.qa-cipher::after { content: ""; position: absolute; z-index: -1; inset: -50% -20% auto auto; width: 460px; height: 460px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--q-accent-2) 16%, transparent), transparent); }
+[data-family="dod"] .qa-cipher { background: var(--q-surface); border-color: var(--q-border); border-radius: var(--q-radius-lg);
+  border-top: 3px solid var(--q-accent); }
+[data-family="dod"] .qa-cipher::after { display: none; }
+.qa-cipher__top { display: flex; align-items: flex-start; gap: 18px; }
+.qa-cipher--add { display: flex; align-items: center; gap: 18px; }
+.qa-cipher__mark { flex-shrink: 0; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+  color: var(--q-on-accent); background: var(--q-accent-gradient); }
+[data-family="dod"] .qa-cipher__mark { background: var(--q-accent-strong); border-radius: var(--q-radius-md); }
+.qa-cipher__intro { flex: 1; min-width: 0; }
+.qa-cipher__title { margin: 2px 0 0; font-size: var(--q-text-xl); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.qa-cipher__lead { margin: 6px 0 0; color: var(--q-muted); max-width: 62ch; }
+.qa-cipher__actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.qa-cipher > .q-notice { margin-top: 18px; }
+.qa-cipher__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; margin-top: 20px; }
+.qa-cipher__facts, .qa-cipher__side { display: grid; gap: 16px; align-content: start; }
+.qa-cipher__facts .q-kv { background: color-mix(in srgb, var(--q-surface-2) 70%, transparent); border-radius: var(--q-radius-md);
+  padding: 6px 14px; border: 1px solid var(--q-border); }
+.qa-cipher__update { display: grid; gap: 10px; justify-items: start; }
+.qa-cipher__note { margin: 6px 0 0; font-size: var(--q-text-sm); }
+.qa-cipher__admin { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--q-radius-md);
+  border: 1px solid var(--q-border); color: var(--q-success-text); }
+.qa-cipher__admin p { margin: 0; }
+.qa-cipher__admintitle { font-weight: 650; color: var(--q-text); }
+.qa-capture { border: 1px solid var(--q-border); border-radius: var(--q-radius-md); padding: 14px;
+  background: color-mix(in srgb, var(--q-surface-2) 60%, transparent); }
+.qa-capture__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.qa-capture__title { margin: 0; font-size: var(--q-text-base); font-weight: 650; }
+.qa-capture p { margin: 0; font-size: var(--q-text-sm); }
+.qa-capture__made { margin: 0 0 14px; }
+
+@media (max-width: 1080px) { .qa-cipher__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .qa-cipher { padding: 18px; }
+  .qa-cipher__top, .qa-cipher--add { flex-wrap: wrap; }
+  .qa-cipher__actions { width: 100%; }
+  .qa-cipher__actions .q-btn--primary { flex: 1; }
+  .qa-cipher--add .q-btn { width: 100%; }
+}

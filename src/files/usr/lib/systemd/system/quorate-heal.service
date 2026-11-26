@@ -1,0 +1,9 @@
+[Unit]
+Description=Quorate Heal (restart what has stopped answering)
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate/quorate-heal
+Nice=5
+TimeoutStartSec=15min

@@ -1,0 +1,55 @@
+{
+ "ok": true,
+ "values": {
+  "people": [
+   {
+    "created_at": "",
+    "devices": 0,
+    "email": "",
+    "groups": [
+     "auditors",
+     "quorate-users"
+    ],
+    "name": "Amelia King",
+    "os_account": true,
+    "second_step": "",
+    "source": "directory",
+    "state": "active",
+    "username": "aking"
+   },
+   {
+    "created_at": "",
+    "devices": 0,
+    "email": "",
+    "groups": [
+     "cui-users",
+     "quorate-admins",
+     "quorate-users"
+    ],
+    "name": "Jane Doe",
+    "os_account": true,
+    "second_step": "",
+    "source": "directory",
+    "state": "invited",
+    "username": "jdoe"
+   },
+   {
+    "created_at": "",
+    "devices": 0,
+    "email": "",
+    "groups": [
+     "cipher-analysts",
+     "cui-users",
+     "quorate-users"
+    ],
+    "name": "Robert Smith",
+    "os_account": true,
+    "second_step": "",
+    "source": "directory",
+    "state": "invited",
+    "username": "rsmith"
+   }
+  ],
+  "writable": true
+ }
+}

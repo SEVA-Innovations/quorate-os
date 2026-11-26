@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -sE
+# quorate-notice - Choose the system-use notice shown before sign-in (Quorate DOD Desktop).
+import sys
+
+sys.path.insert(0, "/usr/lib/quorate/python")
+from quorate_dod_desktop.notice import main  # noqa: E402
+
+sys.exit(main())

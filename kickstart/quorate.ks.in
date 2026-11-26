@@ -1,0 +1,49 @@
+# @@TITLE@@ - installer kickstart.
+# Made by build/editions.py from kickstart/quorate.ks.in, editions/@@EDITION@@.yaml and the fragments
+# @@FRAGMENTS@@. Edit those, not the made file.
+# The installer asks only for what this file leaves out: the system disk and the administrator account (and
+# optionally the language and disk encryption). Everything else is set here. No accounts, passwords, keys or
+# personal paths are in this file.
+
+graphical
+lang en_US.UTF-8
+keyboard --vckeymap=us --xlayouts='us'
+network --bootproto=dhcp --device=link --activate --hostname=@@HOSTNAME@@
+selinux --@@SELINUX@@
+firewall --enabled --service=@@FIREWALL_SERVICES@@
+firstboot --disable
+@@BOOTLOADER@@
+# No root password here on purpose: the installer then insists on an administrator account (Create Account), which
+# uses sudo and Cockpit's administrative access. Root stays locked unless someone sets a password in the installer.
+@@COMMANDS@@
+# Where the packages come from. The online image: @@SOURCES_ABOUT@@, the Quorate packages from this image.
+# The offline image (build.sh --offline) replaces this block with its own repository: every package, on the image.
+# BEGIN sources
+@@SOURCES@@
+# END sources
+
+services --enabled=@@SERVICES_ENABLED@@@@SERVICES_DISABLED@@
+
+%packages
+@@PACKAGES@@
+%end
+@@ADDONS@@
+%post --log=/root/quorate-ks-post.log
+@@ENV@@
+@@FIPS_POST@@
+%end
+@@FRAGMENT_POSTS@@
+# The offline image carries the app images (quorate-images/ on the image): copied to the new system, where
+# quorate-images.service loads them into Docker at the first start. Nothing to do on the online image.
+%post --nochroot --log=/tmp/quorate-ks-images.log
+src=/run/install/repo/quorate-images
+dest="${ANA_INSTALL_PATH:-/mnt/sysroot}/var/lib/quorate/images"
+if [ -f "$src/index.json" ]; then
+  mkdir -p "$dest"
+  cp -v "$src"/* "$dest"/
+  chmod 700 "$dest"
+  ls -l "$dest"
+fi
+cp /tmp/quorate-ks-images.log "${ANA_INSTALL_PATH:-/mnt/sysroot}/root/" 2>/dev/null || :
+%end
+@@FRAGMENT_POSTS_NOCHROOT@@

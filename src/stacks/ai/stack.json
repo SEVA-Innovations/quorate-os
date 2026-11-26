@@ -1,0 +1,26 @@
+{
+  "id": "ai",
+  "title": "AI",
+  "about": "One OpenAI-compatible endpoint for every model on this server, Open WebUI for chat and agents, and the agents' file tool",
+  "group": "AI",
+  "module": "ai",
+  "editions": ["consumer-server", "consumer-desktop", "dod-server", "dod-desktop"],
+  "default": true,
+  "required": false,
+  "arch": ["x86_64", "aarch64"],
+  "gpu": "none",
+  "order": 60,
+  "secrets": {"WEBUI_SECRET_KEY": 32},
+  "env": {"COMPOSE_PROFILES": "chat"},
+  "folders": ["/srv/ai/knowledge"],
+  "services": [
+    {"name": "AI endpoint", "container": "ai-router", "port": 8000, "scheme": "http", "path": "/v1",
+     "about": "OpenAI-compatible API for apps, agents and CIPHER", "route": "ai", "icon": "sparkles",
+     "homepage": false, "max_body": "64m"},
+    {"name": "Open WebUI", "container": "open-webui", "port": 8001, "scheme": "http", "path": "",
+     "about": "Chat with the local models and agents", "route": "chat", "icon": "bot", "max_body": "200m",
+     "oidc": {"client": "open-webui", "redirect": ["/oauth/oidc/callback"],
+              "env": {"client_id": "OIDC_CLIENT_ID", "secret": "OIDC_CLIENT_SECRET", "issuer": "OIDC_ISSUER",
+                      "enabled": "OIDC_ENABLED"}}}
+  ]
+}

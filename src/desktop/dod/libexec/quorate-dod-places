@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -sE
+# quorate-dod-places - Add the Quorate file services to Dolphin's Places (runs in the user's session) (Quorate DOD Desktop).
+import sys
+
+sys.path.insert(0, "/usr/lib/quorate/python")
+from quorate_dod_desktop.places import main  # noqa: E402
+
+sys.exit(main())

@@ -1,0 +1,47 @@
+# Quorate branding for every edition: logos (instead of generic-logos / fedora-logos / the EL vendor's), the Plymouth
+# boot splash, the installer's look (web and GTK). Owner: U2. Decisions: docs/decisions/desktop-consumer.md.
+# Consumer editions get the Quorate Night artwork, DOD editions the Quorate Field artwork (no insignia).
+area: branding
+owner: U2
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  consumer:
+    - quorate-logos
+    - quorate-logos-httpd            # nginx needs a system-logos-httpd package
+    - plymouth-theme-quorate
+  dod:
+    - quorate-logos-dod
+    - quorate-logos-dod-httpd
+    - plymouth-theme-quorate-dod
+  common:
+    - plymouth-plugin-two-step
+    - plymouth-theme-spinner
+  fedora:
+    - rsms-inter-fonts               # the Plymouth messages' font (EL falls back to Noto Sans)
+exclude:
+  common:
+    - generic-logos
+    - generic-logos-httpd
+  fedora:
+    - fedora-logos
+    - fedora-logos-httpd
+  el:
+    - almalinux-logos
+    - almalinux-logos-httpd
+    - rocky-logos
+    - rocky-logos-httpd
+# The installer image itself (lorax --installpkgs): its web interface and boot pictures come from these.
+installer_packages:
+  consumer:
+    - quorate-logos
+  dod:
+    - quorate-logos-dod
+  fedora:
+    - rsms-inter-fonts
+# "rhgb quiet": the graphical boot splash instead of scrolling kernel messages (Esc shows them).
+boot_args:
+  common:
+    - rhgb
+    - quiet
+# The theme is set by plymouth-theme-quorate(-dod) when it is installed; the installer builds the initramfs after the
+# packages, so the splash is in it from the first boot. Nothing to do in %post.

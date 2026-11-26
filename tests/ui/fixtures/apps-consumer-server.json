@@ -1,0 +1,269 @@
+{
+ "modules": {
+  "apps": {
+   "stacks": [
+    {
+     "about": "Plex, Jellyfin, Seerr (requests) and Tdarr (bulk re-encoding)",
+     "containers": 4,
+     "enabled": true,
+     "gpu": "optional",
+     "group": "Media",
+     "id": "media",
+     "installed": true,
+     "running": 4,
+     "services": [
+      {
+       "about": "Primary media server",
+       "icon": "plex",
+       "lan_url": "http://192.168.1.10:32400/web",
+       "name": "Plex",
+       "route": "plex",
+       "settings_url": "https://plex.quorate.home.arpa/web/index.html#!/settings",
+       "sso": false,
+       "state": "running",
+       "url": "https://plex.quorate.home.arpa/web"
+      },
+      {
+       "about": "Second media server, same libraries",
+       "icon": "jellyfin",
+       "lan_url": "http://192.168.1.10:8096",
+       "name": "Jellyfin",
+       "route": "jellyfin",
+       "settings_url": "https://jellyfin.quorate.home.arpa/web/#/dashboard",
+       "sso": true,
+       "state": "running",
+       "url": "https://jellyfin.quorate.home.arpa"
+      },
+      {
+       "about": "Request page - hand this one to friends",
+       "icon": "seerr",
+       "lan_url": "http://192.168.1.10:5055",
+       "name": "Seerr",
+       "route": "seerr",
+       "settings_url": "https://seerr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "running",
+       "url": "https://seerr.quorate.home.arpa"
+      },
+      {
+       "about": "Bulk re-encode the library",
+       "icon": "tdarr",
+       "lan_url": "http://192.168.1.10:8265",
+       "name": "Tdarr",
+       "route": "tdarr",
+       "settings_url": null,
+       "sso": false,
+       "state": "running",
+       "url": "https://tdarr.quorate.home.arpa"
+      }
+     ],
+     "state": "running",
+     "title": "Media"
+    },
+    {
+     "about": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent and SABnzbd",
+     "containers": 0,
+     "enabled": false,
+     "gpu": "none",
+     "group": "Library",
+     "id": "arr",
+     "installed": false,
+     "running": 0,
+     "services": [
+      {
+       "about": "TV",
+       "icon": "sonarr",
+       "lan_url": "http://192.168.1.10:8989",
+       "name": "Sonarr",
+       "route": "sonarr",
+       "settings_url": "https://sonarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://sonarr.quorate.home.arpa"
+      },
+      {
+       "about": "Movies",
+       "icon": "radarr",
+       "lan_url": "http://192.168.1.10:7878",
+       "name": "Radarr",
+       "route": "radarr",
+       "settings_url": "https://radarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://radarr.quorate.home.arpa"
+      },
+      {
+       "about": "Indexers - add them here, they sync to Sonarr and Radarr",
+       "icon": "prowlarr",
+       "lan_url": "http://192.168.1.10:9696",
+       "name": "Prowlarr",
+       "route": "prowlarr",
+       "settings_url": "https://prowlarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://prowlarr.quorate.home.arpa"
+      },
+      {
+       "about": "Subtitles",
+       "icon": "bazarr",
+       "lan_url": "http://192.168.1.10:6767",
+       "name": "Bazarr",
+       "route": "bazarr",
+       "settings_url": "https://bazarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://bazarr.quorate.home.arpa"
+      },
+      {
+       "about": "Torrents",
+       "icon": "qbittorrent",
+       "lan_url": "http://192.168.1.10:8080",
+       "name": "qBittorrent",
+       "route": "qbittorrent",
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": "https://qbittorrent.quorate.home.arpa"
+      },
+      {
+       "about": "Usenet",
+       "icon": "sabnzbd",
+       "lan_url": "http://192.168.1.10:8081",
+       "name": "SABnzbd",
+       "route": "sabnzbd",
+       "settings_url": "https://sabnzbd.quorate.home.arpa/config/",
+       "sso": false,
+       "state": "off",
+       "url": "https://sabnzbd.quorate.home.arpa"
+      }
+     ],
+     "state": "off",
+     "title": "Library automation and downloads"
+    },
+    {
+     "about": "RomM (ROM library, in-browser emulator) and Crafty (Minecraft server manager)",
+     "containers": 3,
+     "enabled": true,
+     "gpu": "none",
+     "group": "Games",
+     "id": "games",
+     "installed": true,
+     "running": 3,
+     "services": [
+      {
+       "about": "ROM library with an in-browser emulator",
+       "icon": "romm",
+       "lan_url": "http://192.168.1.10:8084",
+       "name": "RomM",
+       "route": "romm",
+       "settings_url": null,
+       "sso": true,
+       "state": "running",
+       "url": "https://romm.quorate.home.arpa"
+      },
+      {
+       "about": "Minecraft server manager",
+       "icon": "crafty",
+       "lan_url": "https://192.168.1.10:8443",
+       "name": "Crafty",
+       "route": "crafty",
+       "settings_url": null,
+       "sso": false,
+       "state": "running",
+       "url": "https://crafty.quorate.home.arpa"
+      }
+     ],
+     "state": "running",
+     "title": "Games"
+    },
+    {
+     "about": "Valheim, Palworld and a Fabric Minecraft server (sleeps when empty)",
+     "containers": 0,
+     "enabled": false,
+     "gpu": "none",
+     "group": "Games",
+     "id": "game-servers",
+     "installed": false,
+     "running": 0,
+     "services": [
+      {
+       "about": "UDP 2456-2457",
+       "icon": "valheim",
+       "lan_url": null,
+       "name": "Valheim",
+       "route": null,
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": null
+      },
+      {
+       "about": "UDP 8211",
+       "icon": "palworld",
+       "lan_url": null,
+       "name": "Palworld",
+       "route": null,
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": null
+      },
+      {
+       "about": "TCP 25565 (Fabric)",
+       "icon": "minecraft",
+       "lan_url": null,
+       "name": "Minecraft",
+       "route": null,
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": null
+      }
+     ],
+     "state": "off",
+     "title": "Game servers"
+    }
+   ],
+   "transcoding": {
+    "choice": "auto",
+    "hardware": "vaapi",
+    "label": "VA-API on the built-in graphics (AMD Radeon, Intel)"
+   }
+  },
+  "cipher": {
+   "admin_needed": null,
+   "ai": "own",
+   "capture_accounts": [],
+   "folder": "/srv/cipher",
+   "gpu": null,
+   "installed": false,
+   "kit_path": null,
+   "kit_version": null,
+   "live_video": false,
+   "update": {
+    "running": false
+   },
+   "update_available": false,
+   "url": null,
+   "version": null
+  }
+ },
+ "state": {
+  "apps": {
+   "applied_at": "2026-11-26 09:00:00",
+   "enabled": true,
+   "error": null,
+   "ok": true,
+   "optional": false,
+   "title": "Media and games"
+  },
+  "cipher": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": true,
+   "optional": true,
+   "title": "CIPHER"
+  }
+ }
+}

@@ -1,0 +1,18 @@
+# The Quorate server role in every edition: setup services, the app stacks the offline image carries. Owner: A2.
+area: server
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+services_enable:
+  common: [quorate-firstboot, quorate-heal.timer, quorate-images]
+# Stacks whose images go on the offline image (editions/arch also filtered by each stack's stack.json).
+stacks:
+  common: [core, monitoring]             # A1
+  # (network: S1's network.yaml lists it; media, arr and games are in S5's apps fragment; the game servers stay off
+  # the image: they download their game when they start.)
+kickstart_post: |
+  # The edition and the base, for Quorate Setup (also in /etc/os-release from quorate-release-<edition>).
+  install -d -m 0755 /etc/quorate
+  [ -s /etc/quorate/edition ] || echo "$QUORATE_EDITION" > /etc/quorate/edition
+  # Docker CE comes from Docker's own repository; the installed system keeps using it through
+  # /etc/yum.repos.d/docker-ce.repo (from quorate-os) with its key in /etc/pki/rpm-gpg.
+  rpm --import /etc/pki/rpm-gpg/quorate-docker-ce.gpg || :
+  systemctl preset quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service || :

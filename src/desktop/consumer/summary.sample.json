@@ -1,0 +1,32 @@
+{
+  "_about": "Example of /run/quorate/summary.json (blueprint 3.8a) as the Quorate Desktop widgets read it. Written by Quorate Heal (A1); 0644, no secrets. Every field is optional: the widgets show 'unknown' for what is missing.",
+  "version": 1,
+  "generated": "2026-11-26T09:41:00Z",
+  "edition": "consumer-desktop",
+  "edition_name": "Quorate Desktop",
+  "hostname": "quorate",
+  "domain": "quorate.home.arpa",
+  "control_center": "https://localhost:9090/quorate",
+  "home": "https://home.quorate.home.arpa",
+  "health": "ok",
+  "health_text": "Everything is running",
+  "classification": null,
+  "services": [
+    {"id": "homepage", "name": "Home", "group": "Home", "health": "ok", "url": "https://home.quorate.home.arpa", "icon": "homepage", "about": "Your dashboard"},
+    {"id": "plex", "name": "Plex", "group": "Media", "health": "ok", "url": "https://plex.quorate.home.arpa", "icon": "plex", "about": "Movies, shows and music"},
+    {"id": "jellyfin", "name": "Jellyfin", "group": "Media", "health": "ok", "url": "https://jellyfin.quorate.home.arpa", "icon": "jellyfin", "about": "Second media server"},
+    {"id": "immich", "name": "Photos", "group": "Files", "health": "ok", "url": "https://photos.quorate.home.arpa", "icon": "immich", "about": "Photo library"},
+    {"id": "files", "name": "Files", "group": "Files", "health": "ok", "url": "https://files.quorate.home.arpa", "icon": "folder-cloud", "about": "Your files from anywhere"},
+    {"id": "openwebui", "name": "Assistant", "group": "AI", "health": "ok", "url": "https://ai.quorate.home.arpa", "icon": "open-webui", "about": "Chat with the AI on this server"},
+    {"id": "adguard", "name": "Private DNS", "group": "Network", "health": "ok", "url": "https://dns.quorate.home.arpa", "icon": "adguard", "about": "Blocks ads and trackers"},
+    {"id": "grafana", "name": "Monitoring", "group": "System", "health": "warning", "url": "https://monitor.quorate.home.arpa", "icon": "grafana", "about": "Graphs of everything"},
+    {"id": "sonarr", "name": "Sonarr", "group": "Library", "health": "ok", "url": "https://sonarr.quorate.home.arpa", "icon": "sonarr", "about": "TV library"},
+    {"id": "radarr", "name": "Radarr", "group": "Library", "health": "ok", "url": "https://radarr.quorate.home.arpa", "icon": "radarr", "about": "Movie library"},
+    {"id": "romm", "name": "Games", "group": "Games", "health": "ok", "url": "https://games.quorate.home.arpa", "icon": "romm", "about": "Retro game library"},
+    {"id": "vault", "name": "Passwords", "group": "People", "health": "ok", "url": "https://vault.quorate.home.arpa", "icon": "vaultwarden", "about": "Password vault"}
+  ],
+  "updates": {"pending": 3, "security": 1, "reboot_required": false, "checked": "2026-11-26T04:00:00Z", "text": "3 updates are ready"},
+  "ai": {"state": "ready", "model": "Qwen3 32B", "detail": "Running on the Radeon 8060S", "text": "Ready"},
+  "storage": {"used_pct": 41, "text": "4.1 TB free"},
+  "remote_access": {"state": "on", "text": "Reachable from your devices"}
+}

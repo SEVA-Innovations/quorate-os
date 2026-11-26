@@ -1,0 +1,24 @@
+# File services (S4): a folder per group and person in the browser and over WebDAV (the `files` stack: SFTPGo
+# behind the gateway at https://files.<domain>/, WebDAV at /dav/) and as SMB shares. Consumer editions keep
+# Quorate 1's media share (A1's share module) and Filebrowser; DOD editions get SMB 3.1.1 with encryption required
+# (Kerberos domain members only: Samba cannot use NTLM in FIPS mode) and file access audit. Off until chosen in the
+# Control Center; nothing here opens a port at install. Owner: S4. Decisions: docs/decisions/files.md.
+area: files
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  common: [acl]
+  dod:
+    # SMB as a domain member with Kerberos (AD: realmd/adcli/winbind; IdM: ipa-client-samba)
+    - samba-winbind
+    - samba-winbind-clients
+    - realmd
+    - adcli
+    - sssd-ad
+    - sssd-ipa
+    - krb5-workstation
+    - ipa-client-samba
+    - oddjob-mkhomedir
+# The files stack's images (SFTPGo, nginx-unprivileged; about 40 MB) go on every offline image (I1, wave 3: the
+# consumer ones too, so Files works on a machine installed without internet).
+stacks:
+  common: [files]

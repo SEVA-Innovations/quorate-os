@@ -1,0 +1,3 @@
+# Quorate DOD Desktop: no usage statistics are sent to KDE (air-gapped first; organisation privacy policy).
+[Global][$i]
+FeedbackLevel=0

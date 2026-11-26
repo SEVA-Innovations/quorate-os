@@ -1,0 +1,78 @@
+#!/usr/bin/python3
+"""quorate-desktop-session - small per-person touches at sign-in (run from /etc/xdg/autostart).
+
+Adds two places to Dolphin and the file dialogs, once: "Server media" (/mnt/media, the folder Quorate shares) and
+"Shared folders" (the server's own SMB shares). If the person removes them they stay removed (a marker in
+~/.config/quorate-desktoprc remembers it was done). Standard library only; touches only the person's own files.
+"""
+from __future__ import annotations
+
+import configparser
+import os
+import sys
+import xml.etree.ElementTree as ET
+
+PLACES = [("quorate/media", "Server media", "file:///mnt/media", "folder-videos"),
+          ("quorate/shares", "Shared folders", "smb://localhost/", "folder-network")]
+NS = {"bookmark": "http://www.freedesktop.org/standards/desktop-bookmarks",
+      "kdepriv": "http://www.kde.org/kdepriv", "mime": "http://www.freedesktop.org/standards/shared-mime-info"}
+
+
+def data_home() -> str:
+    return os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+
+
+def config_home() -> str:
+    return os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+
+
+def bookmark(id_: str, title: str, href: str, icon: str) -> ET.Element:
+    b = ET.Element("bookmark", {"href": href})
+    ET.SubElement(b, "title").text = title
+    info = ET.SubElement(b, "info")
+    md = ET.SubElement(info, "metadata", {"owner": "http://freedesktop.org"})
+    ET.SubElement(md, f"{{{NS['bookmark']}}}icon", {"name": icon})
+    kde = ET.SubElement(info, "metadata", {"owner": "http://www.kde.org"})
+    ET.SubElement(kde, "ID").text = id_
+    return b
+
+
+def add_places(path: str) -> bool:
+    """Add the Quorate places to an existing user-places.xbel (KDE writes the defaults when it first needs the
+    file; if it is not there yet, KDE's own defaults come first and this runs again at the next sign-in)."""
+    if not os.path.exists(path):
+        return False
+    for prefix, uri in NS.items():
+        ET.register_namespace(prefix, uri)
+    tree = ET.parse(path)
+    root = tree.getroot()
+    have = {e.text for e in root.iter("ID")}
+    added = False
+    for id_, title, href, icon in PLACES:
+        if id_ not in have:
+            root.append(bookmark(id_, title, href, icon))
+            added = True
+    if added:
+        tmp = path + ".quorate.tmp"
+        tree.write(tmp, encoding="UTF-8", xml_declaration=True)
+        os.replace(tmp, path)
+    return added
+
+
+def main() -> int:
+    marker = os.path.join(config_home(), "quorate-desktoprc")
+    cfg = configparser.ConfigParser()
+    cfg.read(marker)
+    if cfg.get("Places", "added", fallback="false") == "true":
+        return 0
+    places = os.path.join(data_home(), "user-places.xbel")
+    if add_places(places) or os.path.exists(places):
+        cfg["Places"] = {"added": "true"}
+        os.makedirs(config_home(), exist_ok=True)
+        with open(marker, "w", encoding="utf-8") as f:
+            cfg.write(f)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

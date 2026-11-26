@@ -1,0 +1,2423 @@
+{
+ "apply": {},
+ "arch": "x86_64",
+ "base": "el",
+ "broken": {},
+ "config": {
+  "quiet_fans": false,
+  "share": {
+   "enabled": false
+  },
+  "tailscale": {
+   "enabled": false,
+   "exit_node": false,
+   "routes": true,
+   "ssh": false
+  }
+ },
+ "disks": [
+  {
+   "disk": "/dev/sda",
+   "fstype": "ntfs",
+   "label": "Movies",
+   "model": "WD 14TB",
+   "mountpoints": [],
+   "path": "/dev/sda1",
+   "size": 14000000000000,
+   "system": false,
+   "usb": false,
+   "uuid": "MEDIA1"
+  },
+  {
+   "disk": "/dev/sdb",
+   "fstype": "xfs",
+   "label": "",
+   "model": "Samsung 990",
+   "mountpoints": [],
+   "path": "/dev/sdb",
+   "size": 2000000000000,
+   "system": false,
+   "usb": false,
+   "uuid": "APPS1"
+  }
+ ],
+ "docker": false,
+ "domain": "quorate.internal",
+ "done": false,
+ "edition": "dod-server",
+ "edition_name": "Quorate DOD Server",
+ "fans": [],
+ "gpus": {
+  "dri": true,
+  "names": [
+   "Device [1002:1590]"
+  ],
+  "nvidia": false,
+  "nvidia_driver": false
+ },
+ "hardware": {
+  "arch": "x86_64",
+  "codename": "Gorgon Halo",
+  "cpu_cores": 32,
+  "cpu_model": "AMD RYZEN AI MAX+ PRO 495 w/ Radeon 8065S",
+  "cpu_vendor": "amd",
+  "dri": true,
+  "gfx": "gfx1151",
+  "gpu_memory_gb": 94.2,
+  "gpus": [
+   {
+    "driver": "amdgpu",
+    "gfx": "gfx1151",
+    "gtt_gb": 93.7,
+    "id": "1002:1590",
+    "integrated": true,
+    "name": "Device",
+    "pci": "0000:c5:00.0",
+    "vendor": "amd",
+    "vram_gb": 0.5
+   }
+  ],
+  "kfd": true,
+  "machine": "Ryzen AI Max+ PRO 495",
+  "memory_gb": 187.5,
+  "npu": true,
+  "npu_driver": false,
+  "npu_name": "XDNA 2",
+  "nvidia_driver": false,
+  "profile": "amd-halo",
+  "unified_memory": true
+ },
+ "heal_log": [],
+ "health": null,
+ "hostname": "q-field-01",
+ "is_desktop": false,
+ "is_dod": true,
+ "lan": {
+  "address": "192.168.1.10",
+  "gateway": "192.168.1.1",
+  "interface": "eno1",
+  "network": "192.168.1.0/24"
+ },
+ "modules": {
+  "ai": {
+   "agents": [],
+   "chat_url": "https://chat.quorate.internal",
+   "default": null,
+   "drivers": {
+    "gpu": {
+     "detail": "",
+     "ready": true,
+     "rocm": true
+    },
+    "npu": {
+     "drivers_ready": false,
+     "endpoint": null,
+     "key_secret": null,
+     "ready": false
+    },
+    "nvidia": {
+     "container_toolkit": false,
+     "driver": false
+    },
+    "pending": [],
+    "scanned": true,
+    "unified_memory": {
+     "gpu_visible_gb": 93.7
+    }
+   },
+   "embedding": null,
+   "endpoint": {
+    "internal": "http://ai-router:8000/v1",
+    "local": "http://127.0.0.1:8000/v1",
+    "url": "https://ai.quorate.internal/v1"
+   },
+   "jobs": [],
+   "keys": [],
+   "links": [
+    {
+     "about": "Chat and agents",
+     "name": "Open WebUI",
+     "url": "https://chat.quorate.internal"
+    }
+   ],
+   "memory": {
+    "budget_gb": 93.7,
+    "models_gb": 0,
+    "total_gb": 187.5,
+    "unified": true
+   },
+   "model": null,
+   "models": [],
+   "plan": {
+    "backend": "vulkan",
+    "budget_gb": 93.7,
+    "gguf": "lemonade",
+    "notes": [
+     "The NPU is there, but its driver, firmware and runtime are not ready yet (amdxdna, NPU firmware 1.1+, FastFlowLM): the GPU does all the work for now."
+    ],
+    "npu": false,
+    "profile": "amd-halo",
+    "runtimes": [
+     {
+      "engine": "llama.cpp on the Radeon GPU (Vulkan or ROCm)",
+      "formats": [
+       "gguf"
+      ],
+      "id": "lemonade",
+      "image": "ghcr.io/lemonade-sdk/lemonade-server:v2026.48.3",
+      "on": true,
+      "port": 13305,
+      "stack": "ai-lemonade",
+      "title": "Lemonade Server",
+      "why": "AMD's model server: GGUF models on the gfx1151 GPU with llama.cpp Vulkan (RADV)."
+     }
+    ],
+    "safetensors": null
+   },
+   "registry": [],
+   "runtimes": [
+    {
+     "engine": "llama.cpp on the Radeon GPU (Vulkan or ROCm)",
+     "formats": [
+      "gguf"
+     ],
+     "id": "lemonade",
+     "image": "ghcr.io/lemonade-sdk/lemonade-server:v2026.48.3",
+     "installed": false,
+     "models": [],
+     "on": true,
+     "port": 13305,
+     "running": false,
+     "stack": "ai-lemonade",
+     "title": "Lemonade Server",
+     "why": "AMD's model server: GGUF models on the gfx1151 GPU with llama.cpp Vulkan (RADV)."
+    }
+   ],
+   "state": "not set up"
+  },
+  "ai-devices": {
+   "ca_sha256": null,
+   "join_url": "https://ai-join.quorate.internal",
+   "pending": [],
+   "service": null,
+   "settings": {
+    "allow_non_fips": false,
+    "allow_online": false,
+    "allow_windows": false,
+    "lan_networks": [],
+    "token_minutes": 30,
+    "worker_port": 8443
+   },
+   "workers": []
+  },
+  "ai-drivers": {
+   "allow_online": false,
+   "facts": {
+    "amd": {
+     "devices": [
+      {
+       "exists": true,
+       "group": "root",
+       "mode": "0o644",
+       "path": "/dev/kfd",
+       "world": false
+      },
+      {
+       "exists": true,
+       "group": "root",
+       "mode": "0o644",
+       "path": "/dev/dri/renderD128",
+       "world": false
+      }
+     ],
+     "driver": true,
+     "firmware": true,
+     "gfx": "gfx1151",
+     "kernel_ok": null,
+     "kfd": true,
+     "render": true,
+     "rocm": "",
+     "rocm_source": "",
+     "rocminfo": false
+    },
+    "arch": "x86_64",
+    "base": "el",
+    "cmdline_flags": [],
+    "edition": "dod-server",
+    "fips": true,
+    "gpus": [
+     {
+      "driver": "amdgpu",
+      "gfx": "gfx1151",
+      "gtt_gb": 93.7,
+      "id": "1002:1590",
+      "integrated": true,
+      "name": "Device",
+      "pci": "0000:c5:00.0",
+      "vendor": "amd",
+      "vram_gb": 0.5
+     }
+    ],
+    "groups": {
+     "render": {
+      "gid": 105,
+      "members": []
+     },
+     "user": "admin",
+     "user_ok": false,
+     "video": {
+      "gid": 39,
+      "members": []
+     }
+    },
+    "hardware": {
+     "codename": "Gorgon Halo",
+     "cpu_model": "AMD RYZEN AI MAX+ PRO 495 w/ Radeon 8065S",
+     "gfx": "gfx1151",
+     "gpu_memory_gb": 94.2,
+     "machine": "Ryzen AI Max+ PRO 495",
+     "memory_gb": 187.5,
+     "npu": true,
+     "npu_name": "XDNA 2",
+     "profile": "amd-halo",
+     "unified_memory": true
+    },
+    "kernel": "6.12.0-264.el10.x86_64",
+    "kernel_version": "6.12.0",
+    "memory": {
+     "configured_gb": null,
+     "configured_pages": null,
+     "gtt_gb": 93.7,
+     "large_carveout": false,
+     "limit_gb": 93.7,
+     "other_config": [],
+     "pages_limit": 24562892,
+     "total_gb": 187.5,
+     "vram_gb": 0.5
+    },
+    "npu": {
+     "device": false,
+     "firmware": [
+      "17f0_10"
+     ],
+     "fw_ok": null,
+     "fw_version": "",
+     "iommu_off": false,
+     "loaded": false,
+     "memlock": false,
+     "module": false,
+     "name": "XDNA 2",
+     "needs_kernel": "7.4",
+     "xrt": false,
+     "xrt_version": ""
+    },
+    "os": "Quorate 2.0 (EL 10.3)",
+    "packages": {},
+    "packs": [],
+    "release": "10.3",
+    "scanned_at": "2026-11-26 09:00:00",
+    "secure_boot": false,
+    "vulkan": {
+     "drivers": [],
+     "icds": [],
+     "loader": false
+    }
+   },
+   "last_install": null,
+   "mok_pending": false,
+   "plan": {
+    "arch": "x86_64",
+    "base": "el",
+    "blocked": [
+     "npu-driver"
+    ],
+    "components": [
+     {
+      "id": "amdgpu",
+      "licence": "Redistributable firmware (LICENSE.amdgpu)",
+      "needed": true,
+      "notes": [
+       "EL 10's kernel (6.12 with Red Hat's graphics backports) is not on AMD's list for Ryzen AI Max: Vulkan is the safe path; ROCm is best effort."
+      ],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "amd-gpu-firmware"
+      ],
+      "repo": "baseos",
+      "restart": false,
+      "state": "ready",
+      "support": "distribution",
+      "title": "Radeon graphics driver and firmware",
+      "what": "The kernel driver (amdgpu) is part of the system; this adds the GPU's firmware files."
+     },
+     {
+      "id": "vulkan",
+      "licence": "MIT",
+      "needed": true,
+      "notes": [],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "mesa-vulkan-drivers",
+       "vulkan-loader",
+       "vulkan-tools"
+      ],
+      "repo": "appstream",
+      "restart": false,
+      "state": "missing",
+      "support": "distribution",
+      "title": "Vulkan (Mesa RADV)",
+      "what": "The graphics API llama.cpp and Lemonade use on any Radeon: the path that always works."
+     },
+     {
+      "id": "rocm",
+      "licence": "MIT AND Apache-2.0 AND BSD-3-Clause (ROCm)",
+      "needed": true,
+      "notes": [
+       "AMD supports ROCm on Ryzen AI Max only on Ubuntu and Windows; EPEL 10 has Fedora's ROCm 7.2 build for gfx1151 (default); AMD's ROCm 10.2 repository has a gfx1151 package too (choose it under Compute packages)."
+      ],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "rocm-hip",
+       "rocm-runtime",
+       "rocminfo",
+       "rocm-smi",
+       "rocblas",
+       "hipblas",
+       "hipblaslt"
+      ],
+      "repo": "epel",
+      "restart": false,
+      "state": "missing",
+      "support": "community",
+      "title": "ROCm compute (HIP)",
+      "what": "AMD's compute stack: faster prompt processing than Vulkan for llama.cpp, needed by vLLM on Radeon."
+     },
+     {
+      "id": "npu-firmware",
+      "licence": "Redistributable firmware (LICENSE.amdnpu)",
+      "needed": true,
+      "notes": [],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "amd-gpu-firmware"
+      ],
+      "repo": "baseos",
+      "restart": false,
+      "state": "ready",
+      "support": "official",
+      "title": "NPU firmware",
+      "what": "The XDNA 2 NPU's firmware (amdnpu/), version 1.1.0.0 or newer for LLMs on the NPU."
+     },
+     {
+      "id": "npu-driver",
+      "licence": "GPL-2.0-only (amdxdna)",
+      "needed": true,
+      "notes": [
+       "EL 10.3's kernel has no amdxdna (it arrives with EL 10.4, kernel 6.12.0-274): AMD's out-of-tree module, built by DKMS, comes from a Quorate driver pack.",
+       "Ryzen AI Max 400's NPU needs Linux 7.4 or newer."
+      ],
+      "offline": false,
+      "online": false,
+      "packages": [
+       "dkms",
+       "kernel-devel-matched",
+       "xrt-plugin-amdxdna"
+      ],
+      "repo": "pack",
+      "restart": true,
+      "state": "blocked",
+      "support": "community",
+      "title": "NPU driver (amdxdna)",
+      "what": "The kernel driver of the Ryzen AI NPU. In the kernel on Fedora; AMD's DKMS module on EL 10.3."
+     },
+     {
+      "id": "xrt",
+      "licence": "Apache-2.0",
+      "needed": true,
+      "notes": [
+       "XRT is packaged from Fedora 46 and EPEL 10.4 on; for this release Quorate's driver pack carries a rebuild of that package.",
+       "Needs a Quorate driver pack (on the offline installer, or on a USB drive)."
+      ],
+      "offline": false,
+      "online": false,
+      "packages": [
+       "xrt"
+      ],
+      "repo": "pack",
+      "restart": false,
+      "state": "missing",
+      "support": "distribution",
+      "title": "NPU runtime (XRT)",
+      "what": "AMD's runtime the NPU apps (FastFlowLM in Lemonade) talk to the NPU through."
+     },
+     {
+      "id": "gpu-access",
+      "licence": "",
+      "needed": true,
+      "notes": [],
+      "offline": true,
+      "online": true,
+      "packages": [],
+      "repo": "system",
+      "restart": false,
+      "state": "missing",
+      "support": "official",
+      "title": "GPU access for the AI services",
+      "what": "Puts the administrator and the AI services in the render and video groups, and lets the NPU lock the memory it needs."
+     },
+     {
+      "id": "unified-memory",
+      "licence": "",
+      "needed": true,
+      "notes": [],
+      "offline": true,
+      "online": true,
+      "packages": [],
+      "preset": "ai",
+      "repo": "system",
+      "restart": true,
+      "state": "update",
+      "support": "official",
+      "target_gb": 160,
+      "title": "Unified memory for the GPU",
+      "what": "How much of the shared memory the GPU may use for AI models (the kernel's TTM page limit)."
+     }
+    ],
+    "offline_ready": false,
+    "online_only": [
+     "vulkan",
+     "rocm",
+     "xrt"
+    ],
+    "profile": "amd-halo",
+    "release": "10.3",
+    "restart_after": true,
+    "runtime": {
+     "after_install": {
+      "cuda": false,
+      "npu": false,
+      "rocm": true,
+      "vulkan": true
+     },
+     "backend": "vulkan",
+     "backends": [
+      "vulkan",
+      "rocm",
+      "cpu"
+     ],
+     "chosen": {
+      "backend": "vulkan",
+      "engines": [
+       "lemonade"
+      ],
+      "npu": false,
+      "runtimes": [
+       "lemonade"
+      ]
+     },
+     "engines": [
+      "lemonade"
+     ],
+     "host": {
+      "lemonade": false,
+      "rocm": false,
+      "vulkan": false
+     },
+     "memory_limit_gb": 93.7,
+     "npu": false,
+     "npu_drivers": false,
+     "npu_endpoint": null,
+     "npu_key_secret": null,
+     "nvidia": null,
+     "possible": {
+      "cuda": false,
+      "npu": false,
+      "rocm": true,
+      "vulkan": true
+     },
+     "scanned": true,
+     "why": "Lemonade (llama.cpp on Vulkan or ROCm)"
+    },
+    "todo": [
+     "vulkan",
+     "rocm",
+     "xrt",
+     "gpu-access",
+     "unified-memory"
+    ]
+   },
+   "ready": false,
+   "restart_needed": false,
+   "runtime": {
+    "after_install": {
+     "cuda": false,
+     "npu": false,
+     "rocm": true,
+     "vulkan": true
+    },
+    "backend": "vulkan",
+    "backends": [
+     "vulkan",
+     "rocm",
+     "cpu"
+    ],
+    "chosen": {
+     "backend": "vulkan",
+     "engines": [
+      "lemonade"
+     ],
+     "npu": false,
+     "runtimes": [
+      "lemonade"
+     ]
+    },
+    "engines": [
+     "lemonade"
+    ],
+    "host": {
+     "lemonade": false,
+     "rocm": false,
+     "vulkan": false
+    },
+    "memory_limit_gb": 93.7,
+    "npu": false,
+    "npu_drivers": false,
+    "npu_endpoint": null,
+    "npu_key_secret": null,
+    "nvidia": null,
+    "possible": {
+     "cuda": false,
+     "npu": false,
+     "rocm": true,
+     "vulkan": true
+    },
+    "scanned": true,
+    "why": "Lemonade (llama.cpp on Vulkan or ROCm)"
+   }
+  },
+  "ai-models": {
+   "hf_endpoint": "https://huggingface.co",
+   "links_allowed": false,
+   "provenance": [],
+   "signatures": "required",
+   "token": false,
+   "trusted_keys": [],
+   "usb": {}
+  },
+  "cipher": {
+   "admin_needed": null,
+   "ai": "own",
+   "capture_accounts": [],
+   "folder": "/srv/cipher",
+   "gpu": null,
+   "installed": false,
+   "kit_path": null,
+   "kit_version": null,
+   "live_video": false,
+   "update": {
+    "running": false
+   },
+   "update_available": false,
+   "url": null,
+   "version": null
+  },
+  "compliance": {
+   "aide": null,
+   "aide_running": false,
+   "banner_text": null,
+   "baseline": {
+    "content": null,
+    "profile": null,
+    "profile_title": null,
+    "tailored": null
+   },
+   "blocked": [],
+   "checks": [
+    {
+     "detail": "The kernel runs in FIPS mode.",
+     "evidence": "/proc/sys/crypto/fips_enabled = 1",
+     "id": "fips_mode",
+     "state": "met",
+     "title": "FIPS mode (kernel)"
+    },
+    {
+     "detail": "Crypto policy FIPS: TLS, SSH, IPsec and Kerberos use only FIPS-approved algorithms.",
+     "evidence": "update-crypto-policies --show",
+     "id": "crypto_policy",
+     "state": "met",
+     "title": "System crypto policy FIPS"
+    },
+    {
+     "detail": "AlmaLinux OS 10: FIPS mode with the FIPS crypto policy, but no FIPS 140-3 certificate exists yet for AlmaLinux 10's modules (none on the CMVP in-process lists, Nov 2026). Encryption is employed but not FIPS-validated. Keep SC.L2-3.13.11 on the POA&M (3 points) until a certificate is issued.",
+     "evidence": "/etc/os-release",
+     "id": "fips_validated",
+     "state": "not_met",
+     "title": "FIPS 140-3 certificates for the modules"
+    },
+    {
+     "detail": "SELinux is enforcing (targeted policy).",
+     "evidence": "getenforce",
+     "id": "selinux",
+     "state": "met",
+     "title": "SELinux enforcing"
+    },
+    {
+     "detail": "auditd is not running.",
+     "evidence": "systemctl is-active auditd",
+     "id": "auditd",
+     "state": "not_met",
+     "title": "Audit daemon"
+    },
+    {
+     "detail": "Quorate's audit rules are not written yet (apply Compliance).",
+     "evidence": "/etc/audit/rules.d",
+     "id": "audit_rules",
+     "state": "not_met",
+     "title": "Audit rules"
+    },
+    {
+     "detail": "space_left_action not set; admin_space_left_action not set; disk_full_action not set; disk_error_action not set.",
+     "evidence": "/etc/audit/auditd.conf",
+     "id": "audit_storage",
+     "state": "not_met",
+     "title": "Audit storage and protection"
+    },
+    {
+     "detail": "chronyd is not running.",
+     "evidence": "systemctl is-active chronyd",
+     "id": "time_sync",
+     "state": "not_met",
+     "title": "Clock synchronisation"
+    },
+    {
+     "detail": "There is no USBGuard policy yet (apply Compliance).",
+     "evidence": "/etc/usbguard/rules.conf",
+     "id": "usbguard",
+     "state": "not_met",
+     "title": "USBGuard"
+    },
+    {
+     "detail": "There is no AIDE baseline yet.",
+     "evidence": "/var/lib/aide/aide.db.gz",
+     "id": "aide",
+     "state": "not_met",
+     "title": "AIDE file integrity"
+    },
+    {
+     "detail": "No limit on failed sign-ins is set.",
+     "evidence": "/etc/security/faillock.conf",
+     "id": "faillock",
+     "state": "not_met",
+     "title": "Failed sign-in lock"
+    },
+    {
+     "detail": "Minimum length under 12; no password history; password hashing not set. At least ? characters of 4 kinds, 0 old passwords remembered, hashed with ?.",
+     "evidence": "/etc/security/pwquality.conf.d/60-quorate.conf; /etc/security/pwhistory.conf; /etc/login.defs",
+     "id": "password_policy",
+     "state": "not_met",
+     "title": "Password rules"
+    },
+    {
+     "detail": "Accounts are never disabled for lack of use.",
+     "evidence": "/etc/default/useradd",
+     "id": "inactive_lock",
+     "state": "not_met",
+     "title": "Unused accounts disabled"
+    },
+    {
+     "detail": "Not set: shell TMOUT, SSH ClientAliveInterval, Cockpit IdleTimeout.",
+     "evidence": "/etc/profile.d/quorate-tmout.sh; /etc/ssh/sshd_config.d/10-quorate-dod.conf; /etc/cockpit/cockpit.conf",
+     "id": "session_timeout",
+     "state": "not_met",
+     "title": "Idle sessions end"
+    },
+    {
+     "detail": "No desktop on this machine: sessions end instead of locking.",
+     "evidence": "",
+     "id": "desktop_lock",
+     "state": "na",
+     "title": "Desktop screen lock"
+    },
+    {
+     "detail": "No notice is chosen yet.",
+     "evidence": "/etc/quorate/notice.txt",
+     "id": "login_notice",
+     "state": "not_met",
+     "title": "Notice before sign-in"
+    },
+    {
+     "detail": "SSH is off on this machine.",
+     "evidence": "systemctl is-active sshd",
+     "id": "ssh",
+     "state": "na",
+     "title": "SSH hardening"
+    },
+    {
+     "detail": "The gateway is not set up yet; nothing is served over the network except SSH and the Control Center (system crypto policy).",
+     "evidence": "/etc/nginx/conf.d/quorate.conf",
+     "id": "tls_gateway",
+     "state": "partial",
+     "title": "Gateway TLS (FIPS ciphers)"
+    },
+    {
+     "detail": "firewalld is not running.",
+     "evidence": "firewall-cmd --state",
+     "id": "firewall",
+     "state": "not_met",
+     "title": "Firewall"
+    },
+    {
+     "detail": "Automatic security updates are off (Updates).",
+     "evidence": "dnf-automatic.timer",
+     "id": "updates",
+     "state": "not_met",
+     "title": "Security updates"
+    },
+    {
+     "detail": "No OpenSCAP scan has run yet (Compliance > Scan now).",
+     "evidence": "/var/lib/quorate/compliance/last-scan.json",
+     "id": "scap",
+     "state": "not_met",
+     "title": "OpenSCAP baseline scan"
+    },
+    {
+     "detail": "The disks are not encrypted. Choose 'Encrypt my data' when installing, or keep CUI only on an encrypted drive.",
+     "evidence": "lsblk",
+     "id": "disk_encryption",
+     "state": "not_met",
+     "title": "Disk encryption (LUKS)"
+    },
+    {
+     "detail": "No Wi-Fi adapter on this machine.",
+     "evidence": "nmcli device",
+     "id": "wireless",
+     "state": "na",
+     "title": "Wi-Fi"
+    },
+    {
+     "detail": "fapolicyd is off: any program a user can write can run.",
+     "evidence": "systemctl is-active fapolicyd",
+     "id": "fapolicyd",
+     "state": "not_met",
+     "title": "Allow-list (fapolicyd)"
+    },
+    {
+     "detail": "No preset or empty-password accounts; root cannot sign in over the network; nobody is in the docker group (Docker only through sudo, audited); administrators (wheel): admin.",
+     "evidence": "/etc/shadow; /etc/group",
+     "id": "accounts",
+     "state": "met",
+     "title": "Accounts and privileges"
+    },
+    {
+     "detail": "Only DOD apps are offered (no games, media or downloads, no app store); the Docker-socket and file tools are off; no legacy services run.",
+     "evidence": "Control Center > Apps",
+     "id": "least_functionality",
+     "state": "met",
+     "title": "Least functionality"
+    },
+    {
+     "detail": "No smart card sign-in on this server; multifactor sign-in comes from the identity service (People).",
+     "evidence": "/etc/quorate/smartcard/state.json",
+     "id": "mfa",
+     "state": "unknown",
+     "title": "Multifactor sign-in"
+    },
+    {
+     "detail": "No level is set: the banners show CUI until one is chosen.",
+     "evidence": "/etc/quorate/classification.json",
+     "id": "classification",
+     "state": "partial",
+     "title": "Classification marking"
+    },
+    {
+     "detail": "PAM, Cockpit and the sign-in screen never echo passwords.",
+     "evidence": "built into the system",
+     "id": "builtin_obscure",
+     "state": "met",
+     "title": "Passwords hidden while typed"
+    },
+    {
+     "detail": "Compliance > Export writes the matrix as HTML, JSON and a CSV for the SSP and POA&M.",
+     "evidence": "/var/lib/quorate/compliance/reports/",
+     "id": "builtin_report",
+     "state": "met",
+     "title": "POA&M and SSP export"
+    },
+    {
+     "detail": "The Control Center needs administrative access; apps and files are separate services behind the gateway.",
+     "evidence": "Cockpit :9090",
+     "id": "builtin_admin_split",
+     "state": "met",
+     "title": "Management separated from use"
+    },
+    {
+     "detail": "The internal CA and every secret are made on this machine at setup (root-only, 0600); none ship in the image.",
+     "evidence": "/etc/quorate/ca; /etc/quorate/secrets",
+     "id": "builtin_keys",
+     "state": "met",
+     "title": "Keys made on this machine"
+    }
+   ],
+   "classification": "CUI",
+   "classification_set": false,
+   "consent_text": null,
+   "controls": {
+    "claims_at": null,
+    "generated_at": "2026-11-26 09:00:00",
+    "met": 10,
+    "not_met": 49,
+    "org": 39,
+    "organisation": 39,
+    "partial": 12,
+    "poam": [
+     "3.1.3",
+     "3.1.7",
+     "3.1.8",
+     "3.1.9",
+     "3.1.10",
+     "3.1.11",
+     "3.1.12",
+     "3.1.14",
+     "3.1.15",
+     "3.1.20",
+     "3.3.1",
+     "3.3.2",
+     "3.3.3",
+     "3.3.4",
+     "3.3.6",
+     "3.3.7",
+     "3.3.8",
+     "3.3.9",
+     "3.4.1",
+     "3.4.2",
+     "3.4.3",
+     "3.4.5",
+     "3.4.7",
+     "3.4.8",
+     "3.4.9",
+     "3.5.3",
+     "3.5.6",
+     "3.5.7",
+     "3.5.8",
+     "3.5.10",
+     "3.7.2",
+     "3.7.5",
+     "3.8.2",
+     "3.8.7",
+     "3.8.8",
+     "3.11.2",
+     "3.11.3",
+     "3.12.1",
+     "3.12.3",
+     "3.13.1",
+     "3.13.5",
+     "3.13.6",
+     "3.13.9",
+     "3.13.11",
+     "3.13.16",
+     "3.14.1",
+     "3.14.3",
+     "3.14.6",
+     "3.14.7"
+    ],
+    "score": 9,
+    "sentence": "10 of 110 requirements met by Quorate (39 are your organisation's)",
+    "system": 71,
+    "total": 110
+   },
+   "disclaimer": "Quorate helps meet NIST SP 800-171 Rev. 2 requirements and produces evidence for them. It does not make an organisation CMMC certified or compliant: certification (or a self-assessment) covers the whole organisation, its policies, people and facilities, and is decided by the organisation's assessment, not by this machine. Requirements marked Organisation's responsibility or Partial need work outside Quorate.",
+   "fapolicyd": {
+    "allowed": [],
+    "blocked": [],
+    "folders": {},
+    "mode": "enforce",
+    "rules": "/etc/fapolicyd/rules.d/35-quorate.rules"
+   },
+   "fips": true,
+   "fips_position": "SC.L2-3.13.11 (FIPS-validated cryptography): the DOD editions run AlmaLinux OS 10 in FIPS mode with the FIPS crypto policy, so only FIPS-approved algorithms are used. No FIPS 140-3 certificate exists yet for AlmaLinux 10's cryptographic modules. Encryption is employed but not FIPS-validated: under 32 CFR 170.21(a)(2)(ii) this requirement may stay on a POA&M (3 points lost, to be closed within 180 days of conditional status) until certificates are issued, or the machine is rebuilt on the AlmaLinux 9.6 validated stream (TuxCare certificates #5374, #5373).",
+   "fips_state": {
+    "about": "AlmaLinux OS 10: FIPS mode with the FIPS crypto policy, but no FIPS 140-3 certificate exists yet for AlmaLinux 10's modules (none on the CMVP in-process lists, Nov 2026). Encryption is employed but not FIPS-validated.",
+    "enabled": true,
+    "policy": "FIPS",
+    "stream": "current",
+    "validated": false
+   },
+   "fix_running": false,
+   "last_scan": null,
+   "not_accredited": "Quorate is not accredited for classified information. Use it only for UNCLASSIFIED and Controlled Unclassified Information (CUI).",
+   "notice_kind": null,
+   "revision": "NIST SP 800-171 Revision 2",
+   "revision_note": "CMMC Level 2 assesses NIST SP 800-171 Revision 2 (32 CFR 170). DoD keeps Rev. 2 for DFARS 252.204-7012 through a class deviation and will move to Rev. 3 (May 2024) only by future rulemaking (DoD CIO CMMC FAQs, rev. 2.3/2.4, July 2026). The DoD CIO memorandum of 13 July 2026 suspended the move to CMMC Phase 2 (third-party assessments); the Rev. 2 requirements still apply. Checked 26 Nov 2026.",
+   "scan": null,
+   "scan_running": false,
+   "selinux": "enforcing"
+  },
+  "directory": {
+   "ad_allowed": false,
+   "ca": {},
+   "changes": [
+    {
+     "detail": "Its own machine account and key (/etc/krb5.keytab); time must agree with the domain's within 5 minutes.",
+     "icon": "link",
+     "title": "This server joins the domain (FreeIPA / IdM)"
+    },
+    {
+     "detail": "SSSD adds the directory's people next to the local accounts (those keep working), with home folders made at the first sign-in; sudo rules come from the directory.",
+     "icon": "users-round",
+     "title": "Directory accounts sign in here"
+    },
+    {
+     "detail": "Accounts (Keycloak) reads the directory: the same user name and password in every app; groups map by name (quorate-admins, quorate-users, ...).",
+     "icon": "key-round",
+     "title": "Web sign-in uses the directory"
+    },
+    {
+     "detail": "The People page adds people, groups and one-time passwords in FreeIPA.",
+     "icon": "user-plus",
+     "title": "People are added in the directory"
+    },
+    {
+     "detail": "/etc/sssd/conf.d/60-quorate-directory.conf; authselect keeps its smart card, faillock and history features. Everything is undone when it is switched off.",
+     "icon": "file-text",
+     "title": "Files Quorate writes"
+    }
+   ],
+   "chosen": null,
+   "controls": [],
+   "dns_records": [],
+   "dns_served": false,
+   "domain": null,
+   "federation": {},
+   "fips": true,
+   "fqdn": null,
+   "front": false,
+   "groups": 0,
+   "joined_at": null,
+   "kind": null,
+   "links": [],
+   "mode": null,
+   "people": 0,
+   "realm": null,
+   "replicas": [],
+   "samba": false,
+   "server": null,
+   "servers": [],
+   "smartcard": false,
+   "state": "off",
+   "updated_at": null,
+   "warnings": [],
+   "writable": false
+  },
+  "fans": {
+   "channels": [],
+   "now": null
+  },
+  "files": {
+   "controls": [],
+   "enabled": false,
+   "file_passwords": [],
+   "filebrowser": false,
+   "joined": false,
+   "links": [],
+   "media_share": null,
+   "shares": [],
+   "smb": "off",
+   "smb_running": false,
+   "urls": {
+    "files": "https://files.quorate.internal/",
+    "files_webdav": "webdavs://files.quorate.internal/dav/"
+   },
+   "volume": {},
+   "web": true,
+   "web_running": false
+  },
+  "firewall": {
+   "controls": [
+    {
+     "detail": "Quorate's firewall set-up is off; firewalld keeps the installer's zones.",
+     "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+     "id": "3.13.1",
+     "state": "not_met",
+     "title": "Boundary protection"
+    },
+    {
+     "detail": "No default-deny allow list is managed by Quorate.",
+     "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+     "id": "3.13.6",
+     "state": "not_met",
+     "title": "Deny by default"
+    },
+    {
+     "detail": "Ports are not limited to what the chosen services need.",
+     "evidence": "/etc/firewalld/zones/quorate-*.xml; firewall-cmd --list-all-zones; Network > Firewall",
+     "id": "3.4.7",
+     "state": "not_met",
+     "title": "Only needed ports and services"
+    }
+   ],
+   "firewalld": {
+    "installed": true,
+    "running": false,
+    "version": "2.3.0"
+   },
+   "pending": null,
+   "profile": "nist",
+   "requests": {}
+  },
+  "gateway": {
+   "ca": {
+    "leaves": {},
+    "permitted": [],
+    "root": {}
+   },
+   "ca_url": "http://192.168.1.10/quorate-ca.crt",
+   "domain": "quorate.internal",
+   "enabled": false,
+   "nginx": false,
+   "routes": []
+  },
+  "gpu": {
+   "gpus": {
+    "dri": true,
+    "names": [
+     "Device [1002:1590]"
+    ],
+    "nvidia": false,
+    "nvidia_driver": false
+   },
+   "hardware": {
+    "arch": "x86_64",
+    "codename": "Gorgon Halo",
+    "cpu_cores": 32,
+    "cpu_model": "AMD RYZEN AI MAX+ PRO 495 w/ Radeon 8065S",
+    "cpu_vendor": "amd",
+    "dri": true,
+    "gfx": "gfx1151",
+    "gpu_memory_gb": 94.2,
+    "gpus": [
+     {
+      "driver": "amdgpu",
+      "gfx": "gfx1151",
+      "gtt_gb": 93.7,
+      "id": "1002:1590",
+      "integrated": true,
+      "name": "Device",
+      "pci": "0000:c5:00.0",
+      "vendor": "amd",
+      "vram_gb": 0.5
+     }
+    ],
+    "kfd": true,
+    "machine": "Ryzen AI Max+ PRO 495",
+    "memory_gb": 187.5,
+    "npu": true,
+    "npu_driver": false,
+    "npu_name": "XDNA 2",
+    "nvidia_driver": false,
+    "profile": "amd-halo",
+    "unified_memory": true
+   },
+   "ready": {
+    "amd": {
+     "amdgpu": true,
+     "gfx": "gfx1151",
+     "kernel": "6.12.0-264.el10.x86_64",
+     "kfd": true,
+     "render_nodes": [
+      "renderD128"
+     ],
+     "rocm": false
+    },
+    "machine": "Ryzen AI Max+ PRO 495",
+    "npu": {
+     "device": false,
+     "driver": false,
+     "name": "XDNA 2"
+    },
+    "profile": "amd-halo"
+   },
+   "secure_boot": false
+  },
+  "identity": {
+   "admins": 0,
+   "clients": [],
+   "controls": [
+    {
+     "detail": "Single sign-on is not set up, so no second step is asked for.",
+     "evidence": "Setup > Accounts",
+     "id": "3.5.3",
+     "state": "not_met",
+     "title": "Multifactor authentication"
+    }
+   ],
+   "desktop_accounts": false,
+   "fips": false,
+   "gated": [],
+   "group_labels": {
+    "auditors": "Auditors",
+    "cipher-analysts": "CIPHER analysts",
+    "cipher-operators": "CIPHER operators",
+    "cui-users": "CUI users",
+    "quorate-admins": "Administrators",
+    "quorate-users": "Everyone"
+   },
+   "groups": [
+    "quorate-admins",
+    "quorate-users",
+    "cipher-operators",
+    "cipher-analysts",
+    "cui-users",
+    "auditors"
+   ],
+   "issuer": "https://auth.quorate.internal/realms/quorate",
+   "links": [],
+   "people": 0,
+   "sso": false,
+   "updated_at": null,
+   "url": "https://auth.quorate.internal/realms/quorate/account"
+  },
+  "logins": {
+   "by_kind": {
+    "capture": 0,
+    "kiosk": 0,
+    "service": 0,
+    "tv": 0
+   },
+   "jellyfin_key": false,
+   "kinds": [
+    "capture",
+    "service"
+   ],
+   "logins": 0
+  },
+  "network": {
+   "address": "192.168.1.10",
+   "controls": [],
+   "dhcp": {
+    "enabled": false,
+    "interface": null,
+    "leases": 0,
+    "range": "",
+    "reservations": 0
+   },
+   "dns": {
+    "address": "192.168.1.10",
+    "enabled": false,
+    "records": [],
+    "running": false,
+    "server": "unbound",
+    "url": null
+   },
+   "domain": "quorate.internal",
+   "gateway": "192.168.1.1",
+   "interfaces": [],
+   "lan": {
+    "address": "192.168.1.10",
+    "gateway": "192.168.1.1",
+    "interface": "eno1",
+    "network": "192.168.1.0/24"
+   },
+   "mode": "keep",
+   "pending": null,
+   "pendings": [],
+   "resolvers": [],
+   "router": {
+    "enabled": false,
+    "ipv6": "off",
+    "lan": null,
+    "lan_address": null,
+    "wan": null
+   },
+   "vpn": {
+    "available": false
+   }
+  },
+  "remote-access": {
+   "ca_url": "http://192.168.1.10/quorate-ca.crt",
+   "controls": [
+    {
+     "detail": "No remote access to this server is set up.",
+     "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+     "id": "3.1.12",
+     "state": "met",
+     "title": "Remote access monitored"
+    },
+    {
+     "detail": "No remote access: split tunnelling cannot happen.",
+     "evidence": "/etc/ipsec.d/quorate.conf; ipsec trafficstatus; Devices page",
+     "id": "3.13.7",
+     "state": "met",
+     "title": "No split tunnelling"
+    }
+   ],
+   "devices": 0,
+   "domain": "quorate.internal",
+   "ipsec": {
+    "certificate_expires": null,
+    "enabled": false,
+    "name": null,
+    "pool": "10.250.0.0/24",
+    "public": null,
+    "running": false
+   },
+   "lan": {
+    "address": "192.168.1.10",
+    "gateway": "192.168.1.1",
+    "interface": "eno1",
+    "network": "192.168.1.0/24"
+   },
+   "method": null,
+   "methods": [],
+   "overlay": "none",
+   "provider": "ipsec",
+   "tailscale": {
+    "auth_url": "",
+    "installed": true,
+    "ips": [],
+    "name": "",
+    "state": "Unknown"
+   }
+  },
+  "stacks": {
+   "docker": false,
+   "stack_states": {
+    "ai": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-lemonade": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-llamacpp": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-llamacpp-cuda": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-vllm": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-vllm-rocm": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "cipher": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "core": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "files": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "identity": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "monitoring": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "network": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    }
+   },
+   "stacks": {
+    "ai": {
+     "about": "One OpenAI-compatible endpoint for every model on this server, Open WebUI for chat and agents, and the agents' file tool",
+     "default": true,
+     "group": "AI",
+     "items": [
+      {
+       "about": "OpenAI-compatible API for apps, agents and CIPHER",
+       "container": "ai-router",
+       "icon": "sparkles",
+       "name": "AI endpoint",
+       "port": 8000,
+       "route": "ai",
+       "url": "https://ai.quorate.internal/v1"
+      },
+      {
+       "about": "Chat with the local models and agents",
+       "container": "open-webui",
+       "icon": "bot",
+       "name": "Open WebUI",
+       "port": 8001,
+       "route": "chat",
+       "url": "https://chat.quorate.internal"
+      }
+     ],
+     "links": [
+      [
+       "Open WebUI",
+       8001,
+       "http",
+       ""
+      ]
+     ],
+     "module": "ai",
+     "required": false,
+     "routes": [
+      "ai.quorate.internal",
+      "chat.quorate.internal"
+     ],
+     "services": [
+      "AI endpoint",
+      "Open WebUI"
+     ],
+     "title": "AI"
+    },
+    "ai-lemonade": {
+     "about": "AMD's model server: GGUF models on the Radeon GPU (llama.cpp, Vulkan or ROCm)",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "AMD model server (only through the AI endpoint)",
+       "container": "ai-lemonade",
+       "icon": null,
+       "name": "Lemonade Server",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "Lemonade Server"
+     ],
+     "title": "AI: Lemonade Server"
+    },
+    "ai-llamacpp": {
+     "about": "GGUF models on the processor",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "Model server on the processor (only through the AI endpoint)",
+       "container": "ai-llamacpp",
+       "icon": null,
+       "name": "llama.cpp",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "llama.cpp"
+     ],
+     "title": "AI: llama.cpp"
+    },
+    "ai-llamacpp-cuda": {
+     "about": "GGUF models on the NVIDIA GPU",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "Model server on the NVIDIA GPU (only through the AI endpoint)",
+       "container": "ai-llamacpp-cuda",
+       "icon": null,
+       "name": "llama.cpp (CUDA)",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "llama.cpp (CUDA)"
+     ],
+     "title": "AI: llama.cpp (CUDA)"
+    },
+    "ai-vllm": {
+     "about": "Hugging Face models as they are, on the NVIDIA GPU (NVIDIA's container on the GB10)",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "vLLM (only through the AI endpoint)",
+       "container": "ai-vllm-ngc",
+       "icon": null,
+       "name": "vLLM",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "vLLM"
+     ],
+     "title": "AI: vLLM (NVIDIA)"
+    },
+    "ai-vllm-rocm": {
+     "about": "Hugging Face models as they are, on the Radeon GPU (ROCm)",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "vLLM on ROCm (only through the AI endpoint)",
+       "container": "ai-vllm-rocm",
+       "icon": null,
+       "name": "vLLM (ROCm)",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "vLLM (ROCm)"
+     ],
+     "title": "AI: vLLM (ROCm)"
+    },
+    "cipher": {
+     "about": "CIPHER's own images, built from its kit by build/cipher-images.sh; the cipher module runs CIPHER itself",
+     "default": false,
+     "group": "CIPHER",
+     "items": [],
+     "links": [],
+     "module": "cipher",
+     "required": false,
+     "routes": [],
+     "services": [],
+     "title": "CIPHER (images for the offline installer)"
+    },
+    "core": {
+     "about": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+     "default": true,
+     "group": "System",
+     "items": [
+      {
+       "about": "Dashboard for everything",
+       "container": "homepage",
+       "icon": "homepage",
+       "name": "Homepage",
+       "port": 3000,
+       "route": "homepage",
+       "url": "https://homepage.quorate.internal"
+      },
+      {
+       "about": "Live container logs",
+       "container": "dozzle",
+       "icon": "dozzle",
+       "name": "Dozzle",
+       "port": 8888,
+       "route": "dozzle",
+       "url": "https://dozzle.quorate.internal"
+      }
+     ],
+     "links": [
+      [
+       "Dozzle",
+       8888,
+       "http",
+       ""
+      ]
+     ],
+     "module": "stacks",
+     "required": true,
+     "routes": [
+      "homepage.quorate.internal",
+      "dozzle.quorate.internal"
+     ],
+     "services": [
+      "Homepage",
+      "Dozzle"
+     ],
+     "title": "Front door and tools"
+    },
+    "files": {
+     "about": "A folder for each group and person in the browser and over WebDAV (SFTPGo), behind the gateway",
+     "default": false,
+     "group": "Files",
+     "items": [
+      {
+       "about": "Group folders in the browser; WebDAV at /dav/",
+       "container": "files-router",
+       "icon": "folder",
+       "name": "Files",
+       "port": 8750,
+       "route": "files",
+       "url": "https://files.quorate.internal/"
+      }
+     ],
+     "links": [],
+     "module": "files",
+     "required": false,
+     "routes": [
+      "files.quorate.internal"
+     ],
+     "services": [
+      "Files"
+     ],
+     "title": "Files"
+    },
+    "identity": {
+     "about": "Keycloak (one sign-in per person for every app) and oauth2-proxy with Valkey (the gateway's sign-in for apps without their own)",
+     "default": true,
+     "group": "People",
+     "items": [
+      {
+       "about": "Sign-in, passwords and accounts (Keycloak)",
+       "container": "keycloak",
+       "icon": "keycloak",
+       "name": "Accounts",
+       "port": 8950,
+       "route": "auth",
+       "url": "https://auth.quorate.internal/realms/quorate/account"
+      },
+      {
+       "about": "Asks for the sign-in in front of apps without their own (oauth2-proxy)",
+       "container": "oauth2-proxy",
+       "icon": "oauth2-proxy",
+       "name": "Gateway sign-in",
+       "port": 8951,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "identity",
+     "required": false,
+     "routes": [
+      "auth.quorate.internal"
+     ],
+     "services": [
+      "Accounts",
+      "Gateway sign-in"
+     ],
+     "title": "Single sign-on"
+    },
+    "monitoring": {
+     "about": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+     "default": true,
+     "group": "Monitoring",
+     "items": [
+      {
+       "about": "Alerts when a service drops",
+       "container": "uptime-kuma",
+       "icon": "uptime-kuma",
+       "name": "Uptime Kuma",
+       "port": 3001,
+       "route": "uptime",
+       "url": "https://uptime.quorate.internal"
+      },
+      {
+       "about": "Disk health (SMART)",
+       "container": "scrutiny",
+       "icon": "scrutiny",
+       "name": "Scrutiny",
+       "port": 8082,
+       "route": "scrutiny",
+       "url": "https://scrutiny.quorate.internal"
+      }
+     ],
+     "links": [
+      [
+       "Uptime Kuma",
+       3001,
+       "http",
+       ""
+      ],
+      [
+       "Scrutiny",
+       8082,
+       "http",
+       ""
+      ]
+     ],
+     "module": "stacks",
+     "required": false,
+     "routes": [
+      "uptime.quorate.internal",
+      "scrutiny.quorate.internal"
+     ],
+     "services": [
+      "Uptime Kuma",
+      "Scrutiny"
+     ],
+     "title": "Watching the watchers"
+    },
+    "network": {
+     "about": "AdGuard Home: private DNS for your network (the app names, ads and trackers blocked)",
+     "default": false,
+     "group": "Network",
+     "items": [
+      {
+       "about": "Private DNS: app names, blocks ads and trackers",
+       "container": "adguardhome",
+       "icon": "adguardhome",
+       "name": "AdGuard Home",
+       "port": 3080,
+       "route": "adguard",
+       "url": "https://adguard.quorate.internal"
+      }
+     ],
+     "links": [
+      [
+       "AdGuard Home",
+       3080,
+       "http",
+       ""
+      ]
+     ],
+     "module": "network",
+     "required": false,
+     "routes": [
+      "adguard.quorate.internal"
+     ],
+     "services": [
+      "AdGuard Home"
+     ],
+     "title": "Private DNS"
+    }
+   }
+  },
+  "storage": {
+   "apps_disk": "",
+   "disks": [
+    {
+     "disk": "/dev/sda",
+     "fstype": "ntfs",
+     "label": "Movies",
+     "model": "WD 14TB",
+     "mountpoints": [],
+     "path": "/dev/sda1",
+     "size": 14000000000000,
+     "system": false,
+     "usb": false,
+     "uuid": "MEDIA1"
+    },
+    {
+     "disk": "/dev/sdb",
+     "fstype": "xfs",
+     "label": "",
+     "model": "Samsung 990",
+     "mountpoints": [],
+     "path": "/dev/sdb",
+     "size": 2000000000000,
+     "system": false,
+     "usb": false,
+     "uuid": "APPS1"
+    }
+   ],
+   "fstab_block": false,
+   "media": []
+  },
+  "system": {
+   "heal_log": [],
+   "hostname": "q-field-01",
+   "lan": {
+    "address": "192.168.1.10",
+    "gateway": "192.168.1.1",
+    "interface": "eno1",
+    "network": "192.168.1.0/24"
+   },
+   "os": "Quorate 2.0 (dry run)",
+   "timezone": "Pacific/Auckland"
+  },
+  "updates": {
+   "actions": [
+    "install",
+    "check"
+   ],
+   "checked_at": null,
+   "installing": false,
+   "os": null,
+   "pending": null,
+   "reboot_needed": null,
+   "stacks": null,
+   "time": "03:30",
+   "timer": false
+  },
+  "vault": {
+   "backend": "sealed",
+   "credentials": 0,
+   "escrow": false,
+   "kinds": {
+    "camera": 0,
+    "nas": 0,
+    "other": 0,
+    "printer": 0,
+    "router": 0,
+    "switch": 0
+   },
+   "ready": false
+  }
+ },
+ "os": "Quorate 2.0 (dry run)",
+ "secure_boot": false,
+ "stack_states": {
+  "ai": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-lemonade": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-llamacpp": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-llamacpp-cuda": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-vllm": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-vllm-rocm": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "cipher": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "core": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "files": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "identity": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "monitoring": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "network": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  }
+ },
+ "stacks": {
+  "ai": {
+   "about": "One OpenAI-compatible endpoint for every model on this server, Open WebUI for chat and agents, and the agents' file tool",
+   "default": true,
+   "group": "AI",
+   "items": [
+    {
+     "about": "OpenAI-compatible API for apps, agents and CIPHER",
+     "container": "ai-router",
+     "icon": "sparkles",
+     "name": "AI endpoint",
+     "port": 8000,
+     "route": "ai",
+     "url": "https://ai.quorate.internal/v1"
+    },
+    {
+     "about": "Chat with the local models and agents",
+     "container": "open-webui",
+     "icon": "bot",
+     "name": "Open WebUI",
+     "port": 8001,
+     "route": "chat",
+     "url": "https://chat.quorate.internal"
+    }
+   ],
+   "links": [
+    [
+     "Open WebUI",
+     8001,
+     "http",
+     ""
+    ]
+   ],
+   "module": "ai",
+   "required": false,
+   "routes": [
+    "ai.quorate.internal",
+    "chat.quorate.internal"
+   ],
+   "services": [
+    "AI endpoint",
+    "Open WebUI"
+   ],
+   "title": "AI"
+  },
+  "ai-lemonade": {
+   "about": "AMD's model server: GGUF models on the Radeon GPU (llama.cpp, Vulkan or ROCm)",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "AMD model server (only through the AI endpoint)",
+     "container": "ai-lemonade",
+     "icon": null,
+     "name": "Lemonade Server",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "Lemonade Server"
+   ],
+   "title": "AI: Lemonade Server"
+  },
+  "ai-llamacpp": {
+   "about": "GGUF models on the processor",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "Model server on the processor (only through the AI endpoint)",
+     "container": "ai-llamacpp",
+     "icon": null,
+     "name": "llama.cpp",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "llama.cpp"
+   ],
+   "title": "AI: llama.cpp"
+  },
+  "ai-llamacpp-cuda": {
+   "about": "GGUF models on the NVIDIA GPU",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "Model server on the NVIDIA GPU (only through the AI endpoint)",
+     "container": "ai-llamacpp-cuda",
+     "icon": null,
+     "name": "llama.cpp (CUDA)",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "llama.cpp (CUDA)"
+   ],
+   "title": "AI: llama.cpp (CUDA)"
+  },
+  "ai-vllm": {
+   "about": "Hugging Face models as they are, on the NVIDIA GPU (NVIDIA's container on the GB10)",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "vLLM (only through the AI endpoint)",
+     "container": "ai-vllm-ngc",
+     "icon": null,
+     "name": "vLLM",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "vLLM"
+   ],
+   "title": "AI: vLLM (NVIDIA)"
+  },
+  "ai-vllm-rocm": {
+   "about": "Hugging Face models as they are, on the Radeon GPU (ROCm)",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "vLLM on ROCm (only through the AI endpoint)",
+     "container": "ai-vllm-rocm",
+     "icon": null,
+     "name": "vLLM (ROCm)",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "vLLM (ROCm)"
+   ],
+   "title": "AI: vLLM (ROCm)"
+  },
+  "cipher": {
+   "about": "CIPHER's own images, built from its kit by build/cipher-images.sh; the cipher module runs CIPHER itself",
+   "default": false,
+   "group": "CIPHER",
+   "items": [],
+   "links": [],
+   "module": "cipher",
+   "required": false,
+   "routes": [],
+   "services": [],
+   "title": "CIPHER (images for the offline installer)"
+  },
+  "core": {
+   "about": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+   "default": true,
+   "group": "System",
+   "items": [
+    {
+     "about": "Dashboard for everything",
+     "container": "homepage",
+     "icon": "homepage",
+     "name": "Homepage",
+     "port": 3000,
+     "route": "homepage",
+     "url": "https://homepage.quorate.internal"
+    },
+    {
+     "about": "Live container logs",
+     "container": "dozzle",
+     "icon": "dozzle",
+     "name": "Dozzle",
+     "port": 8888,
+     "route": "dozzle",
+     "url": "https://dozzle.quorate.internal"
+    }
+   ],
+   "links": [
+    [
+     "Dozzle",
+     8888,
+     "http",
+     ""
+    ]
+   ],
+   "module": "stacks",
+   "required": true,
+   "routes": [
+    "homepage.quorate.internal",
+    "dozzle.quorate.internal"
+   ],
+   "services": [
+    "Homepage",
+    "Dozzle"
+   ],
+   "title": "Front door and tools"
+  },
+  "files": {
+   "about": "A folder for each group and person in the browser and over WebDAV (SFTPGo), behind the gateway",
+   "default": false,
+   "group": "Files",
+   "items": [
+    {
+     "about": "Group folders in the browser; WebDAV at /dav/",
+     "container": "files-router",
+     "icon": "folder",
+     "name": "Files",
+     "port": 8750,
+     "route": "files",
+     "url": "https://files.quorate.internal/"
+    }
+   ],
+   "links": [],
+   "module": "files",
+   "required": false,
+   "routes": [
+    "files.quorate.internal"
+   ],
+   "services": [
+    "Files"
+   ],
+   "title": "Files"
+  },
+  "identity": {
+   "about": "Keycloak (one sign-in per person for every app) and oauth2-proxy with Valkey (the gateway's sign-in for apps without their own)",
+   "default": true,
+   "group": "People",
+   "items": [
+    {
+     "about": "Sign-in, passwords and accounts (Keycloak)",
+     "container": "keycloak",
+     "icon": "keycloak",
+     "name": "Accounts",
+     "port": 8950,
+     "route": "auth",
+     "url": "https://auth.quorate.internal/realms/quorate/account"
+    },
+    {
+     "about": "Asks for the sign-in in front of apps without their own (oauth2-proxy)",
+     "container": "oauth2-proxy",
+     "icon": "oauth2-proxy",
+     "name": "Gateway sign-in",
+     "port": 8951,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "identity",
+   "required": false,
+   "routes": [
+    "auth.quorate.internal"
+   ],
+   "services": [
+    "Accounts",
+    "Gateway sign-in"
+   ],
+   "title": "Single sign-on"
+  },
+  "monitoring": {
+   "about": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+   "default": true,
+   "group": "Monitoring",
+   "items": [
+    {
+     "about": "Alerts when a service drops",
+     "container": "uptime-kuma",
+     "icon": "uptime-kuma",
+     "name": "Uptime Kuma",
+     "port": 3001,
+     "route": "uptime",
+     "url": "https://uptime.quorate.internal"
+    },
+    {
+     "about": "Disk health (SMART)",
+     "container": "scrutiny",
+     "icon": "scrutiny",
+     "name": "Scrutiny",
+     "port": 8082,
+     "route": "scrutiny",
+     "url": "https://scrutiny.quorate.internal"
+    }
+   ],
+   "links": [
+    [
+     "Uptime Kuma",
+     3001,
+     "http",
+     ""
+    ],
+    [
+     "Scrutiny",
+     8082,
+     "http",
+     ""
+    ]
+   ],
+   "module": "stacks",
+   "required": false,
+   "routes": [
+    "uptime.quorate.internal",
+    "scrutiny.quorate.internal"
+   ],
+   "services": [
+    "Uptime Kuma",
+    "Scrutiny"
+   ],
+   "title": "Watching the watchers"
+  },
+  "network": {
+   "about": "AdGuard Home: private DNS for your network (the app names, ads and trackers blocked)",
+   "default": false,
+   "group": "Network",
+   "items": [
+    {
+     "about": "Private DNS: app names, blocks ads and trackers",
+     "container": "adguardhome",
+     "icon": "adguardhome",
+     "name": "AdGuard Home",
+     "port": 3080,
+     "route": "adguard",
+     "url": "https://adguard.quorate.internal"
+    }
+   ],
+   "links": [
+    [
+     "AdGuard Home",
+     3080,
+     "http",
+     ""
+    ]
+   ],
+   "module": "network",
+   "required": false,
+   "routes": [
+    "adguard.quorate.internal"
+   ],
+   "services": [
+    "AdGuard Home"
+   ],
+   "title": "Private DNS"
+  }
+ },
+ "state": {
+  "ai": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "AI"
+  },
+  "ai-devices": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "AI devices"
+  },
+  "ai-drivers": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "AI drivers"
+  },
+  "ai-models": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "AI models"
+  },
+  "cipher": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "CIPHER"
+  },
+  "compliance": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Compliance"
+  },
+  "directory": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Directory"
+  },
+  "fans": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Quiet fans"
+  },
+  "files": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Files"
+  },
+  "firewall": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Firewall"
+  },
+  "gateway": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Names and certificates"
+  },
+  "gpu": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Graphics and AI hardware"
+  },
+  "identity": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Accounts"
+  },
+  "logins": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Logins for things"
+  },
+  "network": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Network"
+  },
+  "remote-access": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Remote access"
+  },
+  "stacks": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Apps"
+  },
+  "storage": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Drives"
+  },
+  "system": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "This server"
+  },
+  "updates": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Updates"
+  },
+  "vault": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Device vault"
+  }
+ },
+ "tailscale": {
+  "auth_url": "",
+  "installed": true,
+  "ips": [],
+  "name": "",
+  "state": "Unknown"
+ },
+ "timezone": "Pacific/Auckland",
+ "version": "2.0.0"
+}

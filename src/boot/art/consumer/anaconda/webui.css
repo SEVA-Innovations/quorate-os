@@ -1,0 +1,65 @@
+/* Quorate branding for Fedora 45's web installer (anaconda-webui).
+ *
+ * How it is found: the installer page loads Cockpit's static/branding.css. Cockpit serves static files from the
+ * first branding folder that has them: /usr/share/cockpit/branding/<ID>-<VARIANT_ID>, <ID>, each ID_LIKE
+ * (fedora), then default. cockpit-ws links branding/fedora/anaconda-branding.css and
+ * branding/default/anaconda-branding.css to /usr/share/anaconda/pixmaps/webui.css (this file, from quorate-logos),
+ * and webui-header-logo.png likewise. Quorate's own branding.css (U1, branding/quorate*) imports
+ * "anaconda-branding.css", so this applies in the installer and is inert on the normal Cockpit login.
+ *
+ * Only the brand tokens of PatternFly 6, the header logo and the font are set: everything else stays
+ * PatternFly's, so contrast and accessibility are PatternFly's tested ones.
+ * SPDX-License-Identifier: MIT
+ */
+
+.anaconda {
+    /* Quorate Night / Day accents (src/brand/tokens.json) */
+    --brand-default-light: #9D85FF;
+    --brand-default: #6A4BF5;
+    --brand-default-dark: #5233E0;
+    --quorate-gradient: linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%);
+    --pf-t--global--font--family--body: Inter, "Red Hat Text", "Noto Sans", sans-serif;
+    --pf-t--global--font--family--heading: Inter, "Red Hat Display", "Noto Sans", sans-serif;
+}
+
+.anaconda .logo {
+    background-image: url("webui-header-logo.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: left center;
+    min-inline-size: 9rem;
+    min-block-size: 1.75rem;
+}
+
+:not(.pf-v6-theme-dark) .anaconda {
+    --pf-t--global--color--brand--default: var(--brand-default);
+    --pf-t--global--color--brand--hover: var(--brand-default-dark);
+    --pf-t--global--color--brand--clicked: var(--brand-default-dark);
+    --pf-t--global--border--color--clicked: var(--brand-default);
+    --pf-t--global--text--color--link--default: var(--brand-default);
+    --pf-t--global--text--color--link--hover: var(--brand-default-dark);
+}
+
+/* The header logo has dark lettering for PatternFly's light masthead; in dark mode it is drawn white. */
+.pf-v6-theme-dark .anaconda .logo {
+    filter: brightness(0) invert(1);
+}
+
+.pf-v6-theme-dark .anaconda {
+    --pf-t--global--color--brand--default: var(--brand-default-light);
+    --pf-t--global--color--brand--hover: #B7A6FF;
+    --pf-t--global--color--brand--clicked: #B7A6FF;
+    --pf-t--global--border--color--clicked: var(--brand-default-light);
+    --pf-t--global--text--color--link--default: var(--brand-default-light);
+    --pf-t--global--text--color--link--hover: #B7A6FF;
+    --pf-t--global--background--color--primary--default: #141924;
+    --pf-t--global--background--color--secondary--default: #0B0E14;
+}
+
+/* A thin Quorate gradient along the top of the page. */
+.anaconda .pf-v6-c-page::before {
+    content: "";
+    display: block;
+    block-size: 3px;
+    background: var(--quorate-gradient);
+}

@@ -1,0 +1,26 @@
+Quorate system-use notices
+==========================
+
+Plain UTF-8 text files, LF line ends, no markup. Paragraphs are separated by one empty line.
+
+  dod-notice-and-consent.txt  The Standard Mandatory DoD Notice and Consent Banner, word for word as required by
+                              the DISA Red Hat Enterprise Linux 9 STIG, rule RHEL-09-211020 (V-257779) check text,
+                              which carries the text of the DoD CIO memorandum "Policy on Use of Department of
+                              Defense (DoD) Information Systems - Standard Consent Banner and User Agreement"
+                              (9 May 2008). Use it on U.S. Government information systems. Do not edit it: scanners
+                              compare it exactly.
+
+  cui-system-use.txt          A system-use notice for organisations (contractors) that handle CUI on their own
+                              systems: NIST SP 800-171 Rev. 2 requirement 3.1.9 / Rev. 3 03.01.09 (from SP 800-53
+                              AC-8). Edit a copy to fit your organisation, ideally after review by your counsel.
+
+The active notice is /etc/quorate/notice.txt (root-owned, 0644). Every sign-in surface shows that file:
+the desktop sign-in screen (SDDM) on Quorate DOD Desktop, and /etc/issue, sshd and the Cockpit login page
+(set up by the compliance module). Choose or edit it with:
+
+  quorate-notice show
+  quorate-notice use dod | cui        # copy a template to /etc/quorate/notice.txt
+  quorate-notice use-file FILE        # use your own text (checked, then copied)
+
+After a change, quorate-dod-desktop-sync (started automatically when the file changes) refreshes the
+sign-in screen. The files in this folder are templates and are replaced on package updates.

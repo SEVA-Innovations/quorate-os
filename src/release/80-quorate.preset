@@ -1,0 +1,19 @@
+# Quorate OS: what a Quorate server runs from the first start (both bases; the EL build leaves tailscaled out).
+enable cockpit.socket
+enable fwupd-refresh.timer
+enable docker.service
+enable docker.socket
+enable containerd.service
+enable tailscaled.service
+enable quorate-firstboot.service
+enable quorate-heal.timer
+enable quorate-images.service
+enable quorate-summary.service
+enable sshd.service
+enable firewalld.service
+enable tuned.service
+enable smartd.service
+# Off until chosen in Cockpit > Quorate:
+disable quorate-fans.service
+disable smb.service
+disable nmb.service

@@ -1,0 +1,14 @@
+[Unit]
+Description=Quorate quiet fans (temperature curve on the motherboard fan headers)
+After=lm_sensors.service systemd-modules-load.service
+ConditionPathExists=/etc/quorate/fans.json
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/quorate/quorate-fans run
+ExecStopPost=/usr/libexec/quorate/quorate-fans restore
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

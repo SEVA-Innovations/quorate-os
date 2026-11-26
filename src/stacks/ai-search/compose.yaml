@@ -1,0 +1,32 @@
+# Quorate OS - private web search for the agents (consumer editions only): SearXNG (no account, no tracking) and
+# the agents' "web" tool (MCP: web_search, fetch_page of public addresses only). The ai module writes SearXNG's
+# settings (JSON answers on, its secret made on this server).
+name: ai-search
+services:
+  ai-searxng:
+    image: searxng/searxng:2026.11.23-a7163d091
+    container_name: ai-searxng
+    restart: unless-stopped
+    volumes:
+      - /srv/appdata/ai/searxng:/etc/searxng
+    environment:
+      SEARXNG_BASE_URL: "http://ai-searxng:8080/"
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+
+  ai-mcp-web:
+    image: registry.access.redhat.com/ubi10/python-312-minimal:10.3
+    container_name: ai-mcp-web
+    restart: unless-stopped
+    user: "${PUID}:${PGID}"
+    command: ["python3", "/app/mcp.py", "web"]
+    environment:
+      QUORATE_MCP_LISTEN: "0.0.0.0:8091"
+      QUORATE_MCP_KEY: "${AI_MCP_KEY:-}"            # answers only the AI router (R1-007)
+      QUORATE_SEARXNG: "http://ai-searxng:8080"
+    volumes:
+      - /srv/stacks/ai/app:/app:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

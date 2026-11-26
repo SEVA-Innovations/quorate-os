@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Quorate Files
+GenericName=File service
+Comment=Open the Quorate file service in the web browser
+Exec=/usr/libexec/quorate/quorate-open files
+Icon=folder-network
+Terminal=false
+Categories=Network;FileTransfer;
+StartupNotify=false

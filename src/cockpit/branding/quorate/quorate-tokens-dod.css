@@ -1,0 +1,30 @@
+/* Generated from src/brand/tokens.json by src/brand/build-tokens.py - do not edit. */
+html:root,
+html.pf-v6-theme-dark {
+  --q-bg: #0E1113;
+  --q-surface: #161A1D;
+  --q-surface-2: #1E2327;
+  --q-border: #2C3338;
+  --q-text: #E8EAEC;
+  --q-muted: #8F969C;
+  --q-accent: #5B8DEF;
+  --q-accent-2: #A3A86B;
+  --q-accent-gradient: linear-gradient(135deg,#5B8DEF 0%,#8FA3B8 100%);
+  --q-on-accent: #FFFFFF;
+  --q-success: #4CAF7A;
+  --q-warning: #D9A441;
+  --q-danger: #D9534F;
+  --q-info: #5B8DEF;
+  --q-glass: rgba(22,26,29,.85);
+  --q-shadow: 0 8px 24px rgba(0,0,0,.45);
+  --q-accent-text: #7BA4F3;
+  --q-accent-strong: #3E68BF;
+  --q-success-text: #4CAF7A;
+  --q-warning-text: #D9A441;
+  --q-danger-text: #E2726E;
+  --q-info-text: #7BA4F3;
+  --q-border-strong: #676E73;
+  --q-focus: #7BA4F3;
+  --q-overlay: rgba(4,6,8,.72);
+  --q-shadow-sm: 0 1px 2px rgba(0,0,0,.45);
+}

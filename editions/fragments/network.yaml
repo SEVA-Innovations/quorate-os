@@ -1,0 +1,21 @@
+# Network, firewall, remote access and devices (S1): docs/decisions/network.md.
+# The firewall itself is set up by the firewall module (zones per module, no Quorate 1 open-everything service), so
+# no firewall_services here: the installer keeps core's ssh + cockpit (+ mdns on consumer editions).
+area: network
+owner: S1
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  # NetworkManager for addresses, router mode, VLANs and the VPN; firewalld + nftables for the zones and the
+  # app-port guard; dnsmasq is the DHCP server (DHCP only, port=0); curl talks to AdGuard Home's local API.
+  common: [NetworkManager, firewalld, nftables, dnsmasq, curl, iproute]
+  # Tailscale (WireGuard) is the consumer default; DOD images never carry it (not FIPS-approved: the remote-access
+  # module downloads it only if an administrator chooses it for non-CUI administration).
+  consumer: [tailscale]
+  # DOD: IPsec for remote CUI access (libreswan, NSS in FIPS mode), the LAN resolver (unbound, system OpenSSL).
+  dod: [libreswan, unbound, nss-tools]
+services_enable:
+  consumer: [tailscaled]
+# Whose images go on the offline image: AdGuard Home (consumer DNS) and Headscale (self-hosted Tailscale control).
+stacks:
+  consumer: [network]
+  consumer+offline: [headscale]

@@ -1,0 +1,29 @@
+# Quorate Server: the home/small-office server (blueprint 1.1). A2 owns this file; fragments belong to their areas.
+id: consumer-server
+name: Quorate Server
+variant: Server              # os-release VARIANT
+family: consumer             # consumer | dod
+base: fedora                 # fedora | el (versions and vendor: editions/bases.yaml)
+desktop: none                # none | plasma
+arches: [x86_64, aarch64]
+volid: Quorate-2-Server      # ISO volume id, without the architecture (at most 32 characters with it)
+fragments:
+  - base-fedora              # A2
+  - core                     # A2
+  - server                   # A2
+  - branding                 # U2: quorate-logos, Plymouth, GRUB, installer look
+  - network                  # S1: IP/routing, firewall, DNS, VPN egress, Tailscale / Headscale
+  - identity                 # S2
+  - directory                # S8: FreeIPA / AD join, or FreeIPA on this machine
+  - ai                       # S3
+  - ai-drivers               # S7: GPU/NPU drivers and runtimes, offline driver pack
+  - files                    # S4
+  - cipher                   # S5 (optional on consumer editions)
+  - apps                     # S5: media, library, games stacks
+  - {name: gb10, arch: [aarch64]}   # S6: NVIDIA GB10 kernel and firmware (experimental installer)
+defaults:
+  hostname: quorate
+  domain: quorate.home.arpa
+security:
+  selinux: enforcing
+  fips: false

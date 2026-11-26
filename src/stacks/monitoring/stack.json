@@ -1,0 +1,77 @@
+{
+  "id": "monitoring",
+  "title": "Watching the watchers",
+  "about": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+  "group": "Monitoring",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop",
+    "dod-server",
+    "dod-desktop"
+  ],
+  "default": true,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 20,
+  "secrets": {
+    "DUPLICATI_KEY": 24
+  },
+  "services": [
+    {
+      "name": "Uptime Kuma",
+      "container": "uptime-kuma",
+      "port": 3001,
+      "scheme": "http",
+      "path": "",
+      "about": "Alerts when a service drops",
+      "route": "uptime",
+      "icon": "uptime-kuma"
+    },
+    {
+      "name": "Scrutiny",
+      "container": "scrutiny",
+      "port": 8082,
+      "scheme": "http",
+      "path": "",
+      "about": "Disk health (SMART)",
+      "route": "scrutiny",
+      "icon": "scrutiny"
+    },
+    {
+      "name": "Filebrowser",
+      "container": "filebrowser",
+      "port": 8083,
+      "scheme": "http",
+      "path": "",
+      "about": "Move and rename files on the media drives",
+      "route": "filebrowser",
+      "icon": "filebrowser",
+      "profile": "file-tools"
+    },
+    {
+      "name": "Duplicati",
+      "container": "duplicati",
+      "port": 8200,
+      "scheme": "http",
+      "path": "",
+      "about": "Encrypted backups of every app's settings",
+      "route": "duplicati",
+      "icon": "duplicati",
+      "profile": "file-tools"
+    }
+  ],
+  "profiles": {
+    "file-tools": {
+      "title": "Filebrowser and Duplicati",
+      "editions": [
+        "consumer-server",
+        "consumer-desktop"
+      ],
+      "help": "Filebrowser changes files outside the audited file shares; Duplicati reads every app's data as root and can send backups anywhere. DOD: off unless your organisation needs them (listed for 3.4.6/3.4.7)."
+    }
+  }
+}

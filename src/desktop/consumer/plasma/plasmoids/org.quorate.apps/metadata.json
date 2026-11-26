@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Every app on this Quorate server, one click away",
+        "EnabledByDefault": true,
+        "FormFactors": [
+            "desktop",
+            "panel"
+        ],
+        "Icon": "view-app-grid-symbolic",
+        "Id": "org.quorate.apps",
+        "License": "MIT",
+        "Name": "Quorate apps",
+        "Version": "2.0.0",
+        "Website": "https://localhost:9090/quorate"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

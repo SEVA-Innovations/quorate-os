@@ -1,0 +1,3 @@
+# CIPHER kits (SEVA Innovations, proprietary): placed here for a build by build/cipher-images.sh --kit, or by hand.
+# Never committed.
+*.zip

@@ -1,0 +1,27 @@
+# Quorate Desktop window manager defaults. Breeze decorations (they follow the Quorate colors), real blur behind
+# glass panels and popups, gentle animations. Per-user changes in System Settings win over these.
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+BorderSize=None
+BorderSizeAuto=false
+
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+slidebackEnabled=false
+
+[Effect-blur]
+BlurStrength=10
+NoiseStrength=2
+
+[Windows]
+BorderlessMaximizedWindows=false
+
+[TabBox]
+LayoutName=thumbnail_grid
+
+[Effect-overview]
+BorderActivate=9

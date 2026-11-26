@@ -1,0 +1,105 @@
+{
+  "_about": "U4 dashboard overlay: deep-merged over status-consumer-server.json (objects merge, lists and values replace). Strings '@-90m', '@-3h', '@-2d' (optionally followed by text, or ending in Z for UTC ISO) are times relative to now (tests/ui/dashboard_fixtures.py, tests/ui/dashtools.mjs). The stacks module uses the engine's own shape here ({id: {...}} + stack_states).",
+  "domain": "quorate.home.arpa",
+  "os": "Quorate 2.0 (Fedora Linux 45)",
+  "lan": {"interface": "enp3s0", "address": "192.168.68.10", "network": "192.168.68.0/22", "gateway": "192.168.68.1"},
+  "health": null,
+  "state": {
+    "system": {"title": "This server", "enabled": true, "optional": false, "applied_at": "@-26h", "ok": true, "error": null},
+    "gpu": {"title": "Graphics and AI hardware", "enabled": true, "optional": false, "applied_at": "@-26h", "ok": true, "error": null},
+    "storage": {"title": "Drives", "enabled": true, "optional": false, "applied_at": "@-26h", "ok": true, "error": null},
+    "share": {"title": "File share", "enabled": true, "optional": true, "applied_at": "@-26h", "ok": true, "error": null},
+    "stacks": {"title": "Apps", "enabled": true, "optional": false, "applied_at": "@-26h", "ok": true, "error": null},
+    "gateway": {"title": "Names and certificates", "enabled": true, "optional": true, "applied_at": "@-26h", "ok": true, "error": null},
+    "remote-access": {"title": "Remote access (Tailscale)", "enabled": true, "optional": true, "applied_at": "@-26h", "ok": true, "error": null},
+    "fans": {"title": "Quiet fans", "enabled": true, "optional": true, "applied_at": "@-26h", "ok": true, "error": null},
+    "updates": {"title": "Updates", "enabled": true, "optional": false, "applied_at": "@-26h", "ok": true, "error": null}
+  },
+  "modules": {
+    "system": {
+      "hostname": "quorate", "timezone": "Pacific/Auckland", "os": "Quorate 2.0 (Fedora Linux 45)",
+      "lan": {"interface": "enp3s0", "address": "192.168.68.10", "network": "192.168.68.0/22", "gateway": "192.168.68.1"},
+      "heal_log": [
+        "@-38m  qbittorrent: unhealthy for 4 minutes - restarting it",
+        "@-5h  cleared 3.1 GB of old container images",
+        "@-14h  /mnt/media/backup was not mounted: mounted it again",
+        "@-27h  updates: 14 packages, no restart needed",
+        "@-30h  tdarr: exited with error 1 - restarting it",
+        "@-52h  renewed the certificate for *.quorate.home.arpa (397 days)",
+        "@-3d  jellyfin: unhealthy for 4 minutes - restarting it"
+      ]
+    },
+    "storage": {
+      "apps_disk": "8d1c5c0e-7a3e-4c55-9f1d-2a61c0ffee01",
+      "fstab_block": true,
+      "media": [{"uuid": "01DA2C55B7F0A1C0", "name": "movies"}, {"uuid": "5E21-9A0C", "name": "backup"}],
+      "disks": [
+        {"path": "/dev/nvme1n1p1", "uuid": "8d1c5c0e-7a3e-4c55-9f1d-2a61c0ffee01", "fstype": "xfs", "label": "fast", "size": 2000398934016,
+         "mountpoints": ["/srv"], "disk": "/dev/nvme1n1", "model": "Samsung SSD 990 PRO 2TB", "usb": false},
+        {"path": "/dev/sda2", "uuid": "01DA2C55B7F0A1C0", "fstype": "ntfs", "label": "Movies", "size": 14000519643136,
+         "mountpoints": ["/mnt/media/movies"], "disk": "/dev/sda", "model": "WDC WD140EDGZ", "usb": false},
+        {"path": "/dev/sdb1", "uuid": "5E21-9A0C", "fstype": "exfat", "label": "Backup", "size": 8001563222016,
+         "mountpoints": ["/mnt/media/backup"], "disk": "/dev/sdb", "model": "Seagate Expansion Desk", "usb": true},
+        {"path": "/dev/sdc1", "uuid": "3F0A-77B2", "fstype": "exfat", "label": "KINGSTON", "size": 128043712512,
+         "mountpoints": ["/run/media/jim/KINGSTON"], "disk": "/dev/sdc", "model": "Kingston DataTraveler Max", "usb": true},
+        {"path": "/dev/sdd1", "uuid": "a77f2e10-55d1-4f0e-8a0b-6b1f3c2d9e44", "fstype": "ext4", "label": "photos", "size": 4000787030016,
+         "mountpoints": [], "disk": "/dev/sdd", "model": "WD Red Plus 4TB", "usb": false}
+      ]
+    },
+    "share": {"enabled": true, "running": true, "path": "\\\\quorate\\media", "user": "jim"},
+    "stacks": {
+      "docker": true,
+      "stacks": {
+        "core": {"title": "Front door and tools", "about": "Homepage, Dockge, Portainer, Dozzle, Watchtower", "group": "System", "required": true,
+                 "module": "stacks", "services": ["Homepage", "Dockge", "Portainer", "Dozzle"],
+                 "links": [["Dockge", 5001, "http", ""], ["Portainer", 9443, "https", ""], ["Dozzle", 8888, "http", ""]],
+                 "routes": ["homepage.quorate.home.arpa", "dockge.quorate.home.arpa", "portainer.quorate.home.arpa", "dozzle.quorate.home.arpa"]},
+        "media": {"title": "Media", "about": "Plex, Jellyfin, Seerr, Tdarr", "group": "Media", "module": "stacks",
+                  "services": ["Plex", "Jellyfin", "Seerr", "Tdarr"],
+                  "links": [["Plex", 32400, "http", "/web"], ["Jellyfin", 8096, "http", ""], ["Seerr", 5055, "http", ""], ["Tdarr", 8265, "http", ""]],
+                  "routes": ["plex.quorate.home.arpa", "jellyfin.quorate.home.arpa", "seerr.quorate.home.arpa", "tdarr.quorate.home.arpa"]},
+        "arr": {"title": "Library and downloads", "about": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, SABnzbd", "group": "Library", "module": "stacks",
+                "services": ["Sonarr", "Radarr", "Prowlarr", "Bazarr", "qBittorrent", "SABnzbd"],
+                "routes": ["sonarr.quorate.home.arpa", "radarr.quorate.home.arpa", "prowlarr.quorate.home.arpa", "bazarr.quorate.home.arpa",
+                           "qbittorrent.quorate.home.arpa", "sabnzbd.quorate.home.arpa"]},
+        "monitoring": {"title": "Monitoring", "about": "Uptime Kuma, Scrutiny, Filebrowser, Duplicati", "group": "Monitoring", "module": "stacks",
+                       "services": ["Uptime Kuma", "Scrutiny", "Filebrowser", "Duplicati"],
+                       "routes": ["uptime.quorate.home.arpa", "scrutiny.quorate.home.arpa", "filebrowser.quorate.home.arpa", "duplicati.quorate.home.arpa"]},
+        "ai": {"title": "AI", "about": "Open WebUI and the agents", "group": "AI", "module": "ai", "services": ["Open WebUI", "Agents"],
+               "routes": ["chat.quorate.home.arpa", "agents.quorate.home.arpa"]},
+        "games": {"title": "Games", "about": "RomM, Crafty", "group": "Games", "module": "stacks", "services": ["RomM", "Crafty"],
+                  "routes": ["romm.quorate.home.arpa", "crafty.quorate.home.arpa"]},
+        "game-servers": {"title": "Game servers", "about": "Valheim, Palworld, Minecraft", "group": "Games", "module": "stacks",
+                         "services": ["Valheim", "Palworld", "Minecraft"], "routes": []}
+      },
+      "stack_states": {
+        "core": {"made": true, "containers": 5, "running": 5, "unhealthy": 0},
+        "media": {"made": true, "containers": 4, "running": 4, "unhealthy": 0},
+        "arr": {"made": true, "containers": 6, "running": 5, "unhealthy": 0},
+        "monitoring": {"made": true, "containers": 4, "running": 4, "unhealthy": 0},
+        "ai": {"made": true, "containers": 3, "running": 3, "unhealthy": 0},
+        "games": {"made": false, "containers": 0, "running": 0, "unhealthy": 0},
+        "game-servers": {"made": false, "containers": 0, "running": 0, "unhealthy": 0}
+      }
+    },
+    "ai": {"state": "ready", "model": "Llama 3.3 70B", "models": [{"name": "Llama 3.3 70B", "size_gb": 40.2}, {"name": "Qwen3 32B", "size_gb": 19.8}, {"name": "Nomic Embed", "size_gb": 0.3}],
+           "runtime": "lemonade", "endpoint": "https://ai.quorate.home.arpa/v1", "agents": 3},
+    "ai-models": {"packs": [
+      {"id": "field-kit", "name": "Quorate Field Kit", "source": "usb", "state": "available", "models": 4, "drive": "KINGSTON", "verified": true, "size": 52000000000},
+      {"id": "starter", "name": "Starter models", "source": "image", "state": "installed", "models": 3}
+    ]},
+    "identity": {"people": 4, "sso": true, "groups": 5},
+    "remote-access": {"enabled": true, "provider": "tailscale", "devices": 7,
+                      "tailscale": {"installed": true, "state": "Running", "ips": ["100.101.12.7"], "name": "quorate.tail1234.ts.net", "auth_url": ""}},
+    "fans": {"enabled": true,
+             "channels": [{"chip": "nct6798@isa0290", "name": "nct6798", "header": "pwm1", "label": "CPU fan", "rpm": 820, "duty_pct": 32, "writable": true},
+                          {"chip": "nct6798@isa0290", "name": "nct6798", "header": "pwm2", "label": "Rear exhaust", "rpm": 640, "duty_pct": 30, "writable": true},
+                          {"chip": "nct6798@isa0290", "name": "nct6798", "header": "pwm3", "label": "Front intake", "rpm": 610, "duty_pct": 30, "writable": true}],
+             "now": {"cpu_c": 51, "disk_c": 38, "duty_pct": 32}},
+    "gpu": {"secure_boot": false,
+            "ready": {"profile": "amd-halo", "machine": "Ryzen AI Max+ 395",
+                      "amd": {"amdgpu": true, "kfd": true, "render_nodes": ["renderD128"], "gfx": "gfx1151", "rocm": true, "kernel": "6.17.9-300.fc45.x86_64"},
+                      "npu": {"name": "XDNA 2", "driver": true, "device": true}}},
+    "updates": {"os": "security", "stacks": "auto", "timer": true, "pending": 3, "checked_at": "@-3hZ"}
+  }
+}

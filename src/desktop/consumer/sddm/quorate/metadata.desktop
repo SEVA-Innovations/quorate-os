@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=Quorate
+Description=Quorate login: the quorum-ring wallpaper, a glass sign-in card, the clock and the server's status
+Author=Quorate
+Copyright=(c) 2026 Quorate
+License=MIT
+Type=sddm-theme
+Version=2.0.0
+Website=https://localhost:9090/quorate
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=quorate
+Theme-API=2.0
+QtVersion=6

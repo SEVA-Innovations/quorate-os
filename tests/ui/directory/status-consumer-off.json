@@ -1,0 +1,55 @@
+{
+ "ad_allowed": true,
+ "ca": {},
+ "changes": [
+  {
+   "detail": "Its own machine account and key (/etc/krb5.keytab); time must agree with the domain's within 5 minutes.",
+   "icon": "link",
+   "title": "This server joins the domain (FreeIPA / IdM)"
+  },
+  {
+   "detail": "SSSD adds the directory's people next to the local accounts (those keep working), with home folders made at the first sign-in; sudo rules come from the directory.",
+   "icon": "users-round",
+   "title": "Directory accounts sign in here"
+  },
+  {
+   "detail": "Accounts (Keycloak) reads the directory: the same user name and password in every app; groups map by name (quorate-admins, quorate-users, ...).",
+   "icon": "key-round",
+   "title": "Web sign-in uses the directory"
+  },
+  {
+   "detail": "The People page adds people, groups and one-time passwords in FreeIPA.",
+   "icon": "user-plus",
+   "title": "People are added in the directory"
+  },
+  {
+   "detail": "/etc/sssd/conf.d/60-quorate-directory.conf; authselect keeps its smart card, faillock and history features. Everything is undone when it is switched off.",
+   "icon": "file-text",
+   "title": "Files Quorate writes"
+  }
+ ],
+ "chosen": null,
+ "dns_records": [],
+ "dns_served": false,
+ "domain": null,
+ "federation": {},
+ "fips": false,
+ "fqdn": null,
+ "front": false,
+ "groups": 0,
+ "joined_at": null,
+ "kind": null,
+ "links": [],
+ "mode": null,
+ "people": 0,
+ "realm": null,
+ "replicas": [],
+ "samba": false,
+ "server": null,
+ "servers": [],
+ "smartcard": false,
+ "state": "off",
+ "updated_at": null,
+ "warnings": [],
+ "writable": false
+}

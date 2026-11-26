@@ -1,0 +1,81 @@
+{
+  "id": "core",
+  "title": "Front door and tools",
+  "about": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+  "group": "System",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop",
+    "dod-server",
+    "dod-desktop"
+  ],
+  "default": true,
+  "required": true,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 10,
+  "services": [
+    {
+      "name": "Homepage",
+      "container": "homepage",
+      "port": 3000,
+      "scheme": "http",
+      "path": "",
+      "about": "Dashboard for everything",
+      "route": "homepage",
+      "icon": "homepage",
+      "homepage": false
+    },
+    {
+      "name": "Dockge",
+      "container": "dockge",
+      "port": 5001,
+      "scheme": "http",
+      "path": "",
+      "about": "Edit compose stacks in the browser",
+      "route": "dockge",
+      "icon": "dockge",
+      "profile": "docker-tools"
+    },
+    {
+      "name": "Portainer",
+      "container": "portainer",
+      "port": 9443,
+      "scheme": "https",
+      "path": "",
+      "about": "Container management",
+      "route": "portainer",
+      "icon": "portainer",
+      "profile": "docker-tools"
+    },
+    {
+      "name": "Dozzle",
+      "container": "dozzle",
+      "port": 8888,
+      "scheme": "http",
+      "path": "",
+      "about": "Live container logs",
+      "route": "dozzle",
+      "icon": "dozzle"
+    }
+  ],
+  "secrets": {
+    "PORTAINER_ADMIN_PASSWORD": {
+      "bytes": 18,
+      "kind": "urlsafe"
+    }
+  },
+  "profiles": {
+    "docker-tools": {
+      "title": "Docker tools: Dockge, Portainer, Watchtower",
+      "editions": [
+        "consumer-server",
+        "consumer-desktop"
+      ],
+      "help": "They hold the Docker socket (root on this server). DOD: off unless your organisation needs them; the compliance report lists them (3.4.6, 3.4.7) when they are on."
+    }
+  }
+}

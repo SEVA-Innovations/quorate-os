@@ -1,0 +1,51 @@
+{
+  "id": "identity",
+  "title": "Single sign-on",
+  "about": "Keycloak (one sign-in per person for every app) and oauth2-proxy with Valkey (the gateway's sign-in for apps without their own)",
+  "group": "People",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop",
+    "dod-server",
+    "dod-desktop"
+  ],
+  "default": true,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 15,
+  "module": "identity",
+  "secrets": {
+    "KC_DB_PASSWORD": 24,
+    "KC_BOOTSTRAP_SECRET": 32,
+    "OAUTH2_PROXY_COOKIE_SECRET": 16,
+    "SSO_SESSIONS_PASSWORD": 24
+  },
+  "services": [
+    {
+      "name": "Accounts",
+      "container": "keycloak",
+      "port": 8950,
+      "scheme": "http",
+      "path": "/realms/quorate/account",
+      "about": "Sign-in, passwords and accounts (Keycloak)",
+      "route": "auth",
+      "icon": "keycloak",
+      "homepage": false,
+      "max_body": "10m"
+    },
+    {
+      "name": "Gateway sign-in",
+      "container": "oauth2-proxy",
+      "port": 8951,
+      "scheme": "http",
+      "path": "",
+      "about": "Asks for the sign-in in front of apps without their own (oauth2-proxy)",
+      "icon": "oauth2-proxy",
+      "homepage": false
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Accounts, device vault, logins for things (S2): docs/decisions/identity.md.
+# Keycloak (single sign-on), oauth2-proxy (the gateway's sign-in) and Vaultwarden (consumer only) run as stacks;
+# the host only needs Python's cryptography for the vault's Bitwarden encryption, OpenSSL for the DOD sealed vault,
+# and cage for kiosk screens on the desktops. nginx (the gateway, A1's core fragment) needs auth_request, which the
+# Fedora and EL builds have.
+area: identity
+owner: S2
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  consumer: [python3-cryptography]        # Bitwarden encryption for the vault's Devices collection
+  common: [openssl, shadow-utils, util-linux]
+  desktop: [cage]                         # kiosk screens: one app full screen (Fedora 45: 0.3.1, EPEL 10: 0.2.0)
+stacks:
+  common: [identity]
+  consumer: [vault]
+# The Bouncy Castle FIPS jars Keycloak needs for FIPS mode (DOD) are not RPMs: an offline image may carry them in
+# quorate-bcfips/ next to quorate-repo (see identity.md, request to A2); the identity module checks each SHA-256 and
+# fetches them from Maven Central when the server is online and they are missing.
+kickstart_post_nochroot:
+  dod: |
+    src=/run/install/repo/quorate-bcfips
+    if [ -d "$src" ]; then
+      dest="${ANA_INSTALL_PATH:-/mnt/sysroot}/var/lib/quorate/identity/bcfips"
+      install -d -m 0700 "$dest"
+      install -m 0644 "$src"/*.jar "$dest"/ || :
+    fi

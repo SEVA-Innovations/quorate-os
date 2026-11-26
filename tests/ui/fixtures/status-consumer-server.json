@@ -1,0 +1,270 @@
+{
+ "version": "2.0.0",
+ "edition": "consumer-server",
+ "base": "fedora",
+ "arch": "x86_64",
+ "hostname": "quorate",
+ "hardware": {
+  "profile": "amd-halo",
+  "cpu_model": "AMD Ryzen AI Max+ 395",
+  "machine": "Ryzen AI Max+ 395",
+  "gpus": [
+   {
+    "name": "Radeon 8060S",
+    "vendor": "amd"
+   }
+  ],
+  "gfx": "gfx1151",
+  "npu": true,
+  "memory_gb": 128,
+  "unified_memory": true,
+  "gpu_memory_gb": 96
+ },
+ "done": true,
+ "health": {
+  "state": "degraded",
+  "issues": [
+   "qBittorrent: restarting"
+  ]
+ },
+ "modules": {
+  "system": {
+   "hostname": "quorate",
+   "timezone": "Pacific/Auckland",
+   "heal_log": [
+    "2026-11-24 03:12 restarted qbittorrent (unhealthy for 6 minutes)",
+    "2026-11-24 04:00 updates: 14 packages, no restart needed",
+    "2026-11-25 02:41 remounted /mnt/media/backup (USB drive came back)",
+    "2026-11-25 09:30 cleared 3.1 GB of old container images"
+   ]
+  },
+  "storage": {
+   "apps_disk": "c0ffee00-1",
+   "disks": [
+    {
+     "name": "movies",
+     "size": 14000000000000.0,
+     "used": 9800000000000.0,
+     "fstype": "ntfs3",
+     "mount": "/mnt/media/movies"
+    },
+    {
+     "name": "fast",
+     "size": 2000000000000.0,
+     "used": 410000000000.0,
+     "fstype": "xfs",
+     "mount": "/srv"
+    },
+    {
+     "name": "backup",
+     "size": 8000000000000.0,
+     "used": 2200000000000.0,
+     "fstype": "exfat",
+     "mount": "/mnt/media/backup"
+    }
+   ]
+  },
+  "gateway": {
+   "domain": "quorate.home.arpa",
+   "ca_url": "http://192.168.68.10/quorate-ca.crt",
+   "routes": 14
+  },
+  "stacks": {
+   "stacks": [
+    {
+     "id": "core",
+     "title": "Front door",
+     "state": "running",
+     "services": [
+      {
+       "name": "Homepage",
+       "url": "https://home.quorate.home.arpa",
+       "about": "Dashboard for everything",
+       "state": "running"
+      },
+      {
+       "name": "Dockge",
+       "url": "https://dockge.quorate.home.arpa",
+       "about": "Edit stacks in the browser",
+       "state": "running"
+      },
+      {
+       "name": "Dozzle",
+       "url": "https://logs.quorate.home.arpa",
+       "about": "Live container logs",
+       "state": "running"
+      }
+     ]
+    },
+    {
+     "id": "media",
+     "title": "Media",
+     "state": "running",
+     "services": [
+      {
+       "name": "Plex",
+       "url": "https://plex.quorate.home.arpa",
+       "about": "Primary media server",
+       "state": "running"
+      },
+      {
+       "name": "Jellyfin",
+       "url": "https://jellyfin.quorate.home.arpa",
+       "about": "Second media server",
+       "state": "running"
+      },
+      {
+       "name": "Seerr",
+       "url": "https://requests.quorate.home.arpa",
+       "about": "Requests: hand this one to friends",
+       "state": "running"
+      },
+      {
+       "name": "Tdarr",
+       "url": "https://tdarr.quorate.home.arpa",
+       "about": "Bulk re-encoding",
+       "state": "running"
+      }
+     ]
+    },
+    {
+     "id": "arr",
+     "title": "Library and downloads",
+     "state": "partial",
+     "services": [
+      {
+       "name": "Sonarr",
+       "url": "https://sonarr.quorate.home.arpa",
+       "about": "TV",
+       "state": "running"
+      },
+      {
+       "name": "Radarr",
+       "url": "https://radarr.quorate.home.arpa",
+       "about": "Movies",
+       "state": "running"
+      },
+      {
+       "name": "Prowlarr",
+       "url": "https://prowlarr.quorate.home.arpa",
+       "about": "Indexers",
+       "state": "running"
+      },
+      {
+       "name": "qBittorrent",
+       "url": "https://torrents.quorate.home.arpa",
+       "about": "Downloads",
+       "state": "restarting"
+      }
+     ]
+    },
+    {
+     "id": "ai",
+     "title": "AI",
+     "state": "running",
+     "services": [
+      {
+       "name": "Open WebUI",
+       "url": "https://chat.quorate.home.arpa",
+       "about": "Chat with the local models",
+       "state": "running",
+       "icon": "bot"
+      }
+     ]
+    },
+    {
+     "id": "monitoring",
+     "title": "Monitoring",
+     "state": "running",
+     "services": [
+      {
+       "name": "Uptime Kuma",
+       "url": "https://status.quorate.home.arpa",
+       "about": "Alerts when a service drops",
+       "state": "running"
+      },
+      {
+       "name": "Scrutiny",
+       "url": "https://disks.quorate.home.arpa",
+       "about": "Disk health (SMART)",
+       "state": "running"
+      },
+      {
+       "name": "Duplicati",
+       "url": "https://backups.quorate.home.arpa",
+       "about": "Backups of every app's settings",
+       "state": "running"
+      }
+     ]
+    }
+   ]
+  },
+  "identity": {
+   "people": 2,
+   "sso": true
+  },
+  "vault": {
+   "enabled": true,
+   "sealed": false
+  },
+  "logins": {
+   "enabled": false
+  },
+  "network": {
+   "enabled": false,
+   "address": "192.168.68.10/22",
+   "gateway": "192.168.68.1"
+  },
+  "firewall": {
+   "enabled": false,
+   "profile": "home"
+  },
+  "ai": {
+   "state": "ready",
+   "model": "Llama 3.3 70B",
+   "models": [
+    "Llama 3.3 70B",
+    "Qwen3 32B",
+    "Nomic Embed"
+   ],
+   "backend": "rocm"
+  },
+  "cipher": {
+   "enabled": false,
+   "state": "off"
+  },
+  "gpu": {
+   "vendor": "amd",
+   "driver": true
+  },
+  "fans": {
+   "enabled": false,
+   "fans": [
+    {
+     "label": "Fan 1",
+     "name": "nct6798",
+     "rpm": 900
+    }
+   ]
+  },
+  "updates": {
+   "schedule": "weekly",
+   "pending": 3
+  },
+  "remote-access": {
+   "enabled": true,
+   "provider": "tailscale",
+   "tailscale": {
+    "state": "Running",
+    "ips": [
+     "100.101.12.7"
+    ],
+    "name": "quorate"
+   }
+  },
+  "share": {
+   "enabled": true,
+   "path": "\\\\quorate\\media"
+  }
+ }
+}

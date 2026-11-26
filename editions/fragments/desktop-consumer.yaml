@@ -1,0 +1,79 @@
+# Quorate Desktop: KDE Plasma 6 on Fedora 45 with the full Quorate look (blueprint 1.1, 3.10). Owner: U2.
+# Decisions, package choices and licences: docs/decisions/desktop-consumer.md.
+area: desktop-consumer
+owner: U2
+editions: [consumer-desktop]
+description: >-
+  KDE Plasma 6 (Wayland) with SDDM and the Quorate sign-in theme, the Quorate global theme, dock, widgets and
+  wallpapers, Firefox, the codecs Fedora ships, and a small set of everyday KDE apps.
+packages:
+  fedora:
+    # The Plasma 6 workspace as Fedora's KDE spin has it (comps groups), without its own branding and first-run
+    - "@base-graphical"
+    - "@kde-desktop"
+    - "@fonts"
+    - "@hardware-support"
+    - "@multimedia"
+    - "@desktop-accessibility"
+    - "@input-methods"
+    - "@networkmanager-submodules"
+    - "@printing"
+    - "@firefox"
+    # Sign-in: SDDM (custom themes; Fedora 45's Plasma Login Manager has none) on Wayland
+    - sddm
+    - sddm-wayland-plasma
+    - sddm-kcm
+    - sddm-breeze
+    # The Quorate look and what it is made of
+    - quorate-desktop-consumer
+    - plasma-breeze
+    - breeze-cursor-theme
+    - papirus-icon-theme
+    - papirus-icon-theme-dark
+    - rsms-inter-fonts
+    - jetbrains-mono-fonts
+    - kde-gtk-config
+    - xdg-desktop-portal-kde
+    # Everyday apps (the rest of @kde-apps / @kde-media is one click away in Discover)
+    - konsole
+    - dolphin
+    - kate
+    - ark
+    - okular
+    - gwenview
+    - kcalc
+    - spectacle
+    - elisa-player
+    - dragon
+    - krdc
+    - filelight
+    - plasma-systemmonitor
+    # Codecs and video acceleration that Fedora itself ships (no third-party repositories)
+    - ffmpeg-free
+    - gstreamer1-plugins-good
+    - gstreamer1-plugins-bad-free
+    - gstreamer1-plugin-libav
+    - mesa-va-drivers
+    - mesa-vulkan-drivers
+exclude:
+  fedora:
+    - plasma-login-manager           # replaced by SDDM + the Quorate theme (PLM cannot be themed)
+    - kcm-plasmalogin
+    - kde-settings-plasmalogin
+    - plasma-setup                   # the installer already made the account; Quorate's own first run is the wizard
+    - plasma-welcome                 # one welcome: the Control Center's
+    - fedora-release-kde-desktop     # quorate-release is the release package
+    - abrt-desktop                   # no crash reports sent to Fedora by default
+    - fedora-workstation-repositories   # Quorate decides which repositories are enabled
+    - toolbox                        # a KDE group wants it; it needs Podman, which Quorate leaves out (Docker CE)
+services_enable:
+  - sddm
+  - quorate-desktop-sync.path
+kickstart_commands: |
+  xconfig --startxonboot
+kickstart_post: |
+  # Quorate Desktop starts graphically, with SDDM as the display manager.
+  systemctl set-default graphical.target
+  systemctl enable sddm.service || :
+  # The Firefox bookmarks follow the server summary from the first boot on (quorate-desktop-sync.path).
+  /usr/libexec/quorate-desktop/quorate-desktop-sync >/dev/null 2>&1 || :

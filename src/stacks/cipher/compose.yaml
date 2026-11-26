@@ -1,0 +1,70 @@
+# Quorate OS - CIPHER's images, for the offline install image only. This file is never started: CIPHER runs from
+# /srv/cipher with its own compose files and scripts (the cipher module). build/cipher-images.sh builds these images
+# from a CIPHER kit for one architecture and puts them into the offline build's image cache; the offline installer
+# carries them, and the cipher module loads them so CIPHER's first start needs no internet.
+# Every service is in a profile nobody starts (offline-image-list), so even `docker compose up` here starts nothing.
+# The tag is the CIPHER version (CIPHER names its images <folder>-<part>:<version>); change it with the kit.
+name: cipher-offline-images
+services:
+  cipher-setup:
+    image: cipher-setup:0.20.1
+    container_name: cipher-setup
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-db:
+    image: postgres:16
+    container_name: cipher-db
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-redis:
+    image: redis:7
+    container_name: cipher-redis
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-ingest:
+    image: cipher-ingest:0.20.1
+    container_name: cipher-ingest
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-mediamtx:
+    image: cipher-mediamtx:0.20.1
+    container_name: cipher-mediamtx
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-ollama:
+    image: cipher-ollama:0.20.1
+    container_name: cipher-ollama
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-api:
+    image: cipher-api:0.20.1
+    container_name: cipher-api
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-worker:
+    image: cipher-worker:0.20.1
+    container_name: cipher-worker
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-worker-audio:
+    image: cipher-worker-audio:0.20.1
+    container_name: cipher-worker-audio
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-frontend:
+    image: cipher-frontend:0.20.1
+    container_name: cipher-frontend
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  cipher-proxy:
+    image: cipher-proxy:0.20.1
+    container_name: cipher-proxy
+    restart: unless-stopped
+    profiles: [offline-image-list]
+  # Not CIPHER's own: the Whisper models of CIPHER's live captions (Hugging Face cache), copied into CIPHER's model
+  # cache once. Labelled with the GPU variant the images were built for (com.quorate.cipher.variant).
+  cipher-models:
+    image: cipher-models:0.20.1
+    container_name: cipher-models
+    restart: unless-stopped
+    profiles: [offline-image-list]

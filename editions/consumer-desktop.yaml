@@ -1,0 +1,30 @@
+# Quorate Desktop: everything in Quorate Server plus the Quorate KDE Plasma 6 desktop (blueprint 1.1).
+id: consumer-desktop
+name: Quorate Desktop
+variant: Desktop
+family: consumer
+base: fedora
+desktop: plasma
+arches: [x86_64, aarch64]
+volid: Quorate-2-Desktop
+fragments:
+  - base-fedora
+  - core
+  - server
+  - branding
+  - desktop-consumer         # U2: KDE Plasma 6 and the Quorate look
+  - network
+  - identity
+  - directory                # S8: FreeIPA / AD join, or FreeIPA on this machine
+  - ai
+  - ai-drivers               # S7: GPU/NPU drivers and runtimes, offline driver pack
+  - files
+  - cipher
+  - apps
+  - {name: gb10, arch: [aarch64]}
+defaults:
+  hostname: quorate
+  domain: quorate.home.arpa
+security:
+  selinux: enforcing
+  fips: false

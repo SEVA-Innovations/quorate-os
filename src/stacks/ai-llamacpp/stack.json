@@ -1,0 +1,17 @@
+{
+  "id": "ai-llamacpp",
+  "title": "AI: llama.cpp",
+  "about": "GGUF models on the processor",
+  "group": "AI",
+  "module": "ai",
+  "editions": ["consumer-server", "consumer-desktop", "dod-server", "dod-desktop"],
+  "default": false,
+  "required": false,
+  "arch": ["x86_64", "aarch64"],
+  "gpu": "none",
+  "order": 62,
+  "secrets": {"LLAMA_API_KEY": 32},
+  "services": [
+    {"name": "llama.cpp", "container": "ai-llamacpp", "about": "Model server on the processor (only through the AI endpoint)", "homepage": false}
+  ]
+}

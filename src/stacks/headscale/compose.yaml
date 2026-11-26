@@ -1,0 +1,17 @@
+# Quorate OS - headscale: a self-hosted Tailscale control server (your own tailnet, no outside account).
+# Installed by the remote-access module (Control Center > Devices) when "Headscale on this server" is chosen.
+# Host networking: it listens on 127.0.0.1:8700 (the gateway serves it as https://headscale.<domain>) and, with the
+# embedded relay (DERP) on, answers STUN on 3478/udp. Its config.yaml is written by the remote-access module.
+# Image pinned (S1, checked on Docker Hub 2026-11-26: 0.29.7, amd64 + arm64, about 53 MB).
+name: headscale
+services:
+  headscale:
+    image: headscale/headscale:0.29.7
+    container_name: headscale
+    restart: unless-stopped
+    network_mode: host
+    command: ["serve"]
+    volumes:
+      - /srv/appdata/headscale/config:/etc/headscale
+      - /srv/appdata/headscale/lib:/var/lib/headscale
+      - /srv/appdata/headscale/run:/var/run/headscale

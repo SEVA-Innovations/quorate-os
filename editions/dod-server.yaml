@@ -1,0 +1,31 @@
+# Quorate DOD Server: CIPHER, AI agents, files, identity, NIST SP 800-171 / CMMC L2 hardening, FIPS mode from the
+# install, offline first (blueprint 1.1). No gaming, Plex, streaming or download apps. No Tailscale by default.
+id: dod-server
+name: Quorate DOD Server
+variant: DOD Server
+family: dod
+base: el
+desktop: none
+arches: [x86_64, aarch64]
+volid: Quorate-2-DODServer
+fragments:
+  - base-el                  # A2
+  - core                     # A2
+  - server                   # A2
+  - branding                 # U2
+  - network                  # S1 (IPsec/libreswan for CUI remote access; no WireGuard by default)
+  - identity                 # S2
+  - directory                # S8: FreeIPA / AD join, or FreeIPA on this machine
+  - ai                       # S3
+  - ai-drivers               # S7: GPU/NPU drivers and runtimes, offline driver pack
+  - files                    # S4
+  - compliance               # S4: SCAP CUI profile, audit, USBGuard, AIDE, banners (may add %addon and %post)
+  - cipher                   # S5 (on by default in DOD editions)
+  - {name: gb10, arch: [aarch64]}
+defaults:
+  hostname: quorate
+  domain: quorate.internal
+security:
+  selinux: enforcing
+  fips: true                 # fips=1 at install (installer and installed system), crypto policy FIPS
+  crypto_policy: FIPS

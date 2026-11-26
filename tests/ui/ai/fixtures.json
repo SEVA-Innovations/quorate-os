@@ -1,0 +1,1297 @@
+{
+ "consumer-server": {
+  "actions": {
+   "add_from_hf": {
+    "message": "Downloading Qwen3.8-27B-GGUF (Q4_K_M, 19.4 GB).",
+    "ok": true,
+    "values": {
+     "job": null
+    }
+   },
+   "catalogue": {
+    "ok": true,
+    "values": {
+     "budget_gb": 106.0,
+     "catalogue": [
+      {
+       "about": "OpenAI's open-weight reasoning model (117B, mixture of experts). The best answers on a 128 GB machine.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "gpt-oss-120b-gguf",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-120b",
+       "need_gb": 70.5,
+       "quant": "MXFP4",
+       "recommended": true,
+       "repo": "ggml-org/gpt-oss-120b-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 63387346208,
+       "title": "gpt-oss 120B"
+      },
+      {
+       "about": "Quick everyday model (3B active parameters): drafts, summaries, tool use.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3.6-35b-a3b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "qwen3.6-35b-a3b",
+       "need_gb": 24.2,
+       "quant": "Q4_K_M",
+       "recommended": true,
+       "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 20542732576,
+       "title": "Qwen3.6 35B-A3B"
+      },
+      {
+       "about": "Turns documents into search vectors, for the agents' knowledge and Open WebUI's document search.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3-embedding-0.6b",
+       "kind": "embedding",
+       "license": "apache-2.0",
+       "name": "qwen3-embedding-0.6b",
+       "need_gb": 1.2,
+       "quant": "Q8_0",
+       "recommended": true,
+       "repo": "Qwen/Qwen3-Embedding-0.6B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 639150592,
+       "title": "Qwen3 Embedding 0.6B"
+      },
+      {
+       "about": "The same model as Hugging Face publishes it, for vLLM (NVIDIA GB10, or vLLM on ROCm).",
+       "fits": true,
+       "format": "safetensors",
+       "here": false,
+       "id": "gpt-oss-120b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-120b",
+       "need_gb": 72.5,
+       "quant": "MXFP4",
+       "recommended": false,
+       "repo": "openai/gpt-oss-120b",
+       "runtime": "vllm-rocm",
+       "runtime_title": "vLLM (ROCm)",
+       "size": 65276859410,
+       "title": "gpt-oss 120B (vLLM)"
+      },
+      {
+       "about": "A dense 27B model: careful writing and analysis, slower than the mixture-of-experts ones.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3.8-27b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "qwen3.8-27b",
+       "need_gb": 23.0,
+       "quant": "Q4_K_M",
+       "recommended": false,
+       "repo": "ggml-org/Qwen3.8-27B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 19403684480,
+       "title": "Qwen3.8 27B"
+      },
+      {
+       "about": "gpt-oss 20B for vLLM on an NVIDIA GPU with 16 GB or more.",
+       "fits": true,
+       "format": "safetensors",
+       "here": false,
+       "id": "gpt-oss-20b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-20b",
+       "need_gb": 16.9,
+       "quant": "MXFP4",
+       "recommended": false,
+       "repo": "openai/gpt-oss-20b",
+       "runtime": "vllm-rocm",
+       "runtime_title": "vLLM (ROCm)",
+       "size": 13761316904,
+       "title": "gpt-oss 20B (vLLM)"
+      },
+      {
+       "about": "A fast reasoning model that fits in 16 GB.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "gpt-oss-20b-gguf",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-20b",
+       "need_gb": 15.1,
+       "quant": "MXFP4",
+       "recommended": false,
+       "repo": "ggml-org/gpt-oss-20b-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 12109566624,
+       "title": "gpt-oss 20B"
+      },
+      {
+       "about": "Small and quick: runs on the processor alone.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3.5-4b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "qwen3.5-4b",
+       "need_gb": 5.3,
+       "quant": "Q4_K_M",
+       "recommended": false,
+       "repo": "ggml-org/Qwen3.5-4B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 3032091584,
+       "title": "Qwen3.5 4B"
+      }
+     ],
+     "links_allowed": true
+    }
+   },
+   "create_key": {
+    "message": "A key for jim. Copy it now: Quorate keeps only a fingerprint of it.",
+    "ok": true,
+    "secret": "qai-9c1F2kS8xQ-example-only-not-a-real-key-Zt",
+    "secret_label": "API key (Phone)",
+    "values": {
+     "base_url": "https://ai.quorate.home.arpa/v1"
+    }
+   },
+   "hf_plan": {
+    "message": "Q4_K_M: the best balance of quality and speed that fits.",
+    "ok": true,
+    "values": {
+     "plan": {
+      "budget_gb": 106.0,
+      "files": [
+       {
+        "path": "Qwen3.8-27B-Q4_K_M.gguf",
+        "size": 19403684480
+       }
+      ],
+      "fits": true,
+      "format": "gguf",
+      "gated": false,
+      "kind": "chat",
+      "license": "apache-2.0",
+      "name": "qwen3.8-27b",
+      "need_gb": 23.0,
+      "ok": true,
+      "options": [
+       {
+        "fits": true,
+        "need_gb": 23.0,
+        "quant": "Q4_K_M",
+        "size": 19403684480
+       },
+       {
+        "fits": true,
+        "need_gb": 32.9,
+        "quant": "Q8_0",
+        "size": 28595763840
+       },
+       {
+        "fits": true,
+        "need_gb": 60.1,
+        "quant": "BF16",
+        "size": 53808282240
+       }
+      ],
+      "quant": "Q4_K_M",
+      "repo": "ggml-org/Qwen3.8-27B-GGUF",
+      "revision": "c1869413dece09109e55b7dcc2c77ef382b0d0bd",
+      "runtime": "lemonade",
+      "runtime_title": "Lemonade Server",
+      "size": 19403684480,
+      "warnings": [],
+      "why": "Q4_K_M: the best balance of quality and speed that fits."
+     }
+    }
+   },
+   "inspect_pack": {
+    "ok": true,
+    "values": {
+     "pack": {
+      "agents": [
+       {
+        "id": "field-analyst",
+        "model": "tiny-chat",
+        "name": "Field analyst"
+       }
+      ],
+      "created": "2026-11-26T09:00:00Z",
+      "drivers": 0,
+      "id": "field-kit-2026-11",
+      "images": 0,
+      "missing": [],
+      "models": [
+       {
+        "fits": true,
+        "format": "gguf",
+        "here": false,
+        "kind": "chat",
+        "license": "apache-2.0",
+        "missing": 0,
+        "name": "gpt-oss-20b",
+        "need_gb": 15.1,
+        "online": false,
+        "quant": "MXFP4",
+        "runtime": "lemonade",
+        "size": 12109566624,
+        "title": "gpt-oss 20B"
+       },
+       {
+        "fits": true,
+        "format": "gguf",
+        "here": false,
+        "kind": "embedding",
+        "license": "apache-2.0",
+        "missing": 0,
+        "name": "qwen3-embedding-0.6b",
+        "need_gb": 1.2,
+        "online": false,
+        "quant": "Q8_0",
+        "runtime": "lemonade",
+        "size": 639150592,
+        "title": "Qwen3 Embedding 0.6B"
+       }
+      ],
+      "path": "/run/media/jim/FIELDKIT/quorate-ai-pack.json",
+      "publisher": "SEVA field kits",
+      "runtimes": 0,
+      "signature": {
+       "detail": "The pack is not signed.",
+       "key": null,
+       "state": "unsigned"
+      },
+      "signed": false,
+      "size": 13385000000,
+      "title": "Field kit: chat, analysis and search",
+      "version": "2026.11.1"
+     }
+    }
+   },
+   "jobs": {
+    "ok": true,
+    "values": {
+     "jobs": [
+      {
+       "created_at": "2026-11-26T17:40:32Z",
+       "done_bytes": 8312000000,
+       "error": null,
+       "finished_at": null,
+       "id": "20261126174032-fe7bf6",
+       "kind": "hf",
+       "lines": [
+        "\u00bb Downloading Qwen3.8 27B (19.4 GB, Q4_K_M)"
+       ],
+       "progress": 0.428,
+       "result": null,
+       "started_at": "2026-11-26T17:40:32Z",
+       "state": "running",
+       "title": "Download Qwen3.8 27B",
+       "total_bytes": 19403684480,
+       "user": "jim"
+      }
+     ]
+    }
+   },
+   "scan_usb": {
+    "message": "1 AI pack found.",
+    "ok": true,
+    "values": {
+     "drives": [],
+     "packs": [
+      {
+       "agents": [
+        {
+         "id": "field-analyst",
+         "model": "tiny-chat",
+         "name": "Field analyst"
+        }
+       ],
+       "created": "2026-11-26T09:00:00Z",
+       "drivers": 0,
+       "id": "field-kit-2026-11",
+       "images": 0,
+       "missing": [],
+       "models": [
+        {
+         "format": "gguf",
+         "kind": "chat",
+         "license": "apache-2.0",
+         "missing": 0,
+         "name": "gpt-oss-20b",
+         "online": false,
+         "quant": "MXFP4",
+         "size": 12109566624,
+         "title": "gpt-oss 20B"
+        },
+        {
+         "format": "gguf",
+         "kind": "embedding",
+         "license": "apache-2.0",
+         "missing": 0,
+         "name": "qwen3-embedding-0.6b",
+         "online": false,
+         "quant": "Q8_0",
+         "size": 639150592,
+         "title": "Qwen3 Embedding 0.6B"
+        }
+       ],
+       "on_image": false,
+       "path": "/run/media/jim/FIELDKIT/quorate-ai-pack.json",
+       "publisher": "SEVA field kits",
+       "runtimes": 0,
+       "signature": "unsigned",
+       "signature_detail": "The pack is not signed.",
+       "signed": false,
+       "size": 13385000000,
+       "title": "Field kit: chat, analysis and search",
+       "version": "2026.11.1"
+      }
+     ],
+     "scanned_at": "2026-11-26T17:40:32Z"
+    }
+   }
+  },
+  "modules": {
+   "ai": {
+    "agents": [
+     {
+      "builtin": true,
+      "description": "Answers questions and works with the files shared on this server.",
+      "id": "assistant",
+      "model": "gpt-oss-120b",
+      "name": "Quorate Assistant",
+      "served": true,
+      "tools": [
+       "files"
+      ]
+     },
+     {
+      "builtin": true,
+      "description": "Searches the web privately (through this server) and reads the pages it finds.",
+      "id": "researcher",
+      "model": "gpt-oss-120b",
+      "name": "Researcher",
+      "served": true,
+      "tools": [
+       "web",
+       "files"
+      ]
+     }
+    ],
+    "chat_url": "https://chat.quorate.home.arpa",
+    "default": "gpt-oss-120b",
+    "drivers": {
+     "gpu": {
+      "detail": "",
+      "ready": true,
+      "rocm": true
+     },
+     "npu": {
+      "drivers_ready": true,
+      "endpoint": null,
+      "key_secret": null,
+      "ready": false
+     },
+     "nvidia": {
+      "container_toolkit": false,
+      "driver": false
+     },
+     "pending": [
+      "npu"
+     ],
+     "scanned": true,
+     "unified_memory": {
+      "gpu_visible_gb": 112.5
+     }
+    },
+    "embedding": "qwen3-embedding-0.6b",
+    "endpoint": {
+     "internal": "http://ai-router:8000/v1",
+     "local": "http://127.0.0.1:8000/v1",
+     "url": "https://ai.quorate.home.arpa/v1"
+    },
+    "jobs": [
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "done_bytes": 8312000000,
+      "error": null,
+      "finished_at": null,
+      "id": "20261126174032-fe7bf6",
+      "kind": "hf",
+      "lines": [
+       "\u00bb Downloading Qwen3.8 27B (19.4 GB, Q4_K_M)"
+      ],
+      "progress": 0.428,
+      "result": null,
+      "started_at": "2026-11-26T17:40:32Z",
+      "state": "running",
+      "title": "Download Qwen3.8 27B",
+      "total_bytes": 19403684480,
+      "user": "jim"
+     }
+    ],
+    "keys": [
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "quorate",
+      "enabled": true,
+      "id": "svc-open-webui",
+      "kind": "service",
+      "label": "open-webui (service)",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "open-webui",
+      "prefix": "qai-1qgZ",
+      "requests": 812
+     },
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "jim",
+      "enabled": true,
+      "id": "ecfba60dc528",
+      "kind": "person",
+      "label": "Laptop",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "jim",
+      "prefix": "qai-0cGl",
+      "requests": 64
+     },
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "jim",
+      "enabled": true,
+      "id": "cd6b19090cff",
+      "kind": "person",
+      "label": "Home Assistant",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "sam",
+      "prefix": "qai--UyB",
+      "requests": 3
+     },
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "quorate",
+      "enabled": true,
+      "id": "svc-cipher",
+      "kind": "service",
+      "label": "cipher (service)",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "cipher",
+      "prefix": "qai-4pkO",
+      "requests": 0
+     }
+    ],
+    "links": [
+     {
+      "about": "Chat and agents",
+      "name": "Open WebUI",
+      "url": "https://chat.quorate.home.arpa"
+     }
+    ],
+    "memory": {
+     "budget_gb": 106.0,
+     "models_gb": 95.9,
+     "total_gb": 125.0,
+     "unified": true
+    },
+    "model": "gpt-oss 120B",
+    "models": [
+     "gpt-oss 120B",
+     "Qwen3.6 35B-A3B",
+     "Qwen3 Embedding 0.6B"
+    ],
+    "plan": {
+     "backend": "vulkan",
+     "budget_gb": 106.0,
+     "gguf": "lemonade",
+     "notes": [
+      "The NPU's driver, firmware and XRT are ready; its model server (Lemonade with FastFlowLM on the host) is not set up yet."
+     ],
+     "npu": false,
+     "profile": "amd-halo",
+     "runtimes": [
+      {
+       "engine": "llama.cpp on the Radeon GPU (Vulkan or ROCm)",
+       "formats": [
+        "gguf"
+       ],
+       "id": "lemonade",
+       "image": "ghcr.io/lemonade-sdk/lemonade-server:v2026.48.3",
+       "on": true,
+       "port": 13305,
+       "stack": "ai-lemonade",
+       "title": "Lemonade Server",
+       "why": "AMD's model server: GGUF models on the gfx1151 GPU with llama.cpp Vulkan (RADV)."
+      }
+     ],
+     "safetensors": null
+    },
+    "registry": [
+     {
+      "added_at": "2026-11-26T17:40:32Z",
+      "added_by": "jim",
+      "default": true,
+      "fits": true,
+      "format": "gguf",
+      "kind": "chat",
+      "license": "apache-2.0",
+      "name": "gpt-oss-120b",
+      "need_gb": 70.5,
+      "quant": "MXFP4",
+      "runtime": "lemonade",
+      "served": true,
+      "size": 63387346208,
+      "source": "hf://ggml-org/gpt-oss-120b-GGUF@f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+      "state": "ready",
+      "title": "gpt-oss 120B"
+     },
+     {
+      "added_at": "2026-11-26T17:40:32Z",
+      "added_by": "jim",
+      "default": false,
+      "fits": true,
+      "format": "gguf",
+      "kind": "chat",
+      "license": "apache-2.0",
+      "name": "qwen3.6-35b-a3b",
+      "need_gb": 24.2,
+      "quant": "Q4_K_M",
+      "runtime": "lemonade",
+      "served": true,
+      "size": 20542732576,
+      "source": "hf://ggml-org/Qwen3.6-35B-A3B-GGUF@52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+      "state": "ready",
+      "title": "Qwen3.6 35B-A3B"
+     },
+     {
+      "added_at": "2026-11-26T17:40:32Z",
+      "added_by": "jim",
+      "default": false,
+      "fits": true,
+      "format": "gguf",
+      "kind": "embedding",
+      "license": "apache-2.0",
+      "name": "qwen3-embedding-0.6b",
+      "need_gb": 1.2,
+      "quant": "Q8_0",
+      "runtime": "lemonade",
+      "served": true,
+      "size": 639150592,
+      "source": "hf://Qwen/Qwen3-Embedding-0.6B-GGUF@370f27d7550e0def9b39c1f16d3fbaa13aa67728",
+      "state": "ready",
+      "title": "Qwen3 Embedding 0.6B"
+     }
+    ],
+    "runtimes": [
+     {
+      "engine": "llama.cpp on the Radeon GPU (Vulkan or ROCm)",
+      "formats": [
+       "gguf"
+      ],
+      "id": "lemonade",
+      "image": "ghcr.io/lemonade-sdk/lemonade-server:v2026.48.3",
+      "installed": true,
+      "models": [
+       "gpt-oss-120b",
+       "qwen3.6-35b-a3b",
+       "qwen3-embedding-0.6b"
+      ],
+      "on": true,
+      "port": 13305,
+      "running": true,
+      "stack": "ai-lemonade",
+      "title": "Lemonade Server",
+      "why": "AMD's model server: GGUF models on the gfx1151 GPU with llama.cpp Vulkan (RADV)."
+     }
+    ],
+    "state": "ready"
+   },
+   "ai-models": {
+    "hf_endpoint": "https://huggingface.co",
+    "links_allowed": true,
+    "provenance": [],
+    "signatures": "checked",
+    "token": false,
+    "trusted_keys": [],
+    "usb": {
+     "drives": [],
+     "packs": [
+      {
+       "error": null,
+       "id": "field-kit-2026-11",
+       "on_image": false,
+       "path": "/run/media/jim/FIELDKIT/quorate-ai-pack.json",
+       "signature": "unsigned",
+       "signed": false,
+       "size": 13385000000,
+       "title": "Field kit: chat, analysis and search"
+      }
+     ],
+     "scanned_at": "2026-11-26T17:40:32Z"
+    }
+   }
+  },
+  "state": {
+   "ai": {
+    "applied_at": "2026-11-26 17:40:32",
+    "enabled": true,
+    "error": null,
+    "ok": true,
+    "optional": true,
+    "title": "AI"
+   },
+   "ai-models": {
+    "applied_at": "2026-11-26 17:40:32",
+    "enabled": true,
+    "error": null,
+    "ok": true,
+    "optional": false,
+    "title": "AI models"
+   }
+  }
+ },
+ "dod-server": {
+  "actions": {
+   "add_from_hf": {
+    "message": "Downloading Qwen3.8-27B-GGUF (Q4_K_M, 19.4 GB).",
+    "ok": true,
+    "values": {
+     "job": null
+    }
+   },
+   "catalogue": {
+    "ok": true,
+    "values": {
+     "budget_gb": 106.0,
+     "catalogue": [
+      {
+       "about": "OpenAI's open-weight reasoning model (117B, mixture of experts). The best answers on a 128 GB machine.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "gpt-oss-120b-gguf",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-120b",
+       "need_gb": 70.5,
+       "quant": "MXFP4",
+       "recommended": true,
+       "repo": "ggml-org/gpt-oss-120b-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 63387346208,
+       "title": "gpt-oss 120B"
+      },
+      {
+       "about": "Quick everyday model (3B active parameters): drafts, summaries, tool use.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3.6-35b-a3b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "qwen3.6-35b-a3b",
+       "need_gb": 24.2,
+       "quant": "Q4_K_M",
+       "recommended": true,
+       "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 20542732576,
+       "title": "Qwen3.6 35B-A3B"
+      },
+      {
+       "about": "Turns documents into search vectors, for the agents' knowledge and Open WebUI's document search.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3-embedding-0.6b",
+       "kind": "embedding",
+       "license": "apache-2.0",
+       "name": "qwen3-embedding-0.6b",
+       "need_gb": 1.2,
+       "quant": "Q8_0",
+       "recommended": true,
+       "repo": "Qwen/Qwen3-Embedding-0.6B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 639150592,
+       "title": "Qwen3 Embedding 0.6B"
+      },
+      {
+       "about": "The same model as Hugging Face publishes it, for vLLM (NVIDIA GB10, or vLLM on ROCm).",
+       "fits": true,
+       "format": "safetensors",
+       "here": false,
+       "id": "gpt-oss-120b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-120b",
+       "need_gb": 72.5,
+       "quant": "MXFP4",
+       "recommended": false,
+       "repo": "openai/gpt-oss-120b",
+       "runtime": "vllm-rocm",
+       "runtime_title": "vLLM (ROCm)",
+       "size": 65276859410,
+       "title": "gpt-oss 120B (vLLM)"
+      },
+      {
+       "about": "A dense 27B model: careful writing and analysis, slower than the mixture-of-experts ones.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3.8-27b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "qwen3.8-27b",
+       "need_gb": 23.0,
+       "quant": "Q4_K_M",
+       "recommended": false,
+       "repo": "ggml-org/Qwen3.8-27B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 19403684480,
+       "title": "Qwen3.8 27B"
+      },
+      {
+       "about": "gpt-oss 20B for vLLM on an NVIDIA GPU with 16 GB or more.",
+       "fits": true,
+       "format": "safetensors",
+       "here": false,
+       "id": "gpt-oss-20b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-20b",
+       "need_gb": 16.9,
+       "quant": "MXFP4",
+       "recommended": false,
+       "repo": "openai/gpt-oss-20b",
+       "runtime": "vllm-rocm",
+       "runtime_title": "vLLM (ROCm)",
+       "size": 13761316904,
+       "title": "gpt-oss 20B (vLLM)"
+      },
+      {
+       "about": "A fast reasoning model that fits in 16 GB.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "gpt-oss-20b-gguf",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "gpt-oss-20b",
+       "need_gb": 15.1,
+       "quant": "MXFP4",
+       "recommended": false,
+       "repo": "ggml-org/gpt-oss-20b-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 12109566624,
+       "title": "gpt-oss 20B"
+      },
+      {
+       "about": "Small and quick: runs on the processor alone.",
+       "fits": true,
+       "format": "gguf",
+       "here": false,
+       "id": "qwen3.5-4b",
+       "kind": "chat",
+       "license": "apache-2.0",
+       "name": "qwen3.5-4b",
+       "need_gb": 5.3,
+       "quant": "Q4_K_M",
+       "recommended": false,
+       "repo": "ggml-org/Qwen3.5-4B-GGUF",
+       "runtime": "lemonade",
+       "runtime_title": "Lemonade Server",
+       "size": 3032091584,
+       "title": "Qwen3.5 4B"
+      }
+     ],
+     "links_allowed": false
+    }
+   },
+   "create_key": {
+    "message": "A key for jim. Copy it now: Quorate keeps only a fingerprint of it.",
+    "ok": true,
+    "secret": "qai-9c1F2kS8xQ-example-only-not-a-real-key-Zt",
+    "secret_label": "API key (Phone)",
+    "values": {
+     "base_url": "https://ai.quorate.internal/v1"
+    }
+   },
+   "hf_plan": {
+    "message": "Q4_K_M: the best balance of quality and speed that fits.",
+    "ok": true,
+    "values": {
+     "plan": {
+      "budget_gb": 106.0,
+      "files": [
+       {
+        "path": "Qwen3.8-27B-Q4_K_M.gguf",
+        "size": 19403684480
+       }
+      ],
+      "fits": true,
+      "format": "gguf",
+      "gated": false,
+      "kind": "chat",
+      "license": "apache-2.0",
+      "name": "qwen3.8-27b",
+      "need_gb": 23.0,
+      "ok": true,
+      "options": [
+       {
+        "fits": true,
+        "need_gb": 23.0,
+        "quant": "Q4_K_M",
+        "size": 19403684480
+       },
+       {
+        "fits": true,
+        "need_gb": 32.9,
+        "quant": "Q8_0",
+        "size": 28595763840
+       },
+       {
+        "fits": true,
+        "need_gb": 60.1,
+        "quant": "BF16",
+        "size": 53808282240
+       }
+      ],
+      "quant": "Q4_K_M",
+      "repo": "ggml-org/Qwen3.8-27B-GGUF",
+      "revision": "c1869413dece09109e55b7dcc2c77ef382b0d0bd",
+      "runtime": "lemonade",
+      "runtime_title": "Lemonade Server",
+      "size": 19403684480,
+      "warnings": [],
+      "why": "Q4_K_M: the best balance of quality and speed that fits."
+     }
+    }
+   },
+   "inspect_pack": {
+    "ok": true,
+    "values": {
+     "pack": {
+      "agents": [
+       {
+        "id": "field-analyst",
+        "model": "tiny-chat",
+        "name": "Field analyst"
+       }
+      ],
+      "created": "2026-11-26T09:00:00Z",
+      "drivers": 0,
+      "id": "field-kit-2026-11",
+      "images": 0,
+      "missing": [],
+      "models": [
+       {
+        "fits": true,
+        "format": "gguf",
+        "here": false,
+        "kind": "chat",
+        "license": "apache-2.0",
+        "missing": 0,
+        "name": "gpt-oss-20b",
+        "need_gb": 15.1,
+        "online": false,
+        "quant": "MXFP4",
+        "runtime": "lemonade",
+        "size": 12109566624,
+        "title": "gpt-oss 20B"
+       },
+       {
+        "fits": true,
+        "format": "gguf",
+        "here": false,
+        "kind": "embedding",
+        "license": "apache-2.0",
+        "missing": 0,
+        "name": "qwen3-embedding-0.6b",
+        "need_gb": 1.2,
+        "online": false,
+        "quant": "Q8_0",
+        "runtime": "lemonade",
+        "size": 639150592,
+        "title": "Qwen3 Embedding 0.6B"
+       }
+      ],
+      "path": "/run/media/jim/FIELDKIT/quorate-ai-pack.json",
+      "publisher": "SEVA field kits",
+      "runtimes": 0,
+      "signature": {
+       "detail": "The pack is not signed.",
+       "key": null,
+       "state": "unsigned"
+      },
+      "signed": false,
+      "size": 13385000000,
+      "title": "Field kit: chat, analysis and search",
+      "version": "2026.11.1"
+     }
+    }
+   },
+   "jobs": {
+    "ok": true,
+    "values": {
+     "jobs": []
+    }
+   },
+   "scan_usb": {
+    "message": "1 AI pack found.",
+    "ok": true,
+    "values": {
+     "drives": [],
+     "packs": [
+      {
+       "agents": [
+        {
+         "id": "field-analyst",
+         "model": "tiny-chat",
+         "name": "Field analyst"
+        }
+       ],
+       "created": "2026-11-26T09:00:00Z",
+       "drivers": 0,
+       "id": "field-kit-2026-11",
+       "images": 0,
+       "missing": [],
+       "models": [
+        {
+         "format": "gguf",
+         "kind": "chat",
+         "license": "apache-2.0",
+         "missing": 0,
+         "name": "gpt-oss-20b",
+         "online": false,
+         "quant": "MXFP4",
+         "size": 12109566624,
+         "title": "gpt-oss 20B"
+        },
+        {
+         "format": "gguf",
+         "kind": "embedding",
+         "license": "apache-2.0",
+         "missing": 0,
+         "name": "qwen3-embedding-0.6b",
+         "online": false,
+         "quant": "Q8_0",
+         "size": 639150592,
+         "title": "Qwen3 Embedding 0.6B"
+        }
+       ],
+       "on_image": false,
+       "path": "/run/media/jim/FIELDKIT/quorate-ai-pack.json",
+       "publisher": "SEVA field kits",
+       "runtimes": 0,
+       "signature": "valid",
+       "signature_detail": "The pack is not signed.",
+       "signed": true,
+       "size": 13385000000,
+       "title": "Field kit: chat, analysis and search",
+       "version": "2026.11.1"
+      }
+     ],
+     "scanned_at": "2026-11-26T17:40:32Z"
+    }
+   }
+  },
+  "modules": {
+   "ai": {
+    "agents": [
+     {
+      "builtin": true,
+      "description": "Answers questions and works with the files shared on this server.",
+      "id": "assistant",
+      "model": "gpt-oss-20b",
+      "name": "Quorate Assistant",
+      "served": true,
+      "tools": [
+       "files"
+      ]
+     }
+    ],
+    "chat_url": "https://chat.quorate.internal",
+    "default": "gpt-oss-20b",
+    "drivers": {
+     "gpu": {
+      "detail": "",
+      "ready": true,
+      "rocm": true
+     },
+     "npu": {
+      "drivers_ready": false,
+      "endpoint": null,
+      "key_secret": null,
+      "ready": false
+     },
+     "nvidia": {
+      "container_toolkit": false,
+      "driver": false
+     },
+     "pending": [
+      "npu"
+     ],
+     "scanned": true,
+     "unified_memory": {
+      "gpu_visible_gb": 112.5
+     }
+    },
+    "embedding": "qwen3-embedding-0.6b",
+    "endpoint": {
+     "internal": "http://ai-router:8000/v1",
+     "local": "http://127.0.0.1:8000/v1",
+     "url": "https://ai.quorate.internal/v1"
+    },
+    "jobs": [],
+    "keys": [
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "quorate",
+      "enabled": true,
+      "id": "svc-open-webui",
+      "kind": "service",
+      "label": "open-webui (service)",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "open-webui",
+      "prefix": "qai-rz4j",
+      "requests": 812
+     },
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "jim",
+      "enabled": true,
+      "id": "5b5858adedce",
+      "kind": "person",
+      "label": "Laptop",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "jim",
+      "prefix": "qai-Pix1",
+      "requests": 64
+     },
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "jim",
+      "enabled": true,
+      "id": "bf81f15bd8fd",
+      "kind": "person",
+      "label": "Home Assistant",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "sam",
+      "prefix": "qai-NPj0",
+      "requests": 3
+     },
+     {
+      "created_at": "2026-11-26T17:40:32Z",
+      "created_by": "quorate",
+      "enabled": true,
+      "id": "svc-cipher",
+      "kind": "service",
+      "label": "cipher (service)",
+      "last_used": "2026-11-26T08:41:00Z",
+      "owner": "cipher",
+      "prefix": "qai-0h4n",
+      "requests": 0
+     }
+    ],
+    "links": [
+     {
+      "about": "Chat and agents",
+      "name": "Open WebUI",
+      "url": "https://chat.quorate.internal"
+     }
+    ],
+    "memory": {
+     "budget_gb": 106.0,
+     "models_gb": 16.3,
+     "total_gb": 125.0,
+     "unified": true
+    },
+    "model": "gpt-oss 20B",
+    "models": [
+     "gpt-oss 20B",
+     "Qwen3 Embedding 0.6B"
+    ],
+    "plan": {
+     "backend": "vulkan",
+     "budget_gb": 106.0,
+     "gguf": "lemonade",
+     "notes": [
+      "The NPU is there, but its driver, firmware and runtime are not ready yet (amdxdna, NPU firmware 1.1+, FastFlowLM): the GPU does all the work for now."
+     ],
+     "npu": false,
+     "profile": "amd-halo",
+     "runtimes": [
+      {
+       "engine": "llama.cpp on the Radeon GPU (Vulkan or ROCm)",
+       "formats": [
+        "gguf"
+       ],
+       "id": "lemonade",
+       "image": "ghcr.io/lemonade-sdk/lemonade-server:v2026.48.3",
+       "on": true,
+       "port": 13305,
+       "stack": "ai-lemonade",
+       "title": "Lemonade Server",
+       "why": "AMD's model server: GGUF models on the gfx1151 GPU with llama.cpp Vulkan (RADV)."
+      }
+     ],
+     "safetensors": null
+    },
+    "registry": [
+     {
+      "added_at": "2026-11-26T17:40:32Z",
+      "added_by": "jim",
+      "default": true,
+      "fits": true,
+      "format": "gguf",
+      "kind": "chat",
+      "license": "apache-2.0",
+      "name": "gpt-oss-20b",
+      "need_gb": 15.1,
+      "quant": "MXFP4",
+      "runtime": "lemonade",
+      "served": true,
+      "size": 12109566624,
+      "source": "usb:field-kit@2026.11.1",
+      "state": "ready",
+      "title": "gpt-oss 20B"
+     },
+     {
+      "added_at": "2026-11-26T17:40:32Z",
+      "added_by": "jim",
+      "default": false,
+      "fits": true,
+      "format": "gguf",
+      "kind": "embedding",
+      "license": "apache-2.0",
+      "name": "qwen3-embedding-0.6b",
+      "need_gb": 1.2,
+      "quant": "Q8_0",
+      "runtime": "lemonade",
+      "served": true,
+      "size": 639150592,
+      "source": "usb:field-kit@2026.11.1",
+      "state": "ready",
+      "title": "Qwen3 Embedding 0.6B"
+     }
+    ],
+    "runtimes": [
+     {
+      "engine": "llama.cpp on the Radeon GPU (Vulkan or ROCm)",
+      "formats": [
+       "gguf"
+      ],
+      "id": "lemonade",
+      "image": "ghcr.io/lemonade-sdk/lemonade-server:v2026.48.3",
+      "installed": true,
+      "models": [
+       "gpt-oss-20b",
+       "qwen3-embedding-0.6b"
+      ],
+      "on": true,
+      "port": 13305,
+      "running": true,
+      "stack": "ai-lemonade",
+      "title": "Lemonade Server",
+      "why": "AMD's model server: GGUF models on the gfx1151 GPU with llama.cpp Vulkan (RADV)."
+     }
+    ],
+    "state": "ready"
+   },
+   "ai-models": {
+    "hf_endpoint": "https://huggingface.co",
+    "links_allowed": false,
+    "provenance": [
+     {
+      "action": "import",
+      "edition": "dod-server",
+      "files": [
+       {
+        "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+       }
+      ],
+      "host": "q-field-01",
+      "model": "gpt-oss-20b",
+      "signature": "valid",
+      "source": "usb:field-kit@2026.11.1",
+      "time": "2026-11-26T17:40:32Z",
+      "who": "jim"
+     },
+     {
+      "action": "import",
+      "edition": "dod-server",
+      "files": [
+       {
+        "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439"
+       }
+      ],
+      "host": "q-field-01",
+      "model": "qwen3-embedding-0.6b",
+      "signature": "valid",
+      "source": "usb:field-kit@2026.11.1",
+      "time": "2026-11-26T17:40:32Z",
+      "who": "jim"
+     }
+    ],
+    "signatures": "required",
+    "token": false,
+    "trusted_keys": [],
+    "usb": {
+     "drives": [],
+     "packs": [
+      {
+       "error": null,
+       "id": "field-kit-2026-11",
+       "on_image": false,
+       "path": "/run/media/jim/FIELDKIT/quorate-ai-pack.json",
+       "signature": "unsigned",
+       "signed": true,
+       "size": 13385000000,
+       "title": "Field kit: chat, analysis and search"
+      }
+     ],
+     "scanned_at": "2026-11-26T17:40:32Z"
+    }
+   }
+  },
+  "state": {
+   "ai": {
+    "applied_at": "2026-11-26 17:40:32",
+    "enabled": true,
+    "error": null,
+    "ok": true,
+    "optional": true,
+    "title": "AI"
+   },
+   "ai-models": {
+    "applied_at": "2026-11-26 17:40:32",
+    "enabled": true,
+    "error": null,
+    "ok": true,
+    "optional": false,
+    "title": "AI models"
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Quorate OS first start (gets the server ready for Quorate Setup)
+After=network-online.target firewalld.service docker.service
+Wants=network-online.target
+ConditionPathExists=!/var/lib/quorate/firstboot-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate/quorate-firstboot
+RemainAfterExit=yes
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

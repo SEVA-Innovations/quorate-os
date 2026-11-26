@@ -1,0 +1,231 @@
+{
+ "ad_allowed": false,
+ "ca": {
+  "expires": "Nov 21 10:00:00 2046 GMT",
+  "sha256": "5C:E5:02:E8:1D:F4:59:87:14:5D:A9:19:D7:FF:DC:78:29:DD:20:1B",
+  "subject": "CN=Certificate Authority,O=QUORATE.INTERNAL"
+ },
+ "changes": [
+  {
+   "detail": "Directory, Kerberos (realm QUORATE.INTERNAL) and its own certificate authority, from the base system's packages. About 2 GB of memory.",
+   "icon": "server",
+   "title": "FreeIPA runs on this server"
+  },
+  {
+   "detail": "FreeIPA's names (quorate.quorate.internal, ipa-ca.quorate.internal) go straight to its own web server; every app keeps its address through the gateway.",
+   "icon": "waypoints",
+   "title": "Port 443 is shared"
+  },
+  {
+   "detail": "Kerberos and LDAP records (SRV) next to the app names, or a list to add to your DNS.",
+   "icon": "globe",
+   "title": "DNS names for the directory"
+  },
+  {
+   "detail": "Kerberos 88 and 464, LDAP 389 and 636 for the computers that join.",
+   "icon": "ethernet-port",
+   "title": "New ports on the network"
+  },
+  {
+   "detail": "SSSD adds the directory's people next to the local accounts (those keep working), with home folders made at the first sign-in; sudo rules come from the directory.",
+   "icon": "users-round",
+   "title": "Directory accounts sign in here"
+  },
+  {
+   "detail": "Accounts (Keycloak) reads the directory: the same user name and password in every app; groups map by name (quorate-admins, quorate-users, ...).",
+   "icon": "key-round",
+   "title": "Web sign-in uses the directory"
+  },
+  {
+   "detail": "The People page adds people, groups and one-time passwords in FreeIPA.",
+   "icon": "user-plus",
+   "title": "People are added in the directory"
+  },
+  {
+   "detail": "A certificate mapping rule; the card authorities stay in /etc/sssd/pki/sssd_auth_ca_db.pem (DOD Desktop: Smart card).",
+   "icon": "id-card",
+   "title": "Smart cards sign in directory accounts"
+  },
+  {
+   "detail": "/etc/sssd/conf.d/60-quorate-directory.conf; authselect keeps its smart card, faillock and history features; /etc/nginx/quorate-stream.d/directory.conf and FreeIPA's httpd on 127.0.0.1:8981. Everything is undone when it is switched off.",
+   "icon": "file-text",
+   "title": "Files Quorate writes"
+  }
+ ],
+ "chosen": "host-ipa",
+ "controls": [
+  {
+   "detail": "Every person has one directory account (a unique user name and ID); this machine has its own account and key in the directory.",
+   "evidence": "Directory page; FreeIPA quorate.quorate.internal; /etc/krb5.keytab",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "People and devices identified"
+  },
+  {
+   "detail": "Directory accounts sign in with Kerberos or an encrypted LDAP bind (or a smart card mapped by the directory) before any access.",
+   "evidence": "/etc/sssd/conf.d/60-quorate-directory.conf",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Authenticated before access"
+  },
+  {
+   "detail": "Kerberos tickets and TLS: sign-ins cannot be replayed.",
+   "evidence": "/etc/krb5.conf",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Replay-resistant sign-in"
+  },
+  {
+   "detail": "A password an administrator sets is expired at once: it must be changed at the first sign-in.",
+   "evidence": "Directory page; FreeIPA quorate.quorate.internal",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Temporary passwords"
+  },
+  {
+   "detail": "The directory keeps only Kerberos keys (AES) and salted hashes; passwords travel encrypted (Kerberos, LDAPS).",
+   "evidence": "Directory page; FreeIPA quorate.quorate.internal",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Passwords stored hashed"
+  },
+  {
+   "detail": "Directory password policy: at least 15 characters from 4 kinds.",
+   "evidence": "ipa pwpolicy-show global_policy",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Password complexity"
+  },
+  {
+   "detail": "The last 5 passwords cannot be used again.",
+   "evidence": "ipa pwpolicy-show global_policy",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Passwords not reused"
+  },
+  {
+   "detail": "3 wrong passwords lock a directory account for 15 minutes.",
+   "evidence": "ipa pwpolicy-show",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Failed sign-ins limited"
+  },
+  {
+   "detail": "Only members of quorate-users (and the directory's admins) may sign in to its computers (HBAC rule quorate-people; allow_all is off).",
+   "evidence": "ipa hbacrule-show quorate-people",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Authorized users only"
+  },
+  {
+   "detail": "sudo on the directory's computers only for quorate-admins; who is an administrator is the organisation's decision.",
+   "evidence": "ipa sudorule-show quorate-admins-sudo",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "3.1.5"
+  },
+  {
+   "detail": "Groups (quorate-admins, cui-users, ...) decide what each person may use in the apps and on the computers.",
+   "evidence": "Directory page; FreeIPA quorate.quorate.internal",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "Only permitted functions"
+  },
+  {
+   "detail": "Smart cards sign directory accounts in on DOD desktops; MFA for every network sign-in also needs Accounts' second step (or cards required).",
+   "evidence": "certificate mapping rule quorate-smartcard",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "Multifactor authentication"
+  }
+ ],
+ "dns_records": [
+  {
+   "name": "quorate.quorate.internal",
+   "type": "A",
+   "value": "192.168.1.10"
+  },
+  {
+   "name": "ipa-ca.quorate.internal",
+   "type": "A",
+   "value": "192.168.1.10"
+  },
+  {
+   "name": "_kerberos._tcp.quorate.internal",
+   "type": "SRV",
+   "value": "0 100 88 quorate.quorate.internal."
+  },
+  {
+   "name": "_kerberos._udp.quorate.internal",
+   "type": "SRV",
+   "value": "0 100 88 quorate.quorate.internal."
+  },
+  {
+   "name": "_kerberos-master._tcp.quorate.internal",
+   "type": "SRV",
+   "value": "0 100 88 quorate.quorate.internal."
+  },
+  {
+   "name": "_kerberos-master._udp.quorate.internal",
+   "type": "SRV",
+   "value": "0 100 88 quorate.quorate.internal."
+  },
+  {
+   "name": "_kpasswd._tcp.quorate.internal",
+   "type": "SRV",
+   "value": "0 100 464 quorate.quorate.internal."
+  },
+  {
+   "name": "_kpasswd._udp.quorate.internal",
+   "type": "SRV",
+   "value": "0 100 464 quorate.quorate.internal."
+  },
+  {
+   "name": "_ldap._tcp.quorate.internal",
+   "type": "SRV",
+   "value": "0 100 389 quorate.quorate.internal."
+  },
+  {
+   "name": "_kerberos.quorate.internal",
+   "type": "TXT",
+   "value": "\"QUORATE.INTERNAL\""
+  }
+ ],
+ "dns_served": false,
+ "domain": "quorate.internal",
+ "federation": {
+  "id": "id-fixture",
+  "mapper": "mapper-fixture",
+  "synced_at": "2026-11-26 10:00",
+  "url": "ldaps://quorate.quorate.internal"
+ },
+ "fips": true,
+ "fqdn": "quorate.quorate.internal",
+ "front": true,
+ "groups": 6,
+ "joined_at": "2026-11-26 10:00",
+ "kind": "ipa",
+ "links": [
+  {
+   "about": "The directory's own web console (admin)",
+   "name": "FreeIPA console",
+   "url": "https://quorate.quorate.internal/ipa/ui"
+  }
+ ],
+ "mode": "host-ipa",
+ "people": 0,
+ "realm": "QUORATE.INTERNAL",
+ "replicas": [
+  "quorate.quorate.internal"
+ ],
+ "samba": false,
+ "server": "quorate.quorate.internal",
+ "servers": [
+  "quorate.quorate.internal"
+ ],
+ "smartcard": true,
+ "state": "on",
+ "updated_at": "2026-11-26 10:00",
+ "warnings": [],
+ "writable": true
+}

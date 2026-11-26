@@ -1,0 +1,31 @@
+# Quorate DOD Desktop: system defaults and kiosk restrictions for KDE Plasma 6.
+# Groups marked [$i] are immutable: user settings cannot override them. Each one is mapped to the NIST SP 800-171
+# requirement it supports in docs/decisions/desktop-dod.md. These are user-interface restrictions, not a security
+# boundary: the enforcing controls are PAM, file permissions, SELinux and USBGuard.
+
+[General]
+font=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Noto Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Noto Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[KDE]
+LookAndFeelPackage=org.quorate.dod
+SingleClick=false
+
+# No second session on the same seat (no "Switch User"): one person, one session at a time (3.1.1, 3.1.10, 3.3.2).
+# No downloading widgets, themes or scripts from the KDE Store (3.4.8, 3.4.9; air-gapped systems).
+[KDE Action Restrictions][$i]
+action/start_new_session=false
+action/switch_user=false
+action/lock_screen=true
+logout=true
+ghns=false
+
+# Login screen settings and telemetry settings are for administrators (3.4.1, 3.4.2): hidden from System Settings.
+[KDE Control Module Restrictions][$i]
+kcm_sddm=false
+kcm_sddm.desktop=false
+kcm_feedback=false
+kcm_feedback.desktop=false

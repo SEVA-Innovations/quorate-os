@@ -1,0 +1,39 @@
+# Quorate OS - vault: Vaultwarden (a Bitwarden-compatible password manager) at https://vault.<domain>, consumer
+# editions only. Every person signs in with their single sign-on account and keeps their own vault; the
+# administrators share the "Devices" collection of the "Quorate" organisation, where Quorate puts the admin
+# passwords it makes for routers, cameras, switches and printers.
+# Made by Quorate Setup (Device vault); settings and the (hashed) admin token are in .env (0600).
+name: vault
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.4
+    container_name: vaultwarden
+    restart: unless-stopped
+    ports: ["127.0.0.1:8960:80"]
+    environment:
+      DOMAIN: https://vault.${QUORATE_DOMAIN}
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "true"
+      INVITATION_ORG_NAME: Quorate
+      SHOW_PASSWORD_HINT: "false"
+      PASSWORD_ITERATIONS: "600000"
+      ADMIN_TOKEN: ${VW_ADMIN_TOKEN:-}
+      ORG_EVENTS_ENABLED: "true"
+      EVENTS_DAYS_RETAIN: "365"
+      SSO_ENABLED: ${VW_SSO_ENABLED:-false}
+      SSO_AUTHORITY: ${VW_SSO_AUTHORITY:-}
+      SSO_CLIENT_ID: vaultwarden
+      SSO_CLIENT_SECRET: ${VW_SSO_CLIENT_SECRET:-}
+      SSO_SCOPES: email profile offline_access
+      SSO_PKCE: "true"
+      SSO_SIGNUPS_ALLOWED: "true"
+      SSO_SIGNUPS_MATCH_EMAIL: "true"
+      SSO_ONLY: "false"
+      SSL_CERT_FILE: /etc/quorate/ca-bundle.crt
+      LOG_LEVEL: warn
+    volumes:
+      - /srv/appdata/vaultwarden:/data
+      - /etc/pki/quorate/ca-bundle.crt:/etc/quorate/ca-bundle.crt:ro
+    # Vaultwarden fetches https://auth.<domain>'s OpenID configuration itself: that name is the gateway on this host.
+    extra_hosts:
+      - "auth.${QUORATE_DOMAIN}:host-gateway"

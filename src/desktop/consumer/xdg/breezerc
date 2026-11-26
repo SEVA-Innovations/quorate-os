@@ -1,0 +1,11 @@
+# Breeze window decoration for Quorate: centred titles, large soft shadows, a hairline outline in dark mode.
+[Common]
+OutlineEnabled=true
+ShadowSize=ShadowVeryLarge
+ShadowStrength=200
+
+[Windeco]
+TitleAlignment=AlignCenterFullWidth
+ButtonSize=ButtonDefault
+DrawBorderOnMaximizedWindows=false
+DrawBackgroundGradient=false

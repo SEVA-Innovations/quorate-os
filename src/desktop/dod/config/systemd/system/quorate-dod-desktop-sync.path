@@ -1,0 +1,13 @@
+[Unit]
+Description=Quorate DOD Desktop: watch the classification, notice and server names
+
+[Path]
+PathChanged=/etc/quorate/classification.json
+PathChanged=/etc/quorate/notice.txt
+PathChanged=/etc/quorate/routes.json
+PathChanged=/etc/quorate/smartcard/state.json
+PathChanged=/run/quorate/summary.json
+Unit=quorate-dod-desktop-sync.service
+
+[Install]
+WantedBy=multi-user.target

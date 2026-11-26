@@ -1,0 +1,88 @@
+/* Directory page (S8). Loaded by pages/directory.js with a <link>. Only U1's tokens; Quorate Field stays flat. */
+.q-dir__mt { margin-top: 16px; }
+.q-dir__mb { margin-bottom: 16px; }
+.q-dir__two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1080px) { .q-dir__two { grid-template-columns: minmax(0, 1fr); } }
+.q-dir__steps { display: grid; gap: 16px; min-width: 0; }
+.q-dir__aside { min-width: 0; position: sticky; top: 16px; }
+@media (max-width: 1080px) { .q-dir__aside { position: static; } }
+
+/* the three ways in */
+.q-dir__modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 980px) { .q-dir__modes { grid-template-columns: minmax(0, 1fr); } }
+.q-dir__mode { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 12px;
+  align-items: start; padding: 16px; border-radius: var(--q-radius-lg); border: 1px solid var(--q-border);
+  background: var(--q-surface); transition: border-color var(--q-motion-fast) var(--q-ease), box-shadow var(--q-motion-fast) var(--q-ease); }
+.q-dir__mode:hover:not(.is-disabled) { border-color: var(--q-border-strong); }
+.q-dir__mode:focus-visible { outline: 2px solid var(--q-focus); outline-offset: 2px; }
+.q-dir__mode.is-chosen { border-color: var(--q-accent); box-shadow: 0 0 0 1px var(--q-accent) inset;
+  background: color-mix(in srgb, var(--q-accent) 7%, var(--q-surface)); }
+.q-dir__mode.is-disabled { cursor: not-allowed; opacity: 0.78; background: var(--q-surface-2); }
+.q-dir__mode-icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: var(--q-accent-text);
+  background: color-mix(in srgb, var(--q-accent) var(--q-soft), var(--q-surface)); }
+.q-dir__mode.is-disabled .q-dir__mode-icon { color: var(--q-muted); background: var(--q-surface); }
+.q-dir__mode-text { display: grid; gap: 6px; min-width: 0; }
+.q-dir__mode-title { font-weight: 650; font-size: var(--q-text-md); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--q-text); }
+.q-dir__mode-body { font-size: var(--q-text-sm); color: var(--q-muted); line-height: 1.5; }
+.q-dir__mode-check { color: var(--q-border-strong); }
+.q-dir__mode.is-chosen .q-dir__mode-check { color: var(--q-accent-text); }
+
+/* find the domain */
+.q-dir__find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.q-dir__find .q-fields { margin: 0; }
+@media (max-width: 520px) { .q-dir__find { grid-template-columns: minmax(0, 1fr); } }
+.q-dir__found { display: flex; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: var(--q-radius-md);
+  border: 1px solid color-mix(in srgb, var(--q-success) 40%, var(--q-border)); background: color-mix(in srgb, var(--q-success) 8%, var(--q-surface)); }
+.q-dir__found-icon { color: var(--q-success-text); flex: none; margin-top: 1px; }
+.q-dir__found-text { display: grid; gap: 4px; min-width: 0; }
+.q-dir__found-title { margin: 0; font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.q-dir__found-meta { margin: 0; font-size: var(--q-text-sm); color: var(--q-muted); overflow-wrap: anywhere; }
+.q-dir__found-meta code, .q-dir__note code, .q-dir__servers code, .q-dir__records code, .q-dir__person code {
+  font-family: var(--q-font-mono); font-size: 12.5px; }
+.q-dir__found-switch { margin-top: 6px; }
+
+/* what this changes */
+.q-dir__changes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.q-dir__changes li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.q-dir__change-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--q-accent-text);
+  background: color-mix(in srgb, var(--q-accent) var(--q-soft), var(--q-surface)); }
+.q-dir__change-title { margin: 0 0 2px; font-weight: 600; font-size: var(--q-text-sm); }
+.q-dir__change-detail { margin: 0; font-size: 13px; color: var(--q-muted); line-height: 1.5; overflow-wrap: anywhere; }
+.q-dir__changes.is-compact { gap: 10px; }
+.q-dir__go { display: grid; gap: 8px; }
+.q-dir__go .q-btn { width: 100%; justify-content: center; }
+.q-dir__go-help { margin: 0; font-size: 12.5px; color: var(--q-muted); text-align: center; }
+
+.q-dir__facts { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; font-size: var(--q-text-sm); }
+.q-dir__facts li { display: flex; gap: 10px; align-items: flex-start; color: var(--q-text); line-height: 1.45; }
+.q-dir__facts li .q-icon, .q-dir__facts li svg { color: var(--q-accent-text); flex: none; margin-top: 2px; }
+
+/* on: servers, people */
+.q-dir__servers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.q-dir__servers li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--q-radius-md);
+  background: var(--q-surface-2); border: 1px solid var(--q-hairline); flex-wrap: wrap; }
+.q-dir__servers li code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.q-dir__server-icon { color: var(--q-accent-text); display: grid; }
+.q-dir__note { margin: 12px 0 0; font-size: 13px; color: var(--q-muted); line-height: 1.5; overflow-wrap: anywhere; }
+.q-dir__note svg { vertical-align: -2px; }
+.q-dir__person { display: grid; gap: 1px; }
+.q-dir__person code { color: var(--q-muted); }
+.q-dir__groups { display: flex; flex-wrap: wrap; gap: 4px; }
+.q-dir__groupcounts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.q-dir__groupcount { font-size: 12.5px; padding: 4px 10px; border-radius: var(--q-radius-pill); background: var(--q-surface-2);
+  border: 1px solid var(--q-hairline); color: var(--q-muted); }
+.q-dir__groupcount b { color: var(--q-text); margin-right: 2px; }
+.q-dir__danger { border-color: color-mix(in srgb, var(--q-danger) 35%, var(--q-border)); }
+.q-dir__records code { overflow-wrap: anywhere; }
+/* an existing administrator's password or a one-time password: no strength meter (it is not chosen here) */
+.q-dir .q-strength { display: none; }
+.q-dir__note--icon { display: flex; gap: 8px; align-items: flex-start; }
+.q-dir__note--icon svg { flex: none; margin-top: 3px; }
+/* phones: the domain may be long; the records read better as zone-file lines */
+.q-dir__stat-name .q-stat__value, .q-dir__stat-name .q-num { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 520px) { .q-dir__stat-name .q-stat__value { font-size: 20px; } }
+.q-dir__records-pre { display: none; margin: 0; padding: 12px; border-radius: var(--q-radius-md); background: var(--q-surface-2);
+  border: 1px solid var(--q-hairline); font-family: var(--q-font-mono); font-size: 11.5px; line-height: 1.6; white-space: pre-wrap;
+  overflow-wrap: anywhere; color: var(--q-text); }
+@media (max-width: 720px) { .q-table-wrap.q-dir__records { display: none; }
+  .q-dir__records-pre { display: block; } }

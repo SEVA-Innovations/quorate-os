@@ -1,0 +1,17 @@
+[Unit]
+Description=Quorate OS: load the app images that came on the offline install image
+Documentation=file:///usr/libexec/quorate/quorate-images
+After=docker.service
+Requires=docker.service
+ConditionPathExists=/var/lib/quorate/images/index.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate/quorate-images load --all
+# In the background: Quorate Setup loads the images it needs first, and waits for this when both want the same one.
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

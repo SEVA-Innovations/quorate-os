@@ -1,0 +1,4 @@
+# Favourites in the application launcher for new users: Quorate first.
+[General]
+Prepend=org.quorate.ControlCenter.desktop;org.quorate.Home.desktop;preferred://browser;org.kde.dolphin.desktop;org.kde.konsole.desktop;systemsettings.desktop;org.kde.discover.desktop
+IgnoreDefaults=true

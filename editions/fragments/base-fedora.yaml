@@ -1,0 +1,12 @@
+# Fragment schema: build/editions.py (FRAGMENT_KEYS) and docs/decisions/build.md. Owner: A2.
+# The Fedora 45 base: package groups, the Quorate release identity instead of Fedora's, no Fedora artwork.
+area: base-fedora
+editions: [consumer-server, consumer-desktop]
+packages:
+  fedora:
+    - "@core"
+    - "@standard"
+    - quorate-release            # + quorate-release-<edition>, added by the build for each edition
+    - generic-logos              # replaced by quorate-logos once U2's branding fragment excludes it
+exclude:
+  fedora: []                     # Fedora's own release and logo packages: branding_exclude in editions/bases.yaml

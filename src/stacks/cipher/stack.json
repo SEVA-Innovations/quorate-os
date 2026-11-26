@@ -1,0 +1,23 @@
+{
+  "id": "cipher",
+  "title": "CIPHER (images for the offline installer)",
+  "about": "CIPHER's own images, built from its kit by build/cipher-images.sh; the cipher module runs CIPHER itself",
+  "group": "CIPHER",
+  "editions": [
+    "dod-server",
+    "dod-desktop"
+  ],
+  "default": false,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "optional",
+  "order": 65,
+  "module": "cipher",
+  "offline": true,
+  "network": false,
+  "kit_version": "0.20.1",
+  "services": []
+}

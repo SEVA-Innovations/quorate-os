@@ -1,0 +1,49 @@
+{
+  "_about": "U4 dashboard overlay: deep-merged over status-dod-server.json (see dashboard-consumer-server.json). Keeps the fixtures' list shape for the stacks.",
+  "domain": "quorate.internal",
+  "os": "Quorate DOD 2.0 (AlmaLinux 9.7, FIPS mode)",
+  "lan": {"interface": "eno1", "address": "10.20.0.15", "network": "10.20.0.0/24", "gateway": "10.20.0.1"},
+  "state": {
+    "system": {"title": "This server", "enabled": true, "applied_at": "@-50h", "ok": true, "error": null},
+    "storage": {"title": "Drives", "enabled": true, "applied_at": "@-50h", "ok": true, "error": null},
+    "compliance": {"title": "Compliance", "enabled": true, "applied_at": "@-50h", "ok": true, "error": null},
+    "cipher": {"title": "CIPHER", "enabled": true, "applied_at": "@-50h", "ok": true, "error": null},
+    "updates": {"title": "Updates", "enabled": true, "applied_at": "@-50h", "ok": true, "error": null},
+    "fans": {"title": "Quiet fans", "enabled": false, "applied_at": null, "ok": null, "error": null}
+  },
+  "modules": {
+    "system": {
+      "hostname": "q-field-01", "timezone": "America/New_York", "os": "Quorate DOD 2.0 (AlmaLinux 9.7, FIPS mode)",
+      "lan": {"interface": "eno1", "address": "10.20.0.15", "network": "10.20.0.0/24", "gateway": "10.20.0.1"},
+      "heal_log": [
+        "@-24m  scrutiny: unhealthy for 4 minutes - restarting it",
+        "@-9h  renewed the certificate for *.quorate.internal (397 days)",
+        "@-20h  updates: 6 security packages, no restart needed",
+        "@-31h  cleared 1.4 GB of old container images",
+        "@-2d  cipher-worker: exited with error 137 - restarting it"
+      ]
+    },
+    "storage": {
+      "apps_disk": "8d1c5c0e-7a3e-4c55-9f1d-2a61c0ffee01", "media": [],
+      "disks": [
+        {"path": "/dev/nvme1n1p1", "uuid": "8d1c5c0e-7a3e-4c55-9f1d-2a61c0ffee01", "fstype": "xfs", "label": "data", "size": 4000787030016,
+         "mountpoints": ["/srv"], "disk": "/dev/nvme1n1", "model": "Samsung SSD 990 PRO 4TB", "usb": false},
+        {"path": "/dev/sdb1", "uuid": "a1b2c3d4-0000-4c55-9f1d-2a61c0ffee02", "fstype": "xfs", "label": "evidence", "size": 2000398934016,
+         "mountpoints": [], "disk": "/dev/sdb", "model": "Micron 5400 PRO", "usb": false}
+      ]
+    },
+    "compliance": {"classification": "CUI", "fips": true, "selinux": "enforcing", "audit": true, "usbguard": true, "aide": true,
+                   "controls": {"met": 37, "partial": 37, "organisation": 34, "org": 34, "not_met": 2, "total": 110, "system": 76, "score": 34, "poam": ["3.13.11", "3.14.2"], "sentence": "37 of 110 requirements met by Quorate (34 are your organisation's)", "claims_at": "2026-11-26T06:00:00Z", "generated_at": "2026-11-26T06:00:00Z"}, "profile": "NIST SP 800-171 r2 (CUI)", "last_scan": "@-6hZ"},
+    "cipher": {"enabled": true, "state": "running", "sources": 6, "recording": 2, "recordings_today": 14, "queue": 3, "retention_days": 90, "marking": "CUI"},
+    "files": {"shares": [{"name": "cases", "protocol": "SMB 3 (Kerberos)", "path": "\\\\q-field-01\\cases", "access": "cui-users", "state": "running"},
+                         {"name": "evidence", "protocol": "SMB 3 (Kerberos)", "path": "\\\\q-field-01\\evidence", "access": "auditors (read only)", "state": "running"}]},
+    "ai": {"state": "ready", "model": "Llama 3.3 70B", "models": ["Llama 3.3 70B", "Qwen3 32B", "Whisper large-v3"], "runtime": "vllm", "agents": 4},
+    "ai-models": {"packs": [{"id": "dod-base", "name": "DOD base models", "source": "usb", "state": "installed", "models": 3, "verified": true}]},
+    "gpu": {"secure_boot": true,
+            "ready": {"profile": "amd-halo", "amd": {"amdgpu": true, "kfd": true, "render_nodes": ["renderD128"], "gfx": "gfx1151", "rocm": true, "kernel": "5.14.0-611.el9.x86_64"},
+                      "npu": {"name": "XDNA 2", "driver": false, "device": false}}},
+    "fans": {"enabled": false, "channels": [], "now": null},
+    "updates": {"os": "security", "stacks": "notify", "timer": true, "pending": 0, "checked_at": "@-2hZ"},
+    "remote-access": {"enabled": false, "method": "ipsec"}
+  }
+}

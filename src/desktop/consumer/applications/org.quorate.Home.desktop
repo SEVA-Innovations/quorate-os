@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Quorate Home
+GenericName=Dashboard
+Comment=Every app on this Quorate server on one page
+Exec=/usr/libexec/quorate-desktop/quorate-open home
+Icon=quorate-home
+Terminal=false
+Categories=Network;System;
+Keywords=quorate;home;dashboard;apps;homepage;
+StartupNotify=false

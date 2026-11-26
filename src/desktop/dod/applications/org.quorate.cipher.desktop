@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=CIPHER
+GenericName=Audio and video analysis
+Comment=Open CIPHER, offline capture and AI analysis, in the web browser
+Exec=/usr/libexec/quorate/quorate-open cipher
+Icon=org.quorate.cipher
+Terminal=false
+Categories=Office;AudioVideo;Network;
+Keywords=cipher;transcription;analysis;recording;video;audio;
+StartupNotify=false

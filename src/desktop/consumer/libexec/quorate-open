@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+"""quorate-open control-center|home|app ID|URL - open a Quorate page in the default browser.
+
+The addresses come from the public server summary (/run/quorate/summary.json, written by Quorate Heal), so they
+follow the domain the person chose. Without a summary: the Control Center on this machine, and the Homepage
+dashboard on its Quorate 1 port. Runs as the signed-in person; no root, nothing but local files.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+
+SUMMARY = "/run/quorate/summary.json"
+FALLBACK_CC = "https://localhost:9090/quorate"
+FALLBACK_HOME = "http://localhost:3000"
+
+
+def summary() -> dict:
+    try:
+        with open(SUMMARY, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def resolve(what: str, arg: str | None, s: dict) -> str:
+    if what == "control-center":
+        return s.get("control_center") or FALLBACK_CC
+    if what == "home":
+        if s.get("home"):
+            return s["home"]
+        for svc in s.get("services") or []:
+            if isinstance(svc, dict) and svc.get("id") == "homepage" and svc.get("url"):
+                return svc["url"]
+        return FALLBACK_HOME
+    if what == "app" and arg:
+        for svc in s.get("services") or []:
+            if isinstance(svc, dict) and svc.get("id") == arg and svc.get("url"):
+                return svc["url"]
+        raise SystemExit(f"No app called {arg!r} on this server.")
+    raise SystemExit(__doc__.strip().splitlines()[0])
+
+
+def main(argv: list[str]) -> int:
+    if not argv:
+        print(__doc__.strip().splitlines()[0], file=sys.stderr)
+        return 2
+    url = resolve(argv[0], argv[1] if len(argv) > 1 else None, summary())
+    if not url.startswith(("https://", "http://")):
+        print(f"Not a web address: {url!r}", file=sys.stderr)
+        return 1
+    if "--print" in argv:
+        print(url)
+        return 0
+    return subprocess.call(["xdg-open", url])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

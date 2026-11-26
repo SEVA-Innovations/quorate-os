@@ -1,0 +1,31 @@
+# AI on the Quorate machine (blueprint 1.3). Owner: S3 (modules ai and ai-models, stacks ai*, page ai).
+# Drivers, kernel arguments and ROCm/NVIDIA/NPU installs are S7's fragment (ai-drivers); this one only brings what
+# the AI stacks need on the installed system and on the offline installer.
+area: ai
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  common:
+    - openssl            # AI pack signatures (openssl dgst -verify; the system OpenSSL, FIPS provider on DOD)
+    - util-linux         # logger: every model import is also written to the journal (identifier quorate-ai)
+# The images that go on the offline installer. The model servers every machine of that architecture may need:
+# llama.cpp on the processor and on NVIDIA (CUDA 13), Lemonade for AMD (x86_64 only), the endpoint and Open WebUI.
+# The vLLM images (10-23 GB) are left to AI packs or the internet; so are the models themselves.
+stacks:
+  offline: [ai, ai-llamacpp, ai-llamacpp-cuda]
+  offline+x86_64: [ai-lemonade]
+  offline+consumer: [ai-search]
+# An offline installer may also carry a Quorate AI pack (a folder quorate-ai-pack/ next to quorate-images/, with
+# quorate-ai-pack.json). It is copied to the new system; the first setup imports it (checksums, signature,
+# provenance) instead of downloading the starter models.
+kickstart_post_nochroot:
+  offline: |
+    src=/run/install/repo/quorate-ai-pack
+    dst="${ANA_INSTALL_PATH:-/mnt/sysroot}/var/lib/quorate/ai-pack"
+    if [ -f "$src/quorate-ai-pack.json" ]; then
+      mkdir -p "$dst" && cp -a "$src/." "$dst/" && chmod -R go-w "$dst" && echo "quorate: AI pack copied to $dst"
+    fi
+x-owner: S3
+x-notes: >
+  The images are pinned in src/stacks/ai*/compose.yaml (checked on the registries 2026-11-26): UBI 10 Python
+  10.3, Open WebUI v0.7.2-slim, llama.cpp b12723 (server, server-cuda13), Lemonade v2026.48.3, SearXNG
+  2026.11.23, NGC vLLM 26.11, vLLM v0.34.0, ROCm vLLM 10.2.0.

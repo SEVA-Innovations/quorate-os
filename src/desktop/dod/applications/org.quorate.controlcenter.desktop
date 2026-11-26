@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Quorate Control Center
+GenericName=System administration
+Comment=Set up and check this Quorate system in the web browser
+Exec=/usr/libexec/quorate/quorate-open control-center
+Icon=org.quorate.controlcenter
+Terminal=false
+Categories=System;Settings;
+Keywords=quorate;cockpit;settings;admin;compliance;
+StartupNotify=false

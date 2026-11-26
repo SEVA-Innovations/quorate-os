@@ -1,0 +1,26 @@
+[Unit]
+Description=Quorate DOD Desktop: refresh the classification banner, sign-in notice and desktop links
+Documentation=file:///usr/share/quorate/notices/README
+After=local-fs.target
+Before=display-manager.service sddm.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate/quorate-dod-desktop-sync
+UMask=0022
+ProtectSystem=strict
+ReadWritePaths=/run -/etc/firefox
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

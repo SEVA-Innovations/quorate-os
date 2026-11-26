@@ -1,0 +1,108 @@
+# Quorate DOD Desktop (U3): KDE Plasma 6 (Wayland) with the Quorate Field look, the classification banner on every
+# screen and above the lock screen, the system-use notice at sign-in (SDDM), smart card (CAC/PIV) sign-in for local
+# accounts, session controls and the DOD work set. Owner: U3. Decisions and sources: docs/decisions/desktop-dod.md.
+#
+# Plasma 6 needs EL 10: EPEL 10 ships Plasma 6.7, EPEL 9 only Plasma 5.27 (checked with dnf repoquery on Rocky 9.9
+# and 10.3, Nov 2026). Every name below exists on both EL 9 and EL 10 so the merge resolves on either; the names that
+# differ (konsole / konsole5, jetbrains-mono-fonts, plasma-print-manager, LibreOffice on EL 9) are weak
+# dependencies of quorate-desktop-dod. LibreOffice is not packaged for EL 10 at all (Red Hat removed it; EPEL 10
+# has none): it comes from Flathub (org.libreoffice.LibreOffice), see the decisions file.
+area: desktop-dod
+editions: [dod-desktop]
+packages:
+  el:
+    - quorate-desktop-dod          # banner, notices, sign-in theme, smart card helper, look, kiosk, launchers
+    # Plasma (Wayland session only), sign-in and lock screen
+    - plasma-workspace
+    - plasma-desktop
+    - kwin
+    - kscreenlocker
+    - layer-shell-qt
+    - sddm
+    - sddm-wayland-plasma
+    - plasma-breeze
+    - breeze-icon-theme
+    - breeze-cursor-theme
+    - plasma-integration
+    - xdg-desktop-portal-kde
+    - xorg-x11-server-Xwayland
+    - polkit-kde
+    - kde-gtk-config
+    - plasma-nm
+    - plasma-nm-openswan           # IPsec (libreswan) VPN, the FIPS path for CUI remote access
+    - NetworkManager-libreswan
+    - plasma-pa
+    - pipewire-pulseaudio
+    - wireplumber
+    - powerdevil
+    - kscreen
+    - kinfocenter
+    - plasma-systemsettings
+    - plasma-systemmonitor
+    - plasma-disks
+    - plasma-milou
+    - kmenuedit
+    - kdeplasma-addons
+    - ksshaskpass
+    - qt6-qtdeclarative
+    - qt6-qtsvg
+    - qt6-qtwayland
+    - google-noto-sans-fonts
+    - google-noto-sans-mono-fonts
+    # DOD work set
+    - firefox                      # policies: /etc/firefox/policies/policies.json (no telemetry, smart card module)
+    - dolphin
+    - okular                       # PDF, and PDF signatures with the smart card through NSS
+    - remmina
+    - remmina-plugins-rdp
+    - ark
+    - gwenview
+    - spectacle
+    - kwrite
+    - kate
+    - kcalc
+    - flatpak                      # LibreOffice on EL 10 (Flathub bundle)
+    # smart card (CAC/PIV) sign-in
+    - opensc
+    - pcsc-lite
+    - pcsc-lite-ccid
+    - p11-kit
+    - p11-kit-trust
+    - sssd
+    - sssd-proxy
+    - sssd-tools
+    - authselect
+    - gnutls-utils
+    - nss-tools
+    - pcsc-tools
+exclude:
+  el:
+    - plasma-login-manager         # SDDM is the display manager here (the consent theme); EPEL 10's KDE group pulls it
+    - kcm-plasmlogin
+    - plasma-discover*             # no app store, no user-installed software (NIST 800-171 3.4.9)
+    - plasma-welcome
+    - plasma-drkonqi               # crash reports to bugs.kde.org
+    - kde-connect                  # phone pairing and file transfer over the LAN
+    - kdeconnectd
+    - krfb                         # VNC desktop sharing
+    - krdp                         # RDP desktop sharing
+    - kdenetwork-filesharing       # shares made by users (3.1.3 information flow)
+    - samba-usershares
+    # (kaccounts-integration-qt6 stays: plasma-desktop and kf6-purpose link against it; the online-account
+    #  providers are what lets people add accounts, and they stay out)
+    - kaccounts-providers
+    - kio-gdrive
+    - plasma-vault                 # CryFS/gocryptfs/EncFS: not FIPS-validated cryptography
+    - plasma-workspace-geolocation
+    - NetworkManager-config-connectivity-redhat   # connectivity checks to an Internet host
+    - PackageKit-command-not-found
+    - plasma-pk-updates
+    - toolbox
+    - keepassxc                    # its cryptography is Botan, not a FIPS-validated module; see the decisions file
+services_enable:
+  el: [sddm, quorate-dod-desktop-sync, quorate-dod-desktop-sync.path, pcscd.socket]
+kickstart_post: |
+  # Quorate DOD Desktop (U3): start at the sign-in screen; banner for every user; banner/notice files now.
+  systemctl set-default graphical.target
+  systemctl --global enable quorate-marking.service || :
+  /usr/libexec/quorate/quorate-dod-desktop-sync || :

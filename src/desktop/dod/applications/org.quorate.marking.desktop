@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Quorate classification banner
+Comment=Shows the classification level on every screen and above the lock screen
+Exec=/usr/libexec/quorate/quorate-marking
+Icon=quorate-dod
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-Wayland-Interfaces=kde_lockscreen_overlay_v1

@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep the Quorate desktop in step with the server summary
+
+[Path]
+PathChanged=/run/quorate/summary.json
+Unit=quorate-desktop-sync.service
+
+[Install]
+WantedBy=multi-user.target

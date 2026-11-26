@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Category": "",
+        "Description": "Flat, opaque Plasma style for Quorate DOD Desktop. Shapes come from the default Plasma style; colors follow the Quorate Field color scheme.",
+        "EnabledByDefault": true,
+        "Id": "quorate-field",
+        "License": "MIT",
+        "Name": "Quorate Field",
+        "Version": "2.0.0"
+    },
+    "X-Plasma-API": "5.0"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "files",
+  "title": "Files",
+  "about": "A folder for each group and person in the browser and over WebDAV (SFTPGo), behind the gateway",
+  "group": "Files",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop",
+    "dod-server",
+    "dod-desktop"
+  ],
+  "default": false,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 30,
+  "module": "files",
+  "env": {
+    "FILES_GODEBUG": "",
+    "FILES_IDLE_MINUTES": "15",
+    "FILES_SHARES": "true"
+  },
+  "services": [
+    {
+      "name": "Files",
+      "container": "files-router",
+      "port": 8750,
+      "scheme": "http",
+      "path": "/",
+      "about": "Group folders in the browser; WebDAV at /dav/",
+      "route": "files",
+      "icon": "folder",
+      "homepage": false,
+      "websocket": false,
+      "max_body": "0",
+      "oidc": {
+        "client": "files",
+        "redirect": ["/web/oidc/redirect"],
+        "env": {
+          "secret": "FILES_OIDC_SECRET",
+          "client_id": "FILES_OIDC_CLIENT_ID",
+          "issuer": "FILES_OIDC_ISSUER",
+          "enabled": "FILES_OIDC_ENABLED"
+        }
+      }
+    }
+  ]
+}

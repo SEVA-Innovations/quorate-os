@@ -1,0 +1,17 @@
+# Quorate DOD Desktop: lock the session after 15 minutes without input, on resume, with no grace period
+# (NIST SP 800-171 3.1.10 session lock with pattern-hiding displays; DISA STIG 15-minute limit).
+# [$i]: users cannot lengthen or turn off the lock. The classification banner stays visible above the lock screen.
+[Daemon][$i]
+Autolock=true
+Timeout=15
+Lock=true
+LockGrace=0
+LockOnResume=true
+RequirePassword=true
+
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/QuorateField/
+PreviewImage=file:///usr/share/wallpapers/QuorateField/

@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Wallpaper/Images",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Description": "Quorum rings in violet and cyan light, on night blue",
+        "Id": "QuorateNight",
+        "License": "MIT",
+        "Name": "Quorate Night"
+    }
+}

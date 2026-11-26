@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "How the Quorate server on this machine is doing: apps, updates and AI, in plain words",
+        "EnabledByDefault": true,
+        "FormFactors": [
+            "desktop",
+            "panel"
+        ],
+        "Icon": "quorate",
+        "Id": "org.quorate.status",
+        "License": "MIT",
+        "Name": "Quorate status",
+        "Version": "2.0.0",
+        "Website": "https://localhost:9090/quorate"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

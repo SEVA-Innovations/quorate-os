@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Category": "",
+        "Description": "Quorate glass: rounded, blurred panels and popups that follow the Quorate Night and Day colors",
+        "EnabledByDefault": true,
+        "Id": "quorate",
+        "License": "MIT",
+        "Name": "Quorate",
+        "Version": "2.0.0",
+        "Website": "https://localhost:9090/quorate"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

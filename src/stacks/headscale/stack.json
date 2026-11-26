@@ -1,0 +1,40 @@
+{
+  "id": "headscale",
+  "title": "Headscale",
+  "about": "Your own Tailscale control server: devices join your private network with no outside account",
+  "group": "Network",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop"
+  ],
+  "default": false,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 35,
+  "module": "remote-access",
+  "network": false,
+  "services": [
+    {
+      "name": "Headscale",
+      "container": "headscale",
+      "port": 8700,
+      "scheme": "http",
+      "path": "",
+      "about": "Private network control server (for the Tailscale apps)",
+      "route": "headscale",
+      "icon": "tailscale",
+      "homepage": false,
+      "websocket": true,
+      "oidc": {
+        "client": "headscale",
+        "redirect": [
+          "/oidc/callback"
+        ]
+      }
+    }
+  ]
+}

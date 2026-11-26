@@ -1,0 +1,16 @@
+"""The two system-use notices, word for word as U3 ships them in /usr/share/quorate/notices/ (quorate-desktop-dod).
+
+DOD Server does not install that package, so the compliance module carries the same texts; tests check they stay
+identical to src/desktop/dod/notices/*.txt. The DoD text is the Standard Mandatory DoD Notice and Consent Banner
+(DISA RHEL 9 STIG RHEL-09-211020 check text), a U.S. Government work. The CUI text is Quorate's (MIT).
+"""
+
+from __future__ import annotations
+
+DOD = 'You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.\n'
+
+CUI = 'This computer system is provided by your organization for authorized use only. It stores, processes and transmits Controlled Unclassified Information (CUI), which must be protected as required by 32 CFR Part 2002, NIST SP 800-171 and the contracts under which your organization receives it.\n\nBy signing in, you acknowledge and agree that:\n\n- You will use this system only for purposes your organization has authorized, and you will handle CUI according to its markings, your training and the applicable laws, regulations and contract terms.\n\n- Use of this system, including communications and stored data, is monitored, recorded and audited. You have no expectation of privacy in any data on this system.\n\n- Information on this system may be inspected and disclosed to authorized officials, including U.S. Government representatives, for security, incident response, audit and legal purposes.\n\n- Unauthorized access or use, or the improper handling or disclosure of CUI, may result in disciplinary action and in civil and criminal penalties.\n\nSigning in means you consent to these conditions. If you do not agree, do not sign in. Report suspected security incidents to your security officer.\n'
+
+TEMPLATES = {"dod": DOD, "cui": CUI}
+TITLES = {"dod": "Standard Mandatory DoD Notice and Consent Banner",
+          "cui": "System use notice - Controlled Unclassified Information"}

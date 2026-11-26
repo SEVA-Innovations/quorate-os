@@ -1,0 +1,14 @@
+{"schema": 1, "quorate": "2.0.0", "generated_at": "@-1mZ", "edition": "dod-server", "edition_name": "Quorate DOD Server", "is_dod": true,
+ "hostname": "q-field-01", "domain": "quorate.internal", "setup_done": true, "health": "degraded",
+ "services": [
+   {"name": "Docker", "ok": true, "detail": ""},
+   {"name": "Apps", "ok": false, "detail": "11 running; not well: scrutiny"},
+   {"name": "Network", "ok": true, "detail": "gateway 10.20.0.1"},
+   {"name": "Disk space", "ok": true, "detail": ""},
+   {"name": "Update timer", "ok": true, "detail": "", "module": "updates"},
+   {"name": "Audit (auditd)", "ok": true, "detail": "", "module": "compliance"},
+   {"name": "USBGuard", "ok": true, "detail": "", "module": "compliance"},
+   {"name": "CIPHER", "ok": true, "detail": "", "module": "cipher"}
+ ],
+ "modules": {}, "updates": {"os": "security", "stacks": "notify", "pending": 0, "checked_at": "@-2hZ"},
+ "ai": {"state": "ready", "model": "Llama 3.3 70B"}, "classification": "CUI", "public": {}}

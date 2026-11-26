@@ -1,0 +1,17 @@
+{
+  "id": "ai-vllm-rocm",
+  "title": "AI: vLLM (ROCm)",
+  "about": "Hugging Face models as they are, on the Radeon GPU (ROCm)",
+  "group": "AI",
+  "module": "ai",
+  "editions": ["consumer-server", "consumer-desktop", "dod-server", "dod-desktop"],
+  "default": false,
+  "required": false,
+  "arch": ["x86_64"],
+  "gpu": "optional",
+  "order": 65,
+  "secrets": {"VLLM_API_KEY": 32},
+  "services": [
+    {"name": "vLLM (ROCm)", "container": "ai-vllm-rocm", "about": "vLLM on ROCm (only through the AI endpoint)", "homepage": false}
+  ]
+}

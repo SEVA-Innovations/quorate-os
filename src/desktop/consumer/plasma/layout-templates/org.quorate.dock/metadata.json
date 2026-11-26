@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/LayoutTemplate",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Quorate"
+            }
+        ],
+        "Category": "",
+        "Description": "A floating glass dock: launcher, apps, Quorate status, system tray and clock",
+        "EnabledByDefault": true,
+        "Id": "org.quorate.dock",
+        "License": "MIT",
+        "Name": "Quorate dock",
+        "Version": "2.0.0"
+    },
+    "X-Plasma-ContainmentCategories": [
+        "panel"
+    ],
+    "X-Plasma-Shell": "plasmashell"
+}

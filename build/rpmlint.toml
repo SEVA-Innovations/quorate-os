@@ -1,0 +1,10 @@
+# rpmlint settings for the Quorate packages (build/inside.sh lints every RPM it builds; errors fail the build).
+# Each filter says why the rule does not apply to Quorate. Format: rpmlint 2 (TOML), regular expressions.
+Filters = [
+    # Product, file and protocol names in descriptions that the en_US dictionary does not know.
+    "spelling-error \\([\"'](cpp|vLLM|srv|redhat|installer's|nginx|os|json|txt|Quorate|Quorate's|Plasma|Cockpit|CIPHER|Lemonade|Ollama|Keycloak|Tailscale|SFTPGo|FIPS|CUI|DOD|NPU|GPU|ROCm|XDNA|Jellyfin|Plex|KDE|SDDM|PIV|CAC|IPsec|libreswan)[\"']",
+    # quorate-logos(-dod) installs the same picture under every name other software asks for (fedora-logo-icon,
+    # start-here, bootlogo, the spinner watermark: the paths of fedora-logos / almalinux-logos), about 0.9 MB in all.
+    # EL 10's rpmlint makes that an error; Fedora's does not.
+    "quorate-logos(-dod)?\\.noarch: E: files-duplicated-waste",
+]

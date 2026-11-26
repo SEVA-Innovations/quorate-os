@@ -1,0 +1,48 @@
+# Quorate OS - vLLM on NVIDIA GPUs: Hugging Face (safetensors) models as they are. One model at a time (the ai
+# module picks it: VLLM_MODEL / VLLM_NAME in .env). COMPOSE_PROFILES (in .env) picks the image: "ngc" is NVIDIA's own
+# container for the GB10 (DGX Spark and OEM boxes, arm64), "upstream" is vLLM's image for other NVIDIA GPUs. Both
+# answer as http://ai-vllm:8000 on the shared network. These images are 10-12 GB: they are not on the offline
+# installer (an AI pack can carry one).
+name: ai-vllm
+services:
+  ai-vllm-ngc:
+    image: nvcr.io/nvidia/vllm:26.11-py3
+    profiles: [ngc]
+    container_name: ai-vllm-ngc
+    restart: unless-stopped
+    command: ["vllm", "serve", "${VLLM_MODEL:-/models/none}", "--served-model-name", "${VLLM_NAME:-none}",
+              "--host", "0.0.0.0", "--port", "8000", "--gpu-memory-utilization", "${VLLM_GPU_UTIL:-0.6}",
+              "--max-model-len", "${VLLM_MAX_LEN:-32768}"]
+    gpus: all
+    ipc: host
+    environment:
+      VLLM_API_KEY: "${VLLM_API_KEY}"
+      HF_HUB_OFFLINE: "1"
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - /srv/ai/models/hf:/models:ro
+      - /srv/appdata/ai/vllm/cache:/root/.cache
+    networks:
+      default:
+        aliases: [ai-vllm]
+
+  ai-vllm-upstream:
+    image: vllm/vllm-openai:v0.34.0
+    profiles: [upstream]
+    container_name: ai-vllm-upstream
+    restart: unless-stopped
+    command: ["${VLLM_MODEL:-/models/none}", "--served-model-name", "${VLLM_NAME:-none}",
+              "--host", "0.0.0.0", "--port", "8000", "--gpu-memory-utilization", "${VLLM_GPU_UTIL:-0.85}",
+              "--max-model-len", "${VLLM_MAX_LEN:-32768}"]
+    gpus: all
+    ipc: host
+    environment:
+      VLLM_API_KEY: "${VLLM_API_KEY}"
+      HF_HUB_OFFLINE: "1"
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - /srv/ai/models/hf:/models:ro
+      - /srv/appdata/ai/vllm/cache:/root/.cache
+    networks:
+      default:
+        aliases: [ai-vllm]

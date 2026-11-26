@@ -1,0 +1,153 @@
+{
+ "ad_allowed": false,
+ "ca": {
+  "expires": "Nov 21 10:00:00 2046 GMT",
+  "sha256": "5C:E5:02:E8:1D:F4:59:87:14:5D:A9:19:D7:FF:DC:78:29:DD:20:1B",
+  "subject": "CN=Certificate Authority,O=CORP.EXAMPLE.TEST"
+ },
+ "changes": [
+  {
+   "detail": "Its own machine account and key (/etc/krb5.keytab); time must agree with the domain's within 5 minutes.",
+   "icon": "link",
+   "title": "This server joins corp.example.test (FreeIPA / IdM)"
+  },
+  {
+   "detail": "SSSD adds the directory's people next to the local accounts (those keep working), with home folders made at the first sign-in; sudo rules come from the directory.",
+   "icon": "users-round",
+   "title": "Directory accounts sign in here"
+  },
+  {
+   "detail": "Accounts (Keycloak) reads the directory: the same user name and password in every app; groups map by name (quorate-admins, quorate-users, ...).",
+   "icon": "key-round",
+   "title": "Web sign-in uses the directory"
+  },
+  {
+   "detail": "The People page adds people, groups and one-time passwords in FreeIPA.",
+   "icon": "user-plus",
+   "title": "People are added in the directory"
+  },
+  {
+   "detail": "A certificate mapping rule; the card authorities stay in /etc/sssd/pki/sssd_auth_ca_db.pem (DOD Desktop: Smart card).",
+   "icon": "id-card",
+   "title": "Smart cards sign in directory accounts"
+  },
+  {
+   "detail": "/etc/sssd/conf.d/60-quorate-directory.conf; authselect keeps its smart card, faillock and history features. Everything is undone when it is switched off.",
+   "icon": "file-text",
+   "title": "Files Quorate writes"
+  }
+ ],
+ "chosen": "join-ipa",
+ "controls": [
+  {
+   "detail": "Every person has one directory account (a unique user name and ID); this machine has its own account and key in the directory.",
+   "evidence": "Directory page; FreeIPA ipa1.corp.example.test; /etc/krb5.keytab",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "People and devices identified"
+  },
+  {
+   "detail": "Directory accounts sign in with Kerberos or an encrypted LDAP bind (or a smart card mapped by the directory) before any access.",
+   "evidence": "/etc/sssd/conf.d/60-quorate-directory.conf",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Authenticated before access"
+  },
+  {
+   "detail": "Kerberos tickets and TLS: sign-ins cannot be replayed.",
+   "evidence": "/etc/krb5.conf",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Replay-resistant sign-in"
+  },
+  {
+   "detail": "A password an administrator sets is expired at once: it must be changed at the first sign-in.",
+   "evidence": "Directory page; FreeIPA ipa1.corp.example.test",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Temporary passwords"
+  },
+  {
+   "detail": "The directory keeps only Kerberos keys (AES) and salted hashes; passwords travel encrypted (Kerberos, LDAPS).",
+   "evidence": "Directory page; FreeIPA ipa1.corp.example.test",
+   "id": "id-fixture",
+   "state": "met",
+   "title": "Passwords stored hashed"
+  },
+  {
+   "detail": "The directory's policy asks for 8 characters from 0 kinds (15 and 4 meet 3.5.7 as Quorate reads it).",
+   "evidence": "ipa pwpolicy-show global_policy",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "Password complexity"
+  },
+  {
+   "detail": "The last 0 passwords cannot be used again.",
+   "evidence": "ipa pwpolicy-show global_policy",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "Passwords not reused"
+  },
+  {
+   "detail": "6 wrong passwords lock a directory account for 10 minutes.",
+   "evidence": "ipa pwpolicy-show",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "Failed sign-ins limited"
+  },
+  {
+   "detail": "Groups (quorate-admins, cui-users, ...) decide what each person may use in the apps and on the computers.",
+   "evidence": "Directory page; FreeIPA ipa1.corp.example.test",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "Only permitted functions"
+  },
+  {
+   "detail": "Smart cards sign directory accounts in on DOD desktops; MFA for every network sign-in also needs Accounts' second step (or cards required).",
+   "evidence": "certificate mapping rule quorate-smartcard",
+   "id": "id-fixture",
+   "state": "partial",
+   "title": "Multifactor authentication"
+  }
+ ],
+ "dns_records": [],
+ "dns_served": false,
+ "domain": "corp.example.test",
+ "federation": {
+  "id": "id-fixture",
+  "mapper": "mapper-fixture",
+  "synced_at": "2026-11-26 10:00",
+  "url": "ldaps://ipa1.corp.example.test"
+ },
+ "fips": true,
+ "fqdn": "quorate.corp.example.test",
+ "front": false,
+ "groups": 6,
+ "joined_at": "2026-11-26 10:00",
+ "kind": "ipa",
+ "links": [
+  {
+   "about": "The directory's own web console (admin)",
+   "name": "FreeIPA console",
+   "url": "https://ipa1.corp.example.test/ipa/ui"
+  }
+ ],
+ "mode": "join-ipa",
+ "people": 3,
+ "realm": "CORP.EXAMPLE.TEST",
+ "replicas": [
+  "ipa1.corp.example.test",
+  "ipa2.corp.example.test"
+ ],
+ "samba": false,
+ "server": "ipa1.corp.example.test",
+ "servers": [
+  "ipa1.corp.example.test",
+  "ipa2.corp.example.test"
+ ],
+ "smartcard": true,
+ "state": "on",
+ "updated_at": "2026-11-26 10:00",
+ "warnings": [],
+ "writable": true
+}

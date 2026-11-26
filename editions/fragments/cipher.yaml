@@ -1,0 +1,18 @@
+# CIPHER inside Quorate (SEVA Innovations; proprietary - for Jim's own builds, never published). Owner: S5 (module
+# cipher, docs/decisions/cipher.md).
+#  * DOD editions install the quorate-cipher package: the CIPHER kit (zip) the cipher module installs into
+#    /srv/cipher at the first setup. The consumer editions do not carry the kit: a person adds CIPHER there from a kit
+#    of their own (Control Center > Apps > CIPHER).
+#  * R1-012: only this `dod:` line names quorate-cipher (tests/review/test_r1_cipher_editions.py pins it, and that no
+#    other fragment or spec pulls it in). The build must also copy into an image's quorate-repo only the RPMs its
+#    edition names (build side: build/inside.sh copies every built RPM today) and refuse a consumer build while
+#    src/cipher/kit/*.zip exists unless CIPHER is explicitly allowed.
+#  * DOD offline images carry CIPHER's prebuilt images (src/stacks/cipher, made by build/cipher-images.sh BEFORE
+#    ./build.sh --offline: the offline build fails on "could not fetch cipher-api:<version>" without them).
+area: cipher
+owner: S5
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  dod: [quorate-cipher]
+stacks:
+  dod: [cipher]

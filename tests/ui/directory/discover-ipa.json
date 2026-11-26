@@ -1,0 +1,27 @@
+{
+ "message": "corp.example.test: FreeIPA / IdM, Kerberos realm CORP.EXAMPLE.TEST, 1 server(s) found",
+ "ok": true,
+ "values": {
+  "discovered": {
+   "allowed": true,
+   "client": "sssd",
+   "configured": "no",
+   "domain": "corp.example.test",
+   "found": true,
+   "kind": "ipa",
+   "mode": "join-ipa",
+   "packages": [
+    "ipa-client",
+    "oddjob",
+    "oddjob-mkhomedir",
+    "sssd"
+   ],
+   "realm": "CORP.EXAMPLE.TEST",
+   "servers": [
+    "10.9.8.5"
+   ],
+   "software": "ipa"
+  },
+  "mode": "join-ipa"
+ }
+}

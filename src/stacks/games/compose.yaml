@@ -1,0 +1,74 @@
+# Quorate OS - games: RomM (ROM library with an in-browser emulator) and Crafty (Minecraft server manager).
+name: games
+services:
+  romm:
+    image: rommapp/romm:5.4.1
+    container_name: romm
+    restart: unless-stopped
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8084:8080"]
+    environment:
+      DB_HOST: romm-db
+      DB_NAME: romm
+      DB_USER: romm
+      DB_PASSWD: ${ROMM_DB_PASSWORD}
+      ROMM_AUTH_SECRET_KEY: ${ROMM_SECRET}
+      HASHEOUS_API_ENABLED: "true"
+      PLAYMATCH_API_ENABLED: "true"
+      LAUNCHBOX_API_ENABLED: "true"
+      HLTB_API_ENABLED: "true"
+      FLASHPOINT_API_ENABLED: "true"
+      # Single sign-on with Quorate's identity provider (stack.json "oidc"): on once the provider is there.
+      OIDC_ENABLED: ${ROMM_OIDC_ENABLED:-false}
+      OIDC_PROVIDER: generic
+      OIDC_CLIENT_ID: ${ROMM_OIDC_CLIENT_ID:-romm}
+      OIDC_CLIENT_SECRET: ${ROMM_OIDC_SECRET:-}
+      OIDC_SERVER_APPLICATION_URL: ${ROMM_OIDC_ISSUER:-}
+      OIDC_REDIRECT_URI: https://romm.${QUORATE_DOMAIN}/api/oauth/openid
+      OIDC_USERNAME_ATTRIBUTE: preferred_username
+      OIDC_CLAIM_ROLES: groups
+      OIDC_ROLE_ADMIN: quorate-admins
+      OIDC_ROLE_VIEWER: quorate-users,family,media
+      ROMM_BASE_URL: https://romm.${QUORATE_DOMAIN}
+    volumes:
+      - /srv/appdata/romm/resources:/romm/resources
+      - /srv/appdata/romm/redis:/redis-data
+      - /srv/appdata/romm/assets:/romm/assets
+      - /srv/appdata/romm/config:/romm/config
+      - ${ROMM_LIBRARY}:/romm/library
+    depends_on:
+      romm-db:
+        condition: service_healthy
+  romm-db:
+    image: mariadb:11.8
+    container_name: romm-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${ROMM_DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: romm
+      MARIADB_USER: romm
+      MARIADB_PASSWORD: ${ROMM_DB_PASSWORD}
+    volumes: ["/srv/appdata/romm/mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Its first start writes the admin password to /srv/appdata/crafty/config/default-creds.txt.
+  crafty:
+    image: registry.gitlab.com/crafty-controller/crafty-4:4.11.1
+    container_name: crafty
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+    # Its Minecraft servers' ports: 25500-25600 (Quorate 1), or 25566-25600 while the Minecraft server of Game
+    # servers holds 25565 (the apps module sets CRAFTY_PORTS then; two containers cannot publish the same port).
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8443:8443", "8123:8123", "19132:19132/udp",
+            "${CRAFTY_PORTS:-25500-25600}:${CRAFTY_PORTS:-25500-25600}"]
+    volumes:
+      - /srv/appdata/crafty/backups:/crafty/backups
+      - /srv/appdata/crafty/logs:/crafty/logs
+      - /srv/appdata/crafty/servers:/crafty/servers
+      - /srv/appdata/crafty/config:/crafty/app/config
+      - /srv/appdata/crafty/import:/crafty/import

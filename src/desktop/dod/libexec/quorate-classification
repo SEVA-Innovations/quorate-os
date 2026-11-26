@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -sE
+# quorate-classification - Show or set the classification banner level (Quorate DOD Desktop).
+import sys
+
+sys.path.insert(0, "/usr/lib/quorate/python")
+from quorate_dod_desktop.marking import main  # noqa: E402
+
+sys.exit(main())

@@ -1,0 +1,18 @@
+# Directory (S8): join FreeIPA / IdM or Active Directory, or run FreeIPA on this machine (Jim, 26 Nov). Off until
+# chosen in the Control Center (Setup > Directory); nothing here starts a service or opens a port at install.
+# Owner: S8. Decisions: docs/decisions/directory.md.
+#   Client side (every edition): SSSD with its IPA and AD providers, realmd/adcli, home folders (oddjob), Kerberos
+#   and LDAP tools, ipa-client (+ ipa-client-samba: Samba as an IdM member, the only SMB FIPS mode allows), and
+#   nginx's stream module (the gateway's SNI front while FreeIPA runs here).
+#   Server side: on DOD images (air gap) the FreeIPA server packages are installed but inert until "Run FreeIPA on
+#   this server" is chosen; consumer editions download them then. (A2: a repo-only list key would let the image
+#   carry them without installing them; request in directory.md.)
+area: directory
+owner: S8
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  common: [sssd, sssd-ipa, sssd-ad, sssd-tools, realmd, adcli, oddjob-mkhomedir, krb5-workstation, openldap-clients,
+           nginx-mod-stream, samba-common-tools, sssd-winbind-idmap]
+  el: [ipa-client, ipa-client-samba]
+  fedora: [freeipa-client, freeipa-client-samba]
+  dod: [ipa-server, ipa-healthcheck]

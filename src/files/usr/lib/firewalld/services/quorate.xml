@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Quorate apps</short>
+  <description>The web pages and app ports of the Quorate OS stacks (Homepage, Dockge, Portainer, Plex, Jellyfin, the *arr apps, downloads, monitoring, games and game servers).</description>
+  <port protocol="tcp" port="3000"/>
+  <port protocol="tcp" port="5001"/>
+  <port protocol="tcp" port="9443"/>
+  <port protocol="tcp" port="8888"/>
+  <port protocol="tcp" port="32400"/>
+  <port protocol="tcp" port="8096"/>
+  <port protocol="tcp" port="5055"/>
+  <port protocol="tcp" port="8265"/>
+  <port protocol="tcp" port="8266"/>
+  <port protocol="tcp" port="8989"/>
+  <port protocol="tcp" port="7878"/>
+  <port protocol="tcp" port="9696"/>
+  <port protocol="tcp" port="6767"/>
+  <port protocol="tcp" port="8080"/>
+  <port protocol="tcp" port="8081"/>
+  <port protocol="tcp" port="6881"/>
+  <port protocol="tcp" port="3001"/>
+  <port protocol="tcp" port="8082"/>
+  <port protocol="tcp" port="8083"/>
+  <port protocol="tcp" port="8200"/>
+  <port protocol="tcp" port="8084"/>
+  <port protocol="tcp" port="8443"/>
+  <port protocol="tcp" port="8123"/>
+  <port protocol="tcp" port="25565"/>
+  <port protocol="tcp" port="3080"/>
+  <port protocol="tcp" port="25500-25600"/>
+  <port protocol="udp" port="6881"/>
+  <port protocol="udp" port="7359"/>
+  <port protocol="udp" port="1900"/>
+  <port protocol="udp" port="32410"/>
+  <port protocol="udp" port="32412"/>
+  <port protocol="udp" port="32413"/>
+  <port protocol="udp" port="32414"/>
+  <port protocol="udp" port="19132"/>
+  <port protocol="udp" port="2456-2457"/>
+  <port protocol="udp" port="8211"/>
+  <port protocol="udp" port="27015"/>
+</service>

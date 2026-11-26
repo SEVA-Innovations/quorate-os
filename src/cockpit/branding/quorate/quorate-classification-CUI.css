@@ -1,0 +1,9 @@
+/* Generated from src/brand/tokens.json by src/brand/build-tokens.py - do not edit. */
+/* Classification strips on the login page: CUI. Quorate offers only UNCLASSIFIED and CUI (not accredited for classified information).
+ * The compliance module copies the chosen level's file to /etc/cockpit/branding/quorate-classification.css,
+ * which Cockpit finds before /usr/share/cockpit/branding. */
+body.login-pf::before, body.login-pf::after {
+  content: "CUI";
+  background: #502B85;
+  color: #FFFFFF;
+}

@@ -1,0 +1,28 @@
+/* Files page (S4). Loaded by pages/files.js with a <link>. Only U1's tokens. */
+.q-files__mt { margin-top: 16px; }
+.q-files__mt-lg { margin-top: 24px; }
+.q-files__two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 980px) { .q-files__two { grid-template-columns: minmax(0, 1fr); } }
+.q-files__addrs { display: grid; gap: 10px; }
+.q-files__addr { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--q-border);
+  border-radius: var(--q-radius-md); background: var(--q-surface-2); min-width: 0; }
+.q-files__addr--off { opacity: 0.85; }
+.q-files__addr-icon { width: 32px; height: 32px; flex: none; border-radius: 9px; display: grid; place-items: center;
+  color: var(--q-accent-text); background: color-mix(in srgb, var(--q-accent) var(--q-soft), var(--q-surface)); }
+.q-files__addr-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.q-files__addr-label { font-size: var(--q-text-sm); font-weight: 600; }
+.q-files__addr-value { font-family: var(--q-font-mono); font-size: 13px; overflow-wrap: anywhere; color: var(--q-text); }
+.q-files__addr-help { font-size: 12.5px; color: var(--q-muted); line-height: 1.45; }
+.q-files__addr-actions { display: flex; gap: 4px; flex: none; }
+@media (max-width: 520px) { .q-files__addr { flex-wrap: wrap; } .q-files__addr-actions { width: 100%; justify-content: flex-end; } }
+.q-files__people { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.q-files__people li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--q-hairline); }
+.q-files__people li:first-child { border-top: 0; }
+.q-files__person { flex: 1; min-width: 0; font-weight: 560; overflow: hidden; text-overflow: ellipsis; }
+.q-files__members { display: inline-flex; align-items: center; gap: 0; }
+.q-files__members .q-avatar { margin-right: -6px; box-shadow: 0 0 0 2px var(--q-surface); }
+.q-files__members-text { margin-left: 14px; font-size: var(--q-text-sm); color: var(--q-muted); }
+.q-files__folder { display: inline-flex; align-items: center; gap: 8px; color: var(--q-accent-text); }
+.q-files__folder b { color: var(--q-text); }
+.q-files__where { display: grid; gap: 2px; font-size: var(--q-text-sm); }
+.q-files__where code { font-family: var(--q-font-mono); font-size: 12px; }

@@ -1,0 +1,563 @@
+{
+ "edition": "consumer-server",
+ "groups": [
+  "Basics",
+  "Storage",
+  "Connect",
+  "People",
+  "Apps",
+  "AI",
+  "Security",
+  "Advanced"
+ ],
+ "modules": [
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "quorate",
+     "error": "Server name: letters, digits and '-' (no dots)",
+     "help": "How this server shows up on your network, e.g. quorate.",
+     "key": "hostname",
+     "label": "Server name",
+     "max_length": 63,
+     "pattern": "[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?",
+     "required": true,
+     "type": "hostname"
+    },
+    {
+     "default": "Pacific/Auckland",
+     "key": "timezone",
+     "label": "Time zone",
+     "options": [
+      {
+       "label": "UTC",
+       "value": "UTC"
+      },
+      {
+       "label": "Pacific/Auckland",
+       "value": "Pacific/Auckland"
+      },
+      {
+       "label": "Europe/London",
+       "value": "Europe/London"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "key": "",
+     "label": "Files the apps make belong to the administrator and the group media (gid 13000).",
+     "type": "info"
+    }
+   ],
+   "group": "Basics",
+   "id": "system",
+   "optional": false,
+   "order": 10,
+   "requires": [],
+   "summary": "Its name on the network and its time zone.",
+   "title": "This server",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "Ryzen AI Max+ 395: profile amd-halo, 125.0 GB memory (shared by CPU and GPU)",
+     "type": "info"
+    },
+    {
+     "key": "",
+     "label": "AMD graphics: amdgpu driver ready, compute (/dev/kfd) ready, ROCm missing; gfx1151",
+     "type": "info"
+    }
+   ],
+   "group": "Advanced",
+   "id": "gpu",
+   "optional": false,
+   "order": 15,
+   "requires": [],
+   "summary": "What this machine has for video and AI, and whether its drivers are ready.",
+   "title": "Graphics and AI hardware",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "Drives are never formatted here: format a new drive in Cockpit > Storage first. Every drive is mounted with 'nofail', so an unplugged drive never stops the server from starting.",
+     "type": "info"
+    },
+    {
+     "default": "",
+     "help": "A Linux filesystem (XFS, ext4 or Btrfs). Choose it before the apps first start.",
+     "key": "apps_disk",
+     "label": "Disk for apps and their settings (/srv)",
+     "options": [
+      {
+       "label": "Keep apps and settings on the system disk",
+       "value": ""
+      },
+      {
+       "label": "/dev/sdb - 2.0 TB XFS",
+       "value": "APPS1"
+      }
+     ],
+     "strict": false,
+     "type": "select"
+    },
+    {
+     "columns": [
+      {
+       "key": "uuid",
+       "label": "Drive",
+       "options": [
+        {
+         "label": "Movies - 14 TB NTFS",
+         "value": "MEDIA1"
+        },
+        {
+         "label": "/dev/sdb - 2.0 TB XFS",
+         "value": "APPS1"
+        }
+       ],
+       "required": true,
+       "strict": false,
+       "type": "select"
+      },
+      {
+       "help": "Lower-case letters, digits, - and _ (anything else becomes -).",
+       "key": "name",
+       "label": "Name",
+       "max_length": 32,
+       "type": "text"
+      }
+     ],
+     "default": [],
+     "help": "They appear as /mnt/media/<name> on the server and /data/<name> in every app.",
+     "key": "media",
+     "label": "Media drives",
+     "type": "table"
+    }
+   ],
+   "group": "Storage",
+   "id": "storage",
+   "optional": false,
+   "order": 20,
+   "requires": [
+    "system"
+   ],
+   "summary": "Where apps keep their settings, and the drives with your media. Nothing is ever formatted.",
+   "title": "Drives",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "key": "",
+     "label": "Shared as \\\\quorate\\media, signed in as the administrator.",
+     "type": "info"
+    },
+    {
+     "help": "Only for the share, not your login. Leave it empty to keep the one set before.",
+     "key": "password",
+     "label": "Password for the share",
+     "min_length": 8,
+     "type": "password"
+    }
+   ],
+   "group": "Storage",
+   "id": "share",
+   "optional": true,
+   "order": 22,
+   "requires": [
+    "storage"
+   ],
+   "summary": "The media drives as a shared folder for Windows and Mac computers.",
+   "title": "File share",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": true,
+     "help": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+     "key": "core",
+     "label": "Front door and tools",
+     "locked": true,
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "help": "They hold the Docker socket (root on this server). DOD: off unless your organisation needs them; the compliance report lists them (3.4.6, 3.4.7) when they are on.",
+     "key": "core.profile.docker-tools",
+     "label": "Docker tools: Dockge, Portainer, Watchtower",
+     "type": "toggle",
+     "when": {
+      "key": "core",
+      "truthy": true
+     }
+    },
+    {
+     "default": true,
+     "help": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+     "key": "monitoring",
+     "label": "Watching the watchers",
+     "locked": false,
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "help": "Filebrowser changes files outside the audited file shares; Duplicati reads every app's data as root and can send backups anywhere. DOD: off unless your organisation needs them (listed for 3.4.6/3.4.7).",
+     "key": "monitoring.profile.file-tools",
+     "label": "Filebrowser and Duplicati",
+     "type": "toggle",
+     "when": {
+      "key": "monitoring",
+      "truthy": true
+     }
+    },
+    {
+     "action": "dockge_password",
+     "help": "For https://dockge.quorate.home.arpa. Made on this server; Dockge answers only here until it has its administrator.",
+     "key": "dockge_password",
+     "label": "Dockge password (user admin)",
+     "type": "secret_reveal"
+    },
+    {
+     "action": "portainer_password",
+     "help": "For https://portainer.quorate.home.arpa. Made on this server.",
+     "key": "portainer_password",
+     "label": "Portainer password (user admin)",
+     "type": "secret_reveal"
+    }
+   ],
+   "group": "Apps",
+   "id": "stacks",
+   "optional": false,
+   "order": 25,
+   "requires": [
+    "system",
+    "storage"
+   ],
+   "summary": "The apps this server runs, in groups you can turn on and off.",
+   "title": "Apps",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "quorate.home.arpa",
+     "error": "Name for the apps: two or more parts, e.g. quorate.home.arpa",
+     "help": "Apps are reached as https://<app>.quorate.home.arpa. Your network's DNS (the Network settings) answers for these names.",
+     "key": "domain",
+     "label": "Name for the apps",
+     "pattern": "[a-z0-9-]+(\\.[a-z0-9-]+)+",
+     "required": true,
+     "type": "hostname"
+    },
+    {
+     "key": "",
+     "label": "Phones and laptops trust these names once they have this server's certificate: open the address below on each device (or scan the code) and install it.",
+     "type": "info"
+    },
+    {
+     "key": "ca_url",
+     "label": "Certificate for your devices",
+     "type": "qr",
+     "value": "http://192.168.1.10/quorate-ca.crt"
+    }
+   ],
+   "group": "Connect",
+   "id": "gateway",
+   "optional": true,
+   "order": 30,
+   "requires": [],
+   "summary": "Every app at its own https:// name, with certificates this server makes itself.",
+   "title": "Names and certificates",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "tailscale",
+     "key": "provider",
+     "label": "Service",
+     "options": [
+      {
+       "help": "Easiest: sign in with your Tailscale account.",
+       "icon": "waypoints",
+       "label": "Tailscale",
+       "value": "tailscale"
+      },
+      {
+       "help": "Self-hosted: no outside account; people sign in with their Quorate login.",
+       "icon": "server",
+       "label": "Headscale on this server",
+       "value": "headscale"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": true,
+     "help": "Reach the printer and the rest of home through this server.",
+     "key": "routes",
+     "label": "Share your home network (192.168.1.0/24) with your devices",
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "key": "exit_node",
+     "label": "Let your devices use this server's internet connection (exit node)",
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "key": "ssh",
+     "label": "Tailscale SSH",
+     "type": "toggle"
+    },
+    {
+     "action": "connect",
+     "help": "Shows a sign-in link; scan the code to sign in on your phone.",
+     "icon": "link",
+     "key": "connect",
+     "label": "Connect to Tailscale",
+     "payload_keys": [
+      "ssh"
+     ],
+     "type": "action",
+     "when": {
+      "equals": "tailscale",
+      "key": "provider"
+     }
+    },
+    {
+     "help": "The link works for a few minutes.",
+     "key": "login_qr",
+     "label": "Sign in on your phone",
+     "type": "qr",
+     "value_from": "auth_url",
+     "when": {
+      "key": "auth_url",
+      "truthy": true
+     }
+    },
+    {
+     "key": "approve",
+     "label": "Approve the shared network or exit node for this machine in the Tailscale admin console.",
+     "type": "info",
+     "when": {
+      "equals": "tailscale",
+      "key": "provider"
+     }
+    },
+    {
+     "default": "https://headscale.quorate.home.arpa",
+     "error": "Headscale address: https://<name>",
+     "help": "Devices away from home need this name to reach this server: forward port 443 to it and use a name you own, or keep it for home and Tailscale-style relays.",
+     "key": "headscale_url",
+     "label": "Headscale address",
+     "pattern": "https://[a-z0-9.-]+(:\\d+)?",
+     "type": "text",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "default": "public",
+     "key": "relay",
+     "label": "Relays (when devices cannot reach each other directly)",
+     "options": [
+      {
+       "help": "Work everywhere; they see only encrypted traffic.",
+       "label": "Tailscale's relays",
+       "value": "public"
+      },
+      {
+       "help": "Nothing outside; needs UDP 3478 and the Headscale address reachable from the internet.",
+       "label": "This server",
+       "value": "embedded"
+      },
+      {
+       "label": "Both",
+       "value": "both"
+      }
+     ],
+     "type": "select",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "key": "derp_ipv4",
+     "label": "This server's public IPv4 address (for its relay)",
+     "type": "ip",
+     "version": 4,
+     "when": {
+      "in": [
+       "embedded",
+       "both"
+      ],
+      "key": "relay"
+     }
+    },
+    {
+     "default": true,
+     "help": "For the shared home network, the exit node and the app names on your devices.",
+     "key": "server_joins",
+     "label": "This server joins its own network",
+     "type": "toggle",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "key": "headscale_help",
+     "label": "Devices trust Headscale's address once they have this server's certificate (below). Phones: in the Tailscale app choose 'Use an alternate server' (Android) or set the coordination server in Settings (iPhone), then sign in.",
+     "type": "info",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "help": "Scan on a phone, or open on a laptop, and install the certificate once: then every app and this server's VPN open without warnings.",
+     "key": "trust",
+     "label": "Trust this server on your devices",
+     "type": "qr",
+     "value": "http://192.168.1.10/quorate-ca.crt"
+    }
+   ],
+   "group": "Connect",
+   "id": "remote-access",
+   "optional": true,
+   "order": 50,
+   "requires": [],
+   "summary": "Reach this server from your phone and laptop anywhere, privately. Nothing is opened to the internet.",
+   "title": "Remote access",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "key": "",
+     "label": "30 % until 45 \u00b0C, full speed at 75 \u00b0C; disks over 50 \u00b0C force full speed. Off, the BIOS controls the fans.",
+     "type": "info"
+    }
+   ],
+   "group": "Advanced",
+   "id": "fans",
+   "optional": true,
+   "order": 85,
+   "requires": [],
+   "summary": "A gentle fan curve on the motherboard's fan headers instead of the BIOS's.",
+   "title": "Quiet fans",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "security",
+     "key": "os",
+     "label": "System updates",
+     "options": [
+      {
+       "label": "Install security updates by themselves",
+       "value": "security"
+      },
+      {
+       "label": "Install all updates by themselves",
+       "value": "all"
+      },
+      {
+       "label": "Download them; I install them (Cockpit > Software updates)",
+       "value": "download"
+      },
+      {
+       "label": "Do nothing; I look myself",
+       "value": "off"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "03:30",
+     "error": "When to look: write it as HH:MM, e.g. 03:30",
+     "key": "time",
+     "label": "When to look (24-hour time)",
+     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+     "type": "text"
+    },
+    {
+     "default": "never",
+     "key": "reboot",
+     "label": "Restart after updates",
+     "options": [
+      {
+       "label": "Never (Cockpit says when a restart is needed)",
+       "value": "never"
+      },
+      {
+       "label": "When an update needs it (the kernel, for instance)",
+       "value": "when-needed"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "auto",
+     "key": "stacks",
+     "label": "App updates",
+     "options": [
+      {
+       "label": "Update the apps by themselves at 4 AM",
+       "value": "auto"
+      },
+      {
+       "label": "Only check for new versions (the Watchtower log lists them)",
+       "value": "notify"
+      },
+      {
+       "label": "Do not check",
+       "value": "off"
+      }
+     ],
+     "type": "select"
+    }
+   ],
+   "group": "Security",
+   "id": "updates",
+   "optional": false,
+   "order": 90,
+   "requires": [],
+   "summary": "Security updates for the system, and new versions of the apps.",
+   "title": "Updates",
+   "values": {}
+  }
+ ]
+}

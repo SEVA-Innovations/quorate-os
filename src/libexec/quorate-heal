@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""Quorate Heal - restarts what has stopped answering and writes /run/quorate/summary.json (quorate-heal.timer,
+every 2 minutes). `quorate-heal --summary-only` only writes the summary. The work is in quorate.heal."""
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.realpath(__file__))
+_CHECKOUT = os.path.dirname(_HERE)
+sys.path.insert(0, _CHECKOUT if os.path.isfile(os.path.join(_CHECKOUT, "quorate", "__init__.py"))
+                else "/usr/lib/quorate/python")
+
+if __name__ == "__main__":
+    from quorate.heal import main
+    sys.exit(main(sys.argv[1:]))

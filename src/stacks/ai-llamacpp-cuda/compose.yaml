@@ -1,0 +1,18 @@
+# Quorate OS - llama.cpp on an NVIDIA GPU (CUDA 13: the GB10 and any NVIDIA GPU with driver 580 or newer, Turing
+# or later). Router mode as in ai-llamacpp; the models are listed in /config/presets.ini by the ai module.
+name: ai-llamacpp-cuda
+services:
+  ai-llamacpp-cuda:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b12723
+    container_name: ai-llamacpp-cuda
+    restart: unless-stopped
+    command: ["--models-preset", "/config/presets.ini", "--models-max", "${LLAMACPP_MODELS_MAX:-3}",
+              "--host", "0.0.0.0", "--port", "8080"]
+    gpus: all
+    environment:
+      LLAMA_API_KEY: "${LLAMA_API_KEY}"
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - /srv/appdata/ai/llamacpp:/config:ro
+      - /srv/ai/models/gguf:/models/gguf:ro
+    security_opt: ["no-new-privileges:true"]

@@ -1,0 +1,13 @@
+[Desktop Entry]
+DefaultProfile=Quorate.profile
+
+[KonsoleWindow]
+RememberWindowSize=true
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+
+[TabBar]
+CloseTabOnMiddleMouseButton=true
+TabBarPosition=Top

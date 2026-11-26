@@ -1,0 +1,3084 @@
+{
+ "apply": {},
+ "arch": "x86_64",
+ "base": "fedora",
+ "broken": {},
+ "config": {
+  "quiet_fans": false,
+  "share": {
+   "enabled": false
+  },
+  "tailscale": {
+   "enabled": true,
+   "exit_node": false,
+   "routes": true,
+   "ssh": false
+  }
+ },
+ "disks": [
+  {
+   "disk": "/dev/sda",
+   "fstype": "ntfs",
+   "label": "Movies",
+   "model": "WD 14TB",
+   "mountpoints": [],
+   "path": "/dev/sda1",
+   "size": 14000000000000,
+   "system": false,
+   "usb": false,
+   "uuid": "MEDIA1"
+  },
+  {
+   "disk": "/dev/sdb",
+   "fstype": "xfs",
+   "label": "",
+   "model": "Samsung 990",
+   "mountpoints": [],
+   "path": "/dev/sdb",
+   "size": 2000000000000,
+   "system": false,
+   "usb": false,
+   "uuid": "APPS1"
+  }
+ ],
+ "docker": false,
+ "domain": "quorate.home.arpa",
+ "done": false,
+ "edition": "consumer-desktop",
+ "edition_name": "Quorate Desktop",
+ "fans": [],
+ "gpus": {
+  "dri": true,
+  "names": [
+   "AlderLake-S GT1 [8086:4680]",
+   "AD104 [GeForce RTX 4070] [10de:2786]"
+  ],
+  "nvidia": true,
+  "nvidia_driver": false
+ },
+ "hardware": {
+  "arch": "x86_64",
+  "codename": null,
+  "cpu_cores": 20,
+  "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700K",
+  "cpu_vendor": "intel",
+  "dri": true,
+  "gfx": null,
+  "gpu_memory_gb": null,
+  "gpus": [
+   {
+    "driver": "",
+    "gfx": null,
+    "gtt_gb": null,
+    "id": "8086:4680",
+    "integrated": true,
+    "name": "AlderLake-S GT1",
+    "pci": "0000:00:02.0",
+    "vendor": "intel",
+    "vram_gb": null
+   },
+   {
+    "driver": "",
+    "gfx": null,
+    "gtt_gb": null,
+    "id": "10de:2786",
+    "integrated": false,
+    "name": "AD104 [GeForce RTX 4070]",
+    "pci": "0000:01:00.0",
+    "vendor": "nvidia",
+    "vram_gb": null
+   }
+  ],
+  "kfd": false,
+  "machine": "12th Gen Intel(R) Core(TM) i7-12700K",
+  "memory_gb": 62.6,
+  "npu": false,
+  "npu_driver": false,
+  "npu_name": "",
+  "nvidia_driver": false,
+  "profile": "nvidia",
+  "unified_memory": false
+ },
+ "heal_log": [],
+ "health": null,
+ "hostname": "quorate-desk",
+ "is_desktop": true,
+ "is_dod": false,
+ "lan": {
+  "address": "192.168.1.10",
+  "gateway": "192.168.1.1",
+  "interface": "eno1",
+  "network": "192.168.1.0/24"
+ },
+ "modules": {
+  "ai": {
+   "agents": [],
+   "chat_url": "https://chat.quorate.home.arpa",
+   "default": null,
+   "drivers": {
+    "gpu": {
+     "detail": "The Radeon GPU's driver (amdgpu) is not loaded or has no render node: the models run on the processor until it has.",
+     "ready": false,
+     "rocm": false
+    },
+    "npu": {
+     "drivers_ready": false,
+     "endpoint": null,
+     "key_secret": null,
+     "ready": false
+    },
+    "nvidia": {
+     "container_toolkit": false,
+     "driver": false
+    },
+    "pending": [
+     "cuda"
+    ],
+    "scanned": true
+   },
+   "embedding": null,
+   "endpoint": {
+    "internal": "http://ai-router:8000/v1",
+    "local": "http://127.0.0.1:8000/v1",
+    "url": "https://ai.quorate.home.arpa/v1"
+   },
+   "jobs": [],
+   "keys": [],
+   "links": [
+    {
+     "about": "Chat and agents",
+     "name": "Open WebUI",
+     "url": "https://chat.quorate.home.arpa"
+    }
+   ],
+   "memory": {
+    "budget_gb": 31.3,
+    "models_gb": 0,
+    "total_gb": 62.6,
+    "unified": false
+   },
+   "model": null,
+   "models": [],
+   "plan": {
+    "backend": null,
+    "budget_gb": 31.3,
+    "gguf": "llamacpp",
+    "notes": [
+     "The NVIDIA driver is not loaded yet: the models run on the processor until it is.",
+     "Once the AI drivers are in (AI hardware page, and a restart where it says so), the next Apply moves the models to the GPU."
+    ],
+    "npu": false,
+    "profile": "nvidia",
+    "runtimes": [
+     {
+      "engine": "llama.cpp on the processor",
+      "formats": [
+       "gguf"
+      ],
+      "id": "llamacpp",
+      "image": "ghcr.io/ggml-org/llama.cpp:server-b12723",
+      "on": true,
+      "port": 8080,
+      "stack": "ai-llamacpp",
+      "title": "llama.cpp",
+      "why": "Runs GGUF models on the processor."
+     }
+    ],
+    "safetensors": null
+   },
+   "registry": [],
+   "runtimes": [
+    {
+     "engine": "llama.cpp on the processor",
+     "formats": [
+      "gguf"
+     ],
+     "id": "llamacpp",
+     "image": "ghcr.io/ggml-org/llama.cpp:server-b12723",
+     "installed": false,
+     "models": [],
+     "on": true,
+     "port": 8080,
+     "running": false,
+     "stack": "ai-llamacpp",
+     "title": "llama.cpp",
+     "why": "Runs GGUF models on the processor."
+    }
+   ],
+   "state": "not set up"
+  },
+  "ai-devices": {
+   "ca_sha256": null,
+   "join_url": "https://ai-join.quorate.home.arpa",
+   "pending": [],
+   "service": null,
+   "settings": {
+    "allow_non_fips": false,
+    "allow_online": true,
+    "allow_windows": true,
+    "lan_networks": [],
+    "token_minutes": 60,
+    "worker_port": 8443
+   },
+   "workers": []
+  },
+  "ai-drivers": {
+   "allow_online": true,
+   "facts": {
+    "arch": "x86_64",
+    "base": "fedora",
+    "cmdline_flags": [],
+    "edition": "consumer-desktop",
+    "fips": false,
+    "gpus": [
+     {
+      "driver": "",
+      "gfx": null,
+      "gtt_gb": null,
+      "id": "8086:4680",
+      "integrated": true,
+      "name": "AlderLake-S GT1",
+      "pci": "0000:00:02.0",
+      "vendor": "intel",
+      "vram_gb": null
+     },
+     {
+      "driver": "",
+      "gfx": null,
+      "gtt_gb": null,
+      "id": "10de:2786",
+      "integrated": false,
+      "name": "AD104 [GeForce RTX 4070]",
+      "pci": "0000:01:00.0",
+      "vendor": "nvidia",
+      "vram_gb": null
+     }
+    ],
+    "groups": {
+     "render": {
+      "gid": 105,
+      "members": []
+     },
+     "user": "admin",
+     "user_ok": false,
+     "video": {
+      "gid": 39,
+      "members": []
+     }
+    },
+    "hardware": {
+     "codename": null,
+     "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700K",
+     "gfx": null,
+     "gpu_memory_gb": null,
+     "machine": "12th Gen Intel(R) Core(TM) i7-12700K",
+     "memory_gb": 62.6,
+     "npu": false,
+     "npu_name": "",
+     "profile": "nvidia",
+     "unified_memory": false
+    },
+    "kernel": "7.3.4-300.fc45.x86_64",
+    "kernel_version": "7.3.4",
+    "nvidia": {
+     "akmod_key": false,
+     "cdi": false,
+     "dkms_key": false,
+     "docker_runtime": false,
+     "gb10": false,
+     "loaded": false,
+     "nouveau": true,
+     "open": false,
+     "smi": false,
+     "toolkit": false,
+     "toolkit_version": "",
+     "version": ""
+    },
+    "os": "Quorate 2.0 (Fedora 45)",
+    "packages": {},
+    "packs": [],
+    "release": "45",
+    "scanned_at": "2026-11-26 09:00:00",
+    "secure_boot": false,
+    "vulkan": {
+     "drivers": [],
+     "icds": [],
+     "loader": false
+    }
+   },
+   "last_install": null,
+   "mok_pending": false,
+   "plan": {
+    "arch": "x86_64",
+    "base": "fedora",
+    "blocked": [],
+    "components": [
+     {
+      "id": "nvidia-driver",
+      "licence": "NVIDIA licence (2.1.2: Linux binaries redistributable unmodified); open kernel modules MIT/GPL-2.0",
+      "needed": true,
+      "notes": [
+       "From RPM Fusion (akmod: rebuilt for every new kernel).",
+       "The open-source nouveau driver is loaded now; the NVIDIA driver replaces it after a restart."
+      ],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "akmod-nvidia",
+       "xorg-x11-drv-nvidia-cuda",
+       "kernel-devel"
+      ],
+      "repo": "rpmfusion",
+      "restart": true,
+      "state": "missing",
+      "support": "official",
+      "title": "NVIDIA driver",
+      "what": "The NVIDIA kernel modules (open) and driver libraries, with CUDA support for the AI containers."
+     },
+     {
+      "id": "nvidia-container-toolkit",
+      "licence": "Apache-2.0",
+      "needed": true,
+      "notes": [],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "nvidia-container-toolkit"
+      ],
+      "repo": "nvidia-ctk",
+      "restart": false,
+      "state": "missing",
+      "support": "official",
+      "title": "NVIDIA Container Toolkit",
+      "what": "Lets Docker give the AI containers (vLLM) the GPU."
+     }
+    ],
+    "offline_ready": false,
+    "online_only": [
+     "nvidia-driver",
+     "nvidia-container-toolkit"
+    ],
+    "profile": "nvidia",
+    "release": "45",
+    "restart_after": true,
+    "runtime": {
+     "after_install": {
+      "cuda": true,
+      "npu": false,
+      "rocm": false,
+      "vulkan": false
+     },
+     "backend": "cpu",
+     "backends": [
+      "cpu"
+     ],
+     "chosen": {
+      "backend": "cpu",
+      "engines": [
+       "llama.cpp"
+      ],
+      "npu": false,
+      "runtimes": [
+       "llamacpp"
+      ]
+     },
+     "engines": [
+      "llama.cpp"
+     ],
+     "host": {
+      "lemonade": false,
+      "rocm": false,
+      "vulkan": false
+     },
+     "memory_limit_gb": null,
+     "npu": false,
+     "npu_drivers": false,
+     "npu_endpoint": null,
+     "npu_key_secret": null,
+     "nvidia": {
+      "driver": false,
+      "toolkit": false
+     },
+     "possible": {
+      "cuda": false,
+      "npu": false,
+      "rocm": false,
+      "vulkan": false
+     },
+     "scanned": true,
+     "why": "The NVIDIA driver and Docker's NVIDIA runtime come first; until then the processor."
+    },
+    "todo": [
+     "nvidia-driver",
+     "nvidia-container-toolkit"
+    ]
+   },
+   "ready": false,
+   "restart_needed": false,
+   "runtime": {
+    "after_install": {
+     "cuda": true,
+     "npu": false,
+     "rocm": false,
+     "vulkan": false
+    },
+    "backend": "cpu",
+    "backends": [
+     "cpu"
+    ],
+    "chosen": {
+     "backend": "cpu",
+     "engines": [
+      "llama.cpp"
+     ],
+     "npu": false,
+     "runtimes": [
+      "llamacpp"
+     ]
+    },
+    "engines": [
+     "llama.cpp"
+    ],
+    "host": {
+     "lemonade": false,
+     "rocm": false,
+     "vulkan": false
+    },
+    "memory_limit_gb": null,
+    "npu": false,
+    "npu_drivers": false,
+    "npu_endpoint": null,
+    "npu_key_secret": null,
+    "nvidia": {
+     "driver": false,
+     "toolkit": false
+    },
+    "possible": {
+     "cuda": false,
+     "npu": false,
+     "rocm": false,
+     "vulkan": false
+    },
+    "scanned": true,
+    "why": "The NVIDIA driver and Docker's NVIDIA runtime come first; until then the processor."
+   }
+  },
+  "ai-models": {
+   "hf_endpoint": "https://huggingface.co",
+   "links_allowed": true,
+   "provenance": [],
+   "signatures": "checked",
+   "token": false,
+   "trusted_keys": [],
+   "usb": {}
+  },
+  "apps": {
+   "stacks": [
+    {
+     "about": "Plex, Jellyfin, Seerr (requests) and Tdarr (bulk re-encoding)",
+     "containers": 0,
+     "enabled": false,
+     "gpu": "optional",
+     "group": "Media",
+     "id": "media",
+     "installed": false,
+     "running": 0,
+     "services": [
+      {
+       "about": "Primary media server",
+       "icon": "plex",
+       "lan_url": "http://192.168.1.10:32400/web",
+       "name": "Plex",
+       "route": "plex",
+       "settings_url": "https://plex.quorate.home.arpa/web/index.html#!/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://plex.quorate.home.arpa/web"
+      },
+      {
+       "about": "Second media server, same libraries",
+       "icon": "jellyfin",
+       "lan_url": "http://192.168.1.10:8096",
+       "name": "Jellyfin",
+       "route": "jellyfin",
+       "settings_url": "https://jellyfin.quorate.home.arpa/web/#/dashboard",
+       "sso": true,
+       "state": "off",
+       "url": "https://jellyfin.quorate.home.arpa"
+      },
+      {
+       "about": "Request page - hand this one to friends",
+       "icon": "seerr",
+       "lan_url": "http://192.168.1.10:5055",
+       "name": "Seerr",
+       "route": "seerr",
+       "settings_url": "https://seerr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://seerr.quorate.home.arpa"
+      },
+      {
+       "about": "Bulk re-encode the library",
+       "icon": "tdarr",
+       "lan_url": "http://192.168.1.10:8265",
+       "name": "Tdarr",
+       "route": "tdarr",
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": "https://tdarr.quorate.home.arpa"
+      }
+     ],
+     "state": "off",
+     "title": "Media"
+    },
+    {
+     "about": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent and SABnzbd",
+     "containers": 0,
+     "enabled": false,
+     "gpu": "none",
+     "group": "Library",
+     "id": "arr",
+     "installed": false,
+     "running": 0,
+     "services": [
+      {
+       "about": "TV",
+       "icon": "sonarr",
+       "lan_url": "http://192.168.1.10:8989",
+       "name": "Sonarr",
+       "route": "sonarr",
+       "settings_url": "https://sonarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://sonarr.quorate.home.arpa"
+      },
+      {
+       "about": "Movies",
+       "icon": "radarr",
+       "lan_url": "http://192.168.1.10:7878",
+       "name": "Radarr",
+       "route": "radarr",
+       "settings_url": "https://radarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://radarr.quorate.home.arpa"
+      },
+      {
+       "about": "Indexers - add them here, they sync to Sonarr and Radarr",
+       "icon": "prowlarr",
+       "lan_url": "http://192.168.1.10:9696",
+       "name": "Prowlarr",
+       "route": "prowlarr",
+       "settings_url": "https://prowlarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://prowlarr.quorate.home.arpa"
+      },
+      {
+       "about": "Subtitles",
+       "icon": "bazarr",
+       "lan_url": "http://192.168.1.10:6767",
+       "name": "Bazarr",
+       "route": "bazarr",
+       "settings_url": "https://bazarr.quorate.home.arpa/settings",
+       "sso": false,
+       "state": "off",
+       "url": "https://bazarr.quorate.home.arpa"
+      },
+      {
+       "about": "Torrents",
+       "icon": "qbittorrent",
+       "lan_url": "http://192.168.1.10:8080",
+       "name": "qBittorrent",
+       "route": "qbittorrent",
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": "https://qbittorrent.quorate.home.arpa"
+      },
+      {
+       "about": "Usenet",
+       "icon": "sabnzbd",
+       "lan_url": "http://192.168.1.10:8081",
+       "name": "SABnzbd",
+       "route": "sabnzbd",
+       "settings_url": "https://sabnzbd.quorate.home.arpa/config/",
+       "sso": false,
+       "state": "off",
+       "url": "https://sabnzbd.quorate.home.arpa"
+      }
+     ],
+     "state": "off",
+     "title": "Library automation and downloads"
+    },
+    {
+     "about": "RomM (ROM library, in-browser emulator) and Crafty (Minecraft server manager)",
+     "containers": 0,
+     "enabled": false,
+     "gpu": "none",
+     "group": "Games",
+     "id": "games",
+     "installed": false,
+     "running": 0,
+     "services": [
+      {
+       "about": "ROM library with an in-browser emulator",
+       "icon": "romm",
+       "lan_url": "http://192.168.1.10:8084",
+       "name": "RomM",
+       "route": "romm",
+       "settings_url": null,
+       "sso": true,
+       "state": "off",
+       "url": "https://romm.quorate.home.arpa"
+      },
+      {
+       "about": "Minecraft server manager",
+       "icon": "crafty",
+       "lan_url": "https://192.168.1.10:8443",
+       "name": "Crafty",
+       "route": "crafty",
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": "https://crafty.quorate.home.arpa"
+      }
+     ],
+     "state": "off",
+     "title": "Games"
+    },
+    {
+     "about": "Valheim, Palworld and a Fabric Minecraft server (sleeps when empty)",
+     "containers": 0,
+     "enabled": false,
+     "gpu": "none",
+     "group": "Games",
+     "id": "game-servers",
+     "installed": false,
+     "running": 0,
+     "services": [
+      {
+       "about": "UDP 2456-2457",
+       "icon": "valheim",
+       "lan_url": null,
+       "name": "Valheim",
+       "route": null,
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": null
+      },
+      {
+       "about": "UDP 8211",
+       "icon": "palworld",
+       "lan_url": null,
+       "name": "Palworld",
+       "route": null,
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": null
+      },
+      {
+       "about": "TCP 25565 (Fabric)",
+       "icon": "minecraft",
+       "lan_url": null,
+       "name": "Minecraft",
+       "route": null,
+       "settings_url": null,
+       "sso": false,
+       "state": "off",
+       "url": null
+      }
+     ],
+     "state": "off",
+     "title": "Game servers"
+    }
+   ],
+   "transcoding": {
+    "choice": "auto",
+    "hardware": "vaapi",
+    "label": "VA-API on the built-in graphics (AMD Radeon, Intel)"
+   }
+  },
+  "cipher": {
+   "admin_needed": null,
+   "ai": "own",
+   "capture_accounts": [],
+   "folder": "/srv/cipher",
+   "gpu": null,
+   "installed": false,
+   "kit_path": null,
+   "kit_version": null,
+   "live_video": false,
+   "update": {
+    "running": false
+   },
+   "update_available": false,
+   "url": null,
+   "version": null
+  },
+  "directory": {
+   "ad_allowed": true,
+   "ca": {},
+   "changes": [
+    {
+     "detail": "Its own machine account and key (/etc/krb5.keytab); time must agree with the domain's within 5 minutes.",
+     "icon": "link",
+     "title": "This server joins the domain (FreeIPA / IdM)"
+    },
+    {
+     "detail": "SSSD adds the directory's people next to the local accounts (those keep working), with home folders made at the first sign-in; sudo rules come from the directory.",
+     "icon": "users-round",
+     "title": "Directory accounts sign in here"
+    },
+    {
+     "detail": "Accounts (Keycloak) reads the directory: the same user name and password in every app; groups map by name (quorate-admins, quorate-users, ...).",
+     "icon": "key-round",
+     "title": "Web sign-in uses the directory"
+    },
+    {
+     "detail": "The People page adds people, groups and one-time passwords in FreeIPA.",
+     "icon": "user-plus",
+     "title": "People are added in the directory"
+    },
+    {
+     "detail": "/etc/sssd/conf.d/60-quorate-directory.conf; authselect keeps its smart card, faillock and history features. Everything is undone when it is switched off.",
+     "icon": "file-text",
+     "title": "Files Quorate writes"
+    }
+   ],
+   "chosen": null,
+   "dns_records": [],
+   "dns_served": false,
+   "domain": null,
+   "federation": {},
+   "fips": false,
+   "fqdn": null,
+   "front": false,
+   "groups": 0,
+   "joined_at": null,
+   "kind": null,
+   "links": [],
+   "mode": null,
+   "people": 0,
+   "realm": null,
+   "replicas": [],
+   "samba": false,
+   "server": null,
+   "servers": [],
+   "smartcard": false,
+   "state": "off",
+   "updated_at": null,
+   "warnings": [],
+   "writable": false
+  },
+  "fans": {
+   "channels": [],
+   "now": null
+  },
+  "files": {
+   "enabled": false,
+   "file_passwords": [],
+   "filebrowser": false,
+   "joined": null,
+   "links": [],
+   "media_share": false,
+   "shares": [],
+   "smb": "off",
+   "smb_running": false,
+   "urls": {
+    "files": "https://files.quorate.home.arpa/",
+    "files_webdav": "webdavs://files.quorate.home.arpa/dav/"
+   },
+   "volume": {},
+   "web": true,
+   "web_running": false
+  },
+  "firewall": {
+   "firewalld": {
+    "installed": true,
+    "running": false,
+    "version": "2.5.0"
+   },
+   "pending": null,
+   "profile": "home",
+   "requests": {}
+  },
+  "gateway": {
+   "ca": {
+    "leaves": {},
+    "permitted": [],
+    "root": {}
+   },
+   "ca_url": "http://192.168.1.10/quorate-ca.crt",
+   "domain": "quorate.home.arpa",
+   "enabled": false,
+   "nginx": false,
+   "routes": []
+  },
+  "gpu": {
+   "gpus": {
+    "dri": true,
+    "names": [
+     "AlderLake-S GT1 [8086:4680]",
+     "AD104 [GeForce RTX 4070] [10de:2786]"
+    ],
+    "nvidia": true,
+    "nvidia_driver": false
+   },
+   "hardware": {
+    "arch": "x86_64",
+    "codename": null,
+    "cpu_cores": 20,
+    "cpu_model": "12th Gen Intel(R) Core(TM) i7-12700K",
+    "cpu_vendor": "intel",
+    "dri": true,
+    "gfx": null,
+    "gpu_memory_gb": null,
+    "gpus": [
+     {
+      "driver": "",
+      "gfx": null,
+      "gtt_gb": null,
+      "id": "8086:4680",
+      "integrated": true,
+      "name": "AlderLake-S GT1",
+      "pci": "0000:00:02.0",
+      "vendor": "intel",
+      "vram_gb": null
+     },
+     {
+      "driver": "",
+      "gfx": null,
+      "gtt_gb": null,
+      "id": "10de:2786",
+      "integrated": false,
+      "name": "AD104 [GeForce RTX 4070]",
+      "pci": "0000:01:00.0",
+      "vendor": "nvidia",
+      "vram_gb": null
+     }
+    ],
+    "kfd": false,
+    "machine": "12th Gen Intel(R) Core(TM) i7-12700K",
+    "memory_gb": 62.6,
+    "npu": false,
+    "npu_driver": false,
+    "npu_name": "",
+    "nvidia_driver": false,
+    "profile": "nvidia",
+    "unified_memory": false
+   },
+   "ready": {
+    "machine": "12th Gen Intel(R) Core(TM) i7-12700K",
+    "nvidia": {
+     "container_toolkit": false,
+     "docker_runtime": false,
+     "driver": false,
+     "installable": true
+    },
+    "profile": "nvidia"
+   },
+   "secure_boot": false
+  },
+  "identity": {
+   "admins": 0,
+   "clients": [],
+   "desktop_accounts": true,
+   "fips": false,
+   "gated": [],
+   "group_labels": {
+    "family": "Family",
+    "guests": "Guests",
+    "media": "Media",
+    "quorate-admins": "Administrators",
+    "quorate-users": "Everyone"
+   },
+   "groups": [
+    "quorate-admins",
+    "quorate-users",
+    "media",
+    "family",
+    "guests"
+   ],
+   "issuer": "https://auth.quorate.home.arpa/realms/quorate",
+   "links": [],
+   "people": 0,
+   "sso": false,
+   "updated_at": null,
+   "url": "https://auth.quorate.home.arpa/realms/quorate/account"
+  },
+  "logins": {
+   "by_kind": {
+    "capture": 0,
+    "kiosk": 0,
+    "service": 0,
+    "tv": 0
+   },
+   "jellyfin_key": false,
+   "kinds": [
+    "tv",
+    "kiosk",
+    "capture",
+    "service"
+   ],
+   "logins": 0
+  },
+  "network": {
+   "address": "192.168.1.10",
+   "controls": [],
+   "dhcp": {
+    "enabled": false,
+    "interface": null,
+    "leases": 0,
+    "range": "",
+    "reservations": 0
+   },
+   "dns": {
+    "address": "192.168.1.10",
+    "enabled": false,
+    "records": [],
+    "running": false,
+    "server": "adguard",
+    "url": "https://adguard.quorate.home.arpa"
+   },
+   "domain": "quorate.home.arpa",
+   "gateway": "192.168.1.1",
+   "interfaces": [],
+   "lan": {
+    "address": "192.168.1.10",
+    "gateway": "192.168.1.1",
+    "interface": "eno1",
+    "network": "192.168.1.0/24"
+   },
+   "mode": "keep",
+   "pending": null,
+   "pendings": [],
+   "resolvers": [],
+   "router": {
+    "enabled": false,
+    "ipv6": "off",
+    "lan": null,
+    "lan_address": null,
+    "wan": null
+   },
+   "vpn": {
+    "active": false,
+    "available": true,
+    "devices": [],
+    "enabled": false,
+    "endpoint": null,
+    "imported": false,
+    "kill_switch": true,
+    "route": "server"
+   }
+  },
+  "remote-access": {
+   "ca_url": "http://192.168.1.10/quorate-ca.crt",
+   "devices": 0,
+   "domain": "quorate.home.arpa",
+   "headscale": {
+    "enabled": false,
+    "oidc": false,
+    "relay": "public",
+    "running": false,
+    "url": "https://headscale.quorate.home.arpa"
+   },
+   "lan": {
+    "address": "192.168.1.10",
+    "gateway": "192.168.1.1",
+    "interface": "eno1",
+    "network": "192.168.1.0/24"
+   },
+   "method": null,
+   "methods": [],
+   "overlay": "none",
+   "provider": "tailscale",
+   "tailscale": {
+    "auth_url": "",
+    "installed": true,
+    "ips": [],
+    "name": "",
+    "state": "Unknown"
+   }
+  },
+  "share": {
+   "path": "\\\\quorate-desk\\media",
+   "running": false,
+   "user": null
+  },
+  "stacks": {
+   "docker": false,
+   "stack_states": {
+    "ai": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-lemonade": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-llamacpp": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-llamacpp-cuda": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-search": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-vllm": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "ai-vllm-rocm": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "arr": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "core": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "files": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "game-servers": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "games": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "headscale": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "identity": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "media": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "monitoring": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "network": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    },
+    "vault": {
+     "containers": 0,
+     "made": false,
+     "running": 0,
+     "unhealthy": 0
+    }
+   },
+   "stacks": {
+    "ai": {
+     "about": "One OpenAI-compatible endpoint for every model on this server, Open WebUI for chat and agents, and the agents' file tool",
+     "default": true,
+     "group": "AI",
+     "items": [
+      {
+       "about": "OpenAI-compatible API for apps, agents and CIPHER",
+       "container": "ai-router",
+       "icon": "sparkles",
+       "name": "AI endpoint",
+       "port": 8000,
+       "route": "ai",
+       "url": "https://ai.quorate.home.arpa/v1"
+      },
+      {
+       "about": "Chat with the local models and agents",
+       "container": "open-webui",
+       "icon": "bot",
+       "name": "Open WebUI",
+       "port": 8001,
+       "route": "chat",
+       "url": "https://chat.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "Open WebUI",
+       8001,
+       "http",
+       ""
+      ]
+     ],
+     "module": "ai",
+     "required": false,
+     "routes": [
+      "ai.quorate.home.arpa",
+      "chat.quorate.home.arpa"
+     ],
+     "services": [
+      "AI endpoint",
+      "Open WebUI"
+     ],
+     "title": "AI"
+    },
+    "ai-lemonade": {
+     "about": "AMD's model server: GGUF models on the Radeon GPU (llama.cpp, Vulkan or ROCm)",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "AMD model server (only through the AI endpoint)",
+       "container": "ai-lemonade",
+       "icon": null,
+       "name": "Lemonade Server",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "Lemonade Server"
+     ],
+     "title": "AI: Lemonade Server"
+    },
+    "ai-llamacpp": {
+     "about": "GGUF models on the processor",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "Model server on the processor (only through the AI endpoint)",
+       "container": "ai-llamacpp",
+       "icon": null,
+       "name": "llama.cpp",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "llama.cpp"
+     ],
+     "title": "AI: llama.cpp"
+    },
+    "ai-llamacpp-cuda": {
+     "about": "GGUF models on the NVIDIA GPU",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "Model server on the NVIDIA GPU (only through the AI endpoint)",
+       "container": "ai-llamacpp-cuda",
+       "icon": null,
+       "name": "llama.cpp (CUDA)",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "llama.cpp (CUDA)"
+     ],
+     "title": "AI: llama.cpp (CUDA)"
+    },
+    "ai-search": {
+     "about": "SearXNG and the agents' web tool",
+     "default": false,
+     "group": "AI",
+     "items": [],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [],
+     "title": "AI: web search"
+    },
+    "ai-vllm": {
+     "about": "Hugging Face models as they are, on the NVIDIA GPU (NVIDIA's container on the GB10)",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "vLLM (only through the AI endpoint)",
+       "container": "ai-vllm-ngc",
+       "icon": null,
+       "name": "vLLM",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "vLLM"
+     ],
+     "title": "AI: vLLM (NVIDIA)"
+    },
+    "ai-vllm-rocm": {
+     "about": "Hugging Face models as they are, on the Radeon GPU (ROCm)",
+     "default": false,
+     "group": "AI",
+     "items": [
+      {
+       "about": "vLLM on ROCm (only through the AI endpoint)",
+       "container": "ai-vllm-rocm",
+       "icon": null,
+       "name": "vLLM (ROCm)",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "ai",
+     "required": false,
+     "routes": [],
+     "services": [
+      "vLLM (ROCm)"
+     ],
+     "title": "AI: vLLM (ROCm)"
+    },
+    "arr": {
+     "about": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent and SABnzbd",
+     "default": true,
+     "group": "Library",
+     "items": [
+      {
+       "about": "TV",
+       "container": "sonarr",
+       "icon": "sonarr",
+       "name": "Sonarr",
+       "port": 8989,
+       "route": "sonarr",
+       "url": "https://sonarr.quorate.home.arpa"
+      },
+      {
+       "about": "Movies",
+       "container": "radarr",
+       "icon": "radarr",
+       "name": "Radarr",
+       "port": 7878,
+       "route": "radarr",
+       "url": "https://radarr.quorate.home.arpa"
+      },
+      {
+       "about": "Indexers - add them here, they sync to Sonarr and Radarr",
+       "container": "prowlarr",
+       "icon": "prowlarr",
+       "name": "Prowlarr",
+       "port": 9696,
+       "route": "prowlarr",
+       "url": "https://prowlarr.quorate.home.arpa"
+      },
+      {
+       "about": "Subtitles",
+       "container": "bazarr",
+       "icon": "bazarr",
+       "name": "Bazarr",
+       "port": 6767,
+       "route": "bazarr",
+       "url": "https://bazarr.quorate.home.arpa"
+      },
+      {
+       "about": "Torrents",
+       "container": "qbittorrent",
+       "icon": "qbittorrent",
+       "name": "qBittorrent",
+       "port": 8080,
+       "route": "qbittorrent",
+       "url": "https://qbittorrent.quorate.home.arpa"
+      },
+      {
+       "about": "Usenet",
+       "container": "sabnzbd",
+       "icon": "sabnzbd",
+       "name": "SABnzbd",
+       "port": 8081,
+       "route": "sabnzbd",
+       "url": "https://sabnzbd.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "Sonarr",
+       8989,
+       "http",
+       ""
+      ],
+      [
+       "Radarr",
+       7878,
+       "http",
+       ""
+      ],
+      [
+       "Prowlarr",
+       9696,
+       "http",
+       ""
+      ],
+      [
+       "Bazarr",
+       6767,
+       "http",
+       ""
+      ],
+      [
+       "qBittorrent",
+       8080,
+       "http",
+       ""
+      ],
+      [
+       "SABnzbd",
+       8081,
+       "http",
+       ""
+      ]
+     ],
+     "module": "apps",
+     "required": false,
+     "routes": [
+      "sonarr.quorate.home.arpa",
+      "radarr.quorate.home.arpa",
+      "prowlarr.quorate.home.arpa",
+      "bazarr.quorate.home.arpa",
+      "qbittorrent.quorate.home.arpa",
+      "sabnzbd.quorate.home.arpa"
+     ],
+     "services": [
+      "Sonarr",
+      "Radarr",
+      "Prowlarr",
+      "Bazarr",
+      "qBittorrent",
+      "SABnzbd"
+     ],
+     "title": "Library automation and downloads"
+    },
+    "core": {
+     "about": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+     "default": true,
+     "group": "System",
+     "items": [
+      {
+       "about": "Dashboard for everything",
+       "container": "homepage",
+       "icon": "homepage",
+       "name": "Homepage",
+       "port": 3000,
+       "route": "homepage",
+       "url": "https://homepage.quorate.home.arpa"
+      },
+      {
+       "about": "Edit compose stacks in the browser",
+       "container": "dockge",
+       "icon": "dockge",
+       "name": "Dockge",
+       "port": 5001,
+       "route": "dockge",
+       "url": "https://dockge.quorate.home.arpa"
+      },
+      {
+       "about": "Container management",
+       "container": "portainer",
+       "icon": "portainer",
+       "name": "Portainer",
+       "port": 9443,
+       "route": "portainer",
+       "url": "https://portainer.quorate.home.arpa"
+      },
+      {
+       "about": "Live container logs",
+       "container": "dozzle",
+       "icon": "dozzle",
+       "name": "Dozzle",
+       "port": 8888,
+       "route": "dozzle",
+       "url": "https://dozzle.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "Dockge",
+       5001,
+       "http",
+       ""
+      ],
+      [
+       "Portainer",
+       9443,
+       "https",
+       ""
+      ],
+      [
+       "Dozzle",
+       8888,
+       "http",
+       ""
+      ]
+     ],
+     "module": "stacks",
+     "required": true,
+     "routes": [
+      "homepage.quorate.home.arpa",
+      "dockge.quorate.home.arpa",
+      "portainer.quorate.home.arpa",
+      "dozzle.quorate.home.arpa"
+     ],
+     "services": [
+      "Homepage",
+      "Dockge",
+      "Portainer",
+      "Dozzle"
+     ],
+     "title": "Front door and tools"
+    },
+    "files": {
+     "about": "A folder for each group and person in the browser and over WebDAV (SFTPGo), behind the gateway",
+     "default": false,
+     "group": "Files",
+     "items": [
+      {
+       "about": "Group folders in the browser; WebDAV at /dav/",
+       "container": "files-router",
+       "icon": "folder",
+       "name": "Files",
+       "port": 8750,
+       "route": "files",
+       "url": "https://files.quorate.home.arpa/"
+      }
+     ],
+     "links": [],
+     "module": "files",
+     "required": false,
+     "routes": [
+      "files.quorate.home.arpa"
+     ],
+     "services": [
+      "Files"
+     ],
+     "title": "Files"
+    },
+    "game-servers": {
+     "about": "Valheim, Palworld and a Fabric Minecraft server (sleeps when empty)",
+     "default": false,
+     "group": "Games",
+     "items": [
+      {
+       "about": "UDP 2456-2457",
+       "container": "valheim",
+       "icon": "valheim",
+       "name": "Valheim",
+       "port": null,
+       "route": null,
+       "url": null
+      },
+      {
+       "about": "UDP 8211",
+       "container": "palworld",
+       "icon": "palworld",
+       "name": "Palworld",
+       "port": null,
+       "route": null,
+       "url": null
+      },
+      {
+       "about": "TCP 25565 (Fabric)",
+       "container": "minecraft",
+       "icon": "minecraft",
+       "name": "Minecraft",
+       "port": null,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "apps",
+     "required": false,
+     "routes": [],
+     "services": [
+      "Valheim",
+      "Palworld",
+      "Minecraft"
+     ],
+     "title": "Game servers"
+    },
+    "games": {
+     "about": "RomM (ROM library, in-browser emulator) and Crafty (Minecraft server manager)",
+     "default": true,
+     "group": "Games",
+     "items": [
+      {
+       "about": "ROM library with an in-browser emulator",
+       "container": "romm",
+       "icon": "romm",
+       "name": "RomM",
+       "port": 8084,
+       "route": "romm",
+       "url": "https://romm.quorate.home.arpa"
+      },
+      {
+       "about": "Minecraft server manager",
+       "container": "crafty",
+       "icon": "crafty",
+       "name": "Crafty",
+       "port": 8443,
+       "route": "crafty",
+       "url": "https://crafty.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "RomM",
+       8084,
+       "http",
+       ""
+      ],
+      [
+       "Crafty",
+       8443,
+       "https",
+       ""
+      ]
+     ],
+     "module": "apps",
+     "required": false,
+     "routes": [
+      "romm.quorate.home.arpa",
+      "crafty.quorate.home.arpa"
+     ],
+     "services": [
+      "RomM",
+      "Crafty"
+     ],
+     "title": "Games"
+    },
+    "headscale": {
+     "about": "Your own Tailscale control server: devices join your private network with no outside account",
+     "default": false,
+     "group": "Network",
+     "items": [
+      {
+       "about": "Private network control server (for the Tailscale apps)",
+       "container": "headscale",
+       "icon": "tailscale",
+       "name": "Headscale",
+       "port": 8700,
+       "route": "headscale",
+       "url": "https://headscale.quorate.home.arpa"
+      }
+     ],
+     "links": [],
+     "module": "remote-access",
+     "required": false,
+     "routes": [
+      "headscale.quorate.home.arpa"
+     ],
+     "services": [
+      "Headscale"
+     ],
+     "title": "Headscale"
+    },
+    "identity": {
+     "about": "Keycloak (one sign-in per person for every app) and oauth2-proxy with Valkey (the gateway's sign-in for apps without their own)",
+     "default": true,
+     "group": "People",
+     "items": [
+      {
+       "about": "Sign-in, passwords and accounts (Keycloak)",
+       "container": "keycloak",
+       "icon": "keycloak",
+       "name": "Accounts",
+       "port": 8950,
+       "route": "auth",
+       "url": "https://auth.quorate.home.arpa/realms/quorate/account"
+      },
+      {
+       "about": "Asks for the sign-in in front of apps without their own (oauth2-proxy)",
+       "container": "oauth2-proxy",
+       "icon": "oauth2-proxy",
+       "name": "Gateway sign-in",
+       "port": 8951,
+       "route": null,
+       "url": null
+      }
+     ],
+     "links": [],
+     "module": "identity",
+     "required": false,
+     "routes": [
+      "auth.quorate.home.arpa"
+     ],
+     "services": [
+      "Accounts",
+      "Gateway sign-in"
+     ],
+     "title": "Single sign-on"
+    },
+    "media": {
+     "about": "Plex, Jellyfin, Seerr (requests) and Tdarr (bulk re-encoding)",
+     "default": true,
+     "group": "Media",
+     "items": [
+      {
+       "about": "Primary media server",
+       "container": "plex",
+       "icon": "plex",
+       "name": "Plex",
+       "port": 32400,
+       "route": "plex",
+       "url": "https://plex.quorate.home.arpa/web"
+      },
+      {
+       "about": "Second media server, same libraries",
+       "container": "jellyfin",
+       "icon": "jellyfin",
+       "name": "Jellyfin",
+       "port": 8096,
+       "route": "jellyfin",
+       "url": "https://jellyfin.quorate.home.arpa"
+      },
+      {
+       "about": "Request page - hand this one to friends",
+       "container": "seerr",
+       "icon": "seerr",
+       "name": "Seerr",
+       "port": 5055,
+       "route": "seerr",
+       "url": "https://seerr.quorate.home.arpa"
+      },
+      {
+       "about": "Bulk re-encode the library",
+       "container": "tdarr",
+       "icon": "tdarr",
+       "name": "Tdarr",
+       "port": 8265,
+       "route": "tdarr",
+       "url": "https://tdarr.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "Plex",
+       32400,
+       "http",
+       "/web"
+      ],
+      [
+       "Jellyfin",
+       8096,
+       "http",
+       ""
+      ],
+      [
+       "Seerr",
+       5055,
+       "http",
+       ""
+      ],
+      [
+       "Tdarr",
+       8265,
+       "http",
+       ""
+      ]
+     ],
+     "module": "apps",
+     "required": false,
+     "routes": [
+      "plex.quorate.home.arpa",
+      "jellyfin.quorate.home.arpa",
+      "seerr.quorate.home.arpa",
+      "tdarr.quorate.home.arpa"
+     ],
+     "services": [
+      "Plex",
+      "Jellyfin",
+      "Seerr",
+      "Tdarr"
+     ],
+     "title": "Media"
+    },
+    "monitoring": {
+     "about": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+     "default": true,
+     "group": "Monitoring",
+     "items": [
+      {
+       "about": "Alerts when a service drops",
+       "container": "uptime-kuma",
+       "icon": "uptime-kuma",
+       "name": "Uptime Kuma",
+       "port": 3001,
+       "route": "uptime",
+       "url": "https://uptime.quorate.home.arpa"
+      },
+      {
+       "about": "Disk health (SMART)",
+       "container": "scrutiny",
+       "icon": "scrutiny",
+       "name": "Scrutiny",
+       "port": 8082,
+       "route": "scrutiny",
+       "url": "https://scrutiny.quorate.home.arpa"
+      },
+      {
+       "about": "Move and rename files on the media drives",
+       "container": "filebrowser",
+       "icon": "filebrowser",
+       "name": "Filebrowser",
+       "port": 8083,
+       "route": "filebrowser",
+       "url": "https://filebrowser.quorate.home.arpa"
+      },
+      {
+       "about": "Encrypted backups of every app's settings",
+       "container": "duplicati",
+       "icon": "duplicati",
+       "name": "Duplicati",
+       "port": 8200,
+       "route": "duplicati",
+       "url": "https://duplicati.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "Uptime Kuma",
+       3001,
+       "http",
+       ""
+      ],
+      [
+       "Scrutiny",
+       8082,
+       "http",
+       ""
+      ],
+      [
+       "Filebrowser",
+       8083,
+       "http",
+       ""
+      ],
+      [
+       "Duplicati",
+       8200,
+       "http",
+       ""
+      ]
+     ],
+     "module": "stacks",
+     "required": false,
+     "routes": [
+      "uptime.quorate.home.arpa",
+      "scrutiny.quorate.home.arpa",
+      "filebrowser.quorate.home.arpa",
+      "duplicati.quorate.home.arpa"
+     ],
+     "services": [
+      "Uptime Kuma",
+      "Scrutiny",
+      "Filebrowser",
+      "Duplicati"
+     ],
+     "title": "Watching the watchers"
+    },
+    "network": {
+     "about": "AdGuard Home: private DNS for your network (the app names, ads and trackers blocked)",
+     "default": true,
+     "group": "Network",
+     "items": [
+      {
+       "about": "Private DNS: app names, blocks ads and trackers",
+       "container": "adguardhome",
+       "icon": "adguardhome",
+       "name": "AdGuard Home",
+       "port": 3080,
+       "route": "adguard",
+       "url": "https://adguard.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "AdGuard Home",
+       3080,
+       "http",
+       ""
+      ]
+     ],
+     "module": "network",
+     "required": false,
+     "routes": [
+      "adguard.quorate.home.arpa"
+     ],
+     "services": [
+      "AdGuard Home"
+     ],
+     "title": "Private DNS"
+    },
+    "vault": {
+     "about": "Vaultwarden: everyone's passwords, and the admin passwords of your devices in a shared Devices collection",
+     "default": true,
+     "group": "People",
+     "items": [
+      {
+       "about": "Passwords for everyone, and your devices' admin passwords (Vaultwarden)",
+       "container": "vaultwarden",
+       "icon": "vaultwarden",
+       "name": "Vault",
+       "port": 8960,
+       "route": "vault",
+       "url": "https://vault.quorate.home.arpa"
+      }
+     ],
+     "links": [
+      [
+       "Vault",
+       8960,
+       "http",
+       ""
+      ]
+     ],
+     "module": "vault",
+     "required": false,
+     "routes": [
+      "vault.quorate.home.arpa"
+     ],
+     "services": [
+      "Vault"
+     ],
+     "title": "Password vault"
+    }
+   }
+  },
+  "storage": {
+   "apps_disk": "",
+   "disks": [
+    {
+     "disk": "/dev/sda",
+     "fstype": "ntfs",
+     "label": "Movies",
+     "model": "WD 14TB",
+     "mountpoints": [],
+     "path": "/dev/sda1",
+     "size": 14000000000000,
+     "system": false,
+     "usb": false,
+     "uuid": "MEDIA1"
+    },
+    {
+     "disk": "/dev/sdb",
+     "fstype": "xfs",
+     "label": "",
+     "model": "Samsung 990",
+     "mountpoints": [],
+     "path": "/dev/sdb",
+     "size": 2000000000000,
+     "system": false,
+     "usb": false,
+     "uuid": "APPS1"
+    }
+   ],
+   "fstab_block": false,
+   "media": []
+  },
+  "system": {
+   "heal_log": [],
+   "hostname": "quorate-desk",
+   "lan": {
+    "address": "192.168.1.10",
+    "gateway": "192.168.1.1",
+    "interface": "eno1",
+    "network": "192.168.1.0/24"
+   },
+   "os": "Quorate 2.0 (dry run)",
+   "timezone": "Pacific/Auckland"
+  },
+  "updates": {
+   "actions": [
+    "install",
+    "check"
+   ],
+   "checked_at": null,
+   "installing": false,
+   "os": null,
+   "pending": null,
+   "reboot_needed": null,
+   "stacks": null,
+   "time": "03:30",
+   "timer": false
+  },
+  "vault": {
+   "backend": "vaultwarden",
+   "credentials": 0,
+   "kinds": {
+    "camera": 0,
+    "nas": 0,
+    "other": 0,
+    "printer": 0,
+    "router": 0,
+    "switch": 0
+   },
+   "links": [
+    {
+     "about": "Everyone's passwords and the Devices collection",
+     "name": "Vault",
+     "url": "https://vault.quorate.home.arpa"
+    }
+   ],
+   "members": {},
+   "ready": false,
+   "url": "https://vault.quorate.home.arpa"
+  }
+ },
+ "os": "Quorate 2.0 (dry run)",
+ "secure_boot": false,
+ "stack_states": {
+  "ai": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-lemonade": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-llamacpp": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-llamacpp-cuda": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-search": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-vllm": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "ai-vllm-rocm": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "arr": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "core": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "files": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "game-servers": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "games": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "headscale": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "identity": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "media": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "monitoring": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "network": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  },
+  "vault": {
+   "containers": 0,
+   "made": false,
+   "running": 0,
+   "unhealthy": 0
+  }
+ },
+ "stacks": {
+  "ai": {
+   "about": "One OpenAI-compatible endpoint for every model on this server, Open WebUI for chat and agents, and the agents' file tool",
+   "default": true,
+   "group": "AI",
+   "items": [
+    {
+     "about": "OpenAI-compatible API for apps, agents and CIPHER",
+     "container": "ai-router",
+     "icon": "sparkles",
+     "name": "AI endpoint",
+     "port": 8000,
+     "route": "ai",
+     "url": "https://ai.quorate.home.arpa/v1"
+    },
+    {
+     "about": "Chat with the local models and agents",
+     "container": "open-webui",
+     "icon": "bot",
+     "name": "Open WebUI",
+     "port": 8001,
+     "route": "chat",
+     "url": "https://chat.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "Open WebUI",
+     8001,
+     "http",
+     ""
+    ]
+   ],
+   "module": "ai",
+   "required": false,
+   "routes": [
+    "ai.quorate.home.arpa",
+    "chat.quorate.home.arpa"
+   ],
+   "services": [
+    "AI endpoint",
+    "Open WebUI"
+   ],
+   "title": "AI"
+  },
+  "ai-lemonade": {
+   "about": "AMD's model server: GGUF models on the Radeon GPU (llama.cpp, Vulkan or ROCm)",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "AMD model server (only through the AI endpoint)",
+     "container": "ai-lemonade",
+     "icon": null,
+     "name": "Lemonade Server",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "Lemonade Server"
+   ],
+   "title": "AI: Lemonade Server"
+  },
+  "ai-llamacpp": {
+   "about": "GGUF models on the processor",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "Model server on the processor (only through the AI endpoint)",
+     "container": "ai-llamacpp",
+     "icon": null,
+     "name": "llama.cpp",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "llama.cpp"
+   ],
+   "title": "AI: llama.cpp"
+  },
+  "ai-llamacpp-cuda": {
+   "about": "GGUF models on the NVIDIA GPU",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "Model server on the NVIDIA GPU (only through the AI endpoint)",
+     "container": "ai-llamacpp-cuda",
+     "icon": null,
+     "name": "llama.cpp (CUDA)",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "llama.cpp (CUDA)"
+   ],
+   "title": "AI: llama.cpp (CUDA)"
+  },
+  "ai-search": {
+   "about": "SearXNG and the agents' web tool",
+   "default": false,
+   "group": "AI",
+   "items": [],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [],
+   "title": "AI: web search"
+  },
+  "ai-vllm": {
+   "about": "Hugging Face models as they are, on the NVIDIA GPU (NVIDIA's container on the GB10)",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "vLLM (only through the AI endpoint)",
+     "container": "ai-vllm-ngc",
+     "icon": null,
+     "name": "vLLM",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "vLLM"
+   ],
+   "title": "AI: vLLM (NVIDIA)"
+  },
+  "ai-vllm-rocm": {
+   "about": "Hugging Face models as they are, on the Radeon GPU (ROCm)",
+   "default": false,
+   "group": "AI",
+   "items": [
+    {
+     "about": "vLLM on ROCm (only through the AI endpoint)",
+     "container": "ai-vllm-rocm",
+     "icon": null,
+     "name": "vLLM (ROCm)",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "ai",
+   "required": false,
+   "routes": [],
+   "services": [
+    "vLLM (ROCm)"
+   ],
+   "title": "AI: vLLM (ROCm)"
+  },
+  "arr": {
+   "about": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent and SABnzbd",
+   "default": true,
+   "group": "Library",
+   "items": [
+    {
+     "about": "TV",
+     "container": "sonarr",
+     "icon": "sonarr",
+     "name": "Sonarr",
+     "port": 8989,
+     "route": "sonarr",
+     "url": "https://sonarr.quorate.home.arpa"
+    },
+    {
+     "about": "Movies",
+     "container": "radarr",
+     "icon": "radarr",
+     "name": "Radarr",
+     "port": 7878,
+     "route": "radarr",
+     "url": "https://radarr.quorate.home.arpa"
+    },
+    {
+     "about": "Indexers - add them here, they sync to Sonarr and Radarr",
+     "container": "prowlarr",
+     "icon": "prowlarr",
+     "name": "Prowlarr",
+     "port": 9696,
+     "route": "prowlarr",
+     "url": "https://prowlarr.quorate.home.arpa"
+    },
+    {
+     "about": "Subtitles",
+     "container": "bazarr",
+     "icon": "bazarr",
+     "name": "Bazarr",
+     "port": 6767,
+     "route": "bazarr",
+     "url": "https://bazarr.quorate.home.arpa"
+    },
+    {
+     "about": "Torrents",
+     "container": "qbittorrent",
+     "icon": "qbittorrent",
+     "name": "qBittorrent",
+     "port": 8080,
+     "route": "qbittorrent",
+     "url": "https://qbittorrent.quorate.home.arpa"
+    },
+    {
+     "about": "Usenet",
+     "container": "sabnzbd",
+     "icon": "sabnzbd",
+     "name": "SABnzbd",
+     "port": 8081,
+     "route": "sabnzbd",
+     "url": "https://sabnzbd.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "Sonarr",
+     8989,
+     "http",
+     ""
+    ],
+    [
+     "Radarr",
+     7878,
+     "http",
+     ""
+    ],
+    [
+     "Prowlarr",
+     9696,
+     "http",
+     ""
+    ],
+    [
+     "Bazarr",
+     6767,
+     "http",
+     ""
+    ],
+    [
+     "qBittorrent",
+     8080,
+     "http",
+     ""
+    ],
+    [
+     "SABnzbd",
+     8081,
+     "http",
+     ""
+    ]
+   ],
+   "module": "apps",
+   "required": false,
+   "routes": [
+    "sonarr.quorate.home.arpa",
+    "radarr.quorate.home.arpa",
+    "prowlarr.quorate.home.arpa",
+    "bazarr.quorate.home.arpa",
+    "qbittorrent.quorate.home.arpa",
+    "sabnzbd.quorate.home.arpa"
+   ],
+   "services": [
+    "Sonarr",
+    "Radarr",
+    "Prowlarr",
+    "Bazarr",
+    "qBittorrent",
+    "SABnzbd"
+   ],
+   "title": "Library automation and downloads"
+  },
+  "core": {
+   "about": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+   "default": true,
+   "group": "System",
+   "items": [
+    {
+     "about": "Dashboard for everything",
+     "container": "homepage",
+     "icon": "homepage",
+     "name": "Homepage",
+     "port": 3000,
+     "route": "homepage",
+     "url": "https://homepage.quorate.home.arpa"
+    },
+    {
+     "about": "Edit compose stacks in the browser",
+     "container": "dockge",
+     "icon": "dockge",
+     "name": "Dockge",
+     "port": 5001,
+     "route": "dockge",
+     "url": "https://dockge.quorate.home.arpa"
+    },
+    {
+     "about": "Container management",
+     "container": "portainer",
+     "icon": "portainer",
+     "name": "Portainer",
+     "port": 9443,
+     "route": "portainer",
+     "url": "https://portainer.quorate.home.arpa"
+    },
+    {
+     "about": "Live container logs",
+     "container": "dozzle",
+     "icon": "dozzle",
+     "name": "Dozzle",
+     "port": 8888,
+     "route": "dozzle",
+     "url": "https://dozzle.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "Dockge",
+     5001,
+     "http",
+     ""
+    ],
+    [
+     "Portainer",
+     9443,
+     "https",
+     ""
+    ],
+    [
+     "Dozzle",
+     8888,
+     "http",
+     ""
+    ]
+   ],
+   "module": "stacks",
+   "required": true,
+   "routes": [
+    "homepage.quorate.home.arpa",
+    "dockge.quorate.home.arpa",
+    "portainer.quorate.home.arpa",
+    "dozzle.quorate.home.arpa"
+   ],
+   "services": [
+    "Homepage",
+    "Dockge",
+    "Portainer",
+    "Dozzle"
+   ],
+   "title": "Front door and tools"
+  },
+  "files": {
+   "about": "A folder for each group and person in the browser and over WebDAV (SFTPGo), behind the gateway",
+   "default": false,
+   "group": "Files",
+   "items": [
+    {
+     "about": "Group folders in the browser; WebDAV at /dav/",
+     "container": "files-router",
+     "icon": "folder",
+     "name": "Files",
+     "port": 8750,
+     "route": "files",
+     "url": "https://files.quorate.home.arpa/"
+    }
+   ],
+   "links": [],
+   "module": "files",
+   "required": false,
+   "routes": [
+    "files.quorate.home.arpa"
+   ],
+   "services": [
+    "Files"
+   ],
+   "title": "Files"
+  },
+  "game-servers": {
+   "about": "Valheim, Palworld and a Fabric Minecraft server (sleeps when empty)",
+   "default": false,
+   "group": "Games",
+   "items": [
+    {
+     "about": "UDP 2456-2457",
+     "container": "valheim",
+     "icon": "valheim",
+     "name": "Valheim",
+     "port": null,
+     "route": null,
+     "url": null
+    },
+    {
+     "about": "UDP 8211",
+     "container": "palworld",
+     "icon": "palworld",
+     "name": "Palworld",
+     "port": null,
+     "route": null,
+     "url": null
+    },
+    {
+     "about": "TCP 25565 (Fabric)",
+     "container": "minecraft",
+     "icon": "minecraft",
+     "name": "Minecraft",
+     "port": null,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "apps",
+   "required": false,
+   "routes": [],
+   "services": [
+    "Valheim",
+    "Palworld",
+    "Minecraft"
+   ],
+   "title": "Game servers"
+  },
+  "games": {
+   "about": "RomM (ROM library, in-browser emulator) and Crafty (Minecraft server manager)",
+   "default": true,
+   "group": "Games",
+   "items": [
+    {
+     "about": "ROM library with an in-browser emulator",
+     "container": "romm",
+     "icon": "romm",
+     "name": "RomM",
+     "port": 8084,
+     "route": "romm",
+     "url": "https://romm.quorate.home.arpa"
+    },
+    {
+     "about": "Minecraft server manager",
+     "container": "crafty",
+     "icon": "crafty",
+     "name": "Crafty",
+     "port": 8443,
+     "route": "crafty",
+     "url": "https://crafty.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "RomM",
+     8084,
+     "http",
+     ""
+    ],
+    [
+     "Crafty",
+     8443,
+     "https",
+     ""
+    ]
+   ],
+   "module": "apps",
+   "required": false,
+   "routes": [
+    "romm.quorate.home.arpa",
+    "crafty.quorate.home.arpa"
+   ],
+   "services": [
+    "RomM",
+    "Crafty"
+   ],
+   "title": "Games"
+  },
+  "headscale": {
+   "about": "Your own Tailscale control server: devices join your private network with no outside account",
+   "default": false,
+   "group": "Network",
+   "items": [
+    {
+     "about": "Private network control server (for the Tailscale apps)",
+     "container": "headscale",
+     "icon": "tailscale",
+     "name": "Headscale",
+     "port": 8700,
+     "route": "headscale",
+     "url": "https://headscale.quorate.home.arpa"
+    }
+   ],
+   "links": [],
+   "module": "remote-access",
+   "required": false,
+   "routes": [
+    "headscale.quorate.home.arpa"
+   ],
+   "services": [
+    "Headscale"
+   ],
+   "title": "Headscale"
+  },
+  "identity": {
+   "about": "Keycloak (one sign-in per person for every app) and oauth2-proxy with Valkey (the gateway's sign-in for apps without their own)",
+   "default": true,
+   "group": "People",
+   "items": [
+    {
+     "about": "Sign-in, passwords and accounts (Keycloak)",
+     "container": "keycloak",
+     "icon": "keycloak",
+     "name": "Accounts",
+     "port": 8950,
+     "route": "auth",
+     "url": "https://auth.quorate.home.arpa/realms/quorate/account"
+    },
+    {
+     "about": "Asks for the sign-in in front of apps without their own (oauth2-proxy)",
+     "container": "oauth2-proxy",
+     "icon": "oauth2-proxy",
+     "name": "Gateway sign-in",
+     "port": 8951,
+     "route": null,
+     "url": null
+    }
+   ],
+   "links": [],
+   "module": "identity",
+   "required": false,
+   "routes": [
+    "auth.quorate.home.arpa"
+   ],
+   "services": [
+    "Accounts",
+    "Gateway sign-in"
+   ],
+   "title": "Single sign-on"
+  },
+  "media": {
+   "about": "Plex, Jellyfin, Seerr (requests) and Tdarr (bulk re-encoding)",
+   "default": true,
+   "group": "Media",
+   "items": [
+    {
+     "about": "Primary media server",
+     "container": "plex",
+     "icon": "plex",
+     "name": "Plex",
+     "port": 32400,
+     "route": "plex",
+     "url": "https://plex.quorate.home.arpa/web"
+    },
+    {
+     "about": "Second media server, same libraries",
+     "container": "jellyfin",
+     "icon": "jellyfin",
+     "name": "Jellyfin",
+     "port": 8096,
+     "route": "jellyfin",
+     "url": "https://jellyfin.quorate.home.arpa"
+    },
+    {
+     "about": "Request page - hand this one to friends",
+     "container": "seerr",
+     "icon": "seerr",
+     "name": "Seerr",
+     "port": 5055,
+     "route": "seerr",
+     "url": "https://seerr.quorate.home.arpa"
+    },
+    {
+     "about": "Bulk re-encode the library",
+     "container": "tdarr",
+     "icon": "tdarr",
+     "name": "Tdarr",
+     "port": 8265,
+     "route": "tdarr",
+     "url": "https://tdarr.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "Plex",
+     32400,
+     "http",
+     "/web"
+    ],
+    [
+     "Jellyfin",
+     8096,
+     "http",
+     ""
+    ],
+    [
+     "Seerr",
+     5055,
+     "http",
+     ""
+    ],
+    [
+     "Tdarr",
+     8265,
+     "http",
+     ""
+    ]
+   ],
+   "module": "apps",
+   "required": false,
+   "routes": [
+    "plex.quorate.home.arpa",
+    "jellyfin.quorate.home.arpa",
+    "seerr.quorate.home.arpa",
+    "tdarr.quorate.home.arpa"
+   ],
+   "services": [
+    "Plex",
+    "Jellyfin",
+    "Seerr",
+    "Tdarr"
+   ],
+   "title": "Media"
+  },
+  "monitoring": {
+   "about": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+   "default": true,
+   "group": "Monitoring",
+   "items": [
+    {
+     "about": "Alerts when a service drops",
+     "container": "uptime-kuma",
+     "icon": "uptime-kuma",
+     "name": "Uptime Kuma",
+     "port": 3001,
+     "route": "uptime",
+     "url": "https://uptime.quorate.home.arpa"
+    },
+    {
+     "about": "Disk health (SMART)",
+     "container": "scrutiny",
+     "icon": "scrutiny",
+     "name": "Scrutiny",
+     "port": 8082,
+     "route": "scrutiny",
+     "url": "https://scrutiny.quorate.home.arpa"
+    },
+    {
+     "about": "Move and rename files on the media drives",
+     "container": "filebrowser",
+     "icon": "filebrowser",
+     "name": "Filebrowser",
+     "port": 8083,
+     "route": "filebrowser",
+     "url": "https://filebrowser.quorate.home.arpa"
+    },
+    {
+     "about": "Encrypted backups of every app's settings",
+     "container": "duplicati",
+     "icon": "duplicati",
+     "name": "Duplicati",
+     "port": 8200,
+     "route": "duplicati",
+     "url": "https://duplicati.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "Uptime Kuma",
+     3001,
+     "http",
+     ""
+    ],
+    [
+     "Scrutiny",
+     8082,
+     "http",
+     ""
+    ],
+    [
+     "Filebrowser",
+     8083,
+     "http",
+     ""
+    ],
+    [
+     "Duplicati",
+     8200,
+     "http",
+     ""
+    ]
+   ],
+   "module": "stacks",
+   "required": false,
+   "routes": [
+    "uptime.quorate.home.arpa",
+    "scrutiny.quorate.home.arpa",
+    "filebrowser.quorate.home.arpa",
+    "duplicati.quorate.home.arpa"
+   ],
+   "services": [
+    "Uptime Kuma",
+    "Scrutiny",
+    "Filebrowser",
+    "Duplicati"
+   ],
+   "title": "Watching the watchers"
+  },
+  "network": {
+   "about": "AdGuard Home: private DNS for your network (the app names, ads and trackers blocked)",
+   "default": true,
+   "group": "Network",
+   "items": [
+    {
+     "about": "Private DNS: app names, blocks ads and trackers",
+     "container": "adguardhome",
+     "icon": "adguardhome",
+     "name": "AdGuard Home",
+     "port": 3080,
+     "route": "adguard",
+     "url": "https://adguard.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "AdGuard Home",
+     3080,
+     "http",
+     ""
+    ]
+   ],
+   "module": "network",
+   "required": false,
+   "routes": [
+    "adguard.quorate.home.arpa"
+   ],
+   "services": [
+    "AdGuard Home"
+   ],
+   "title": "Private DNS"
+  },
+  "vault": {
+   "about": "Vaultwarden: everyone's passwords, and the admin passwords of your devices in a shared Devices collection",
+   "default": true,
+   "group": "People",
+   "items": [
+    {
+     "about": "Passwords for everyone, and your devices' admin passwords (Vaultwarden)",
+     "container": "vaultwarden",
+     "icon": "vaultwarden",
+     "name": "Vault",
+     "port": 8960,
+     "route": "vault",
+     "url": "https://vault.quorate.home.arpa"
+    }
+   ],
+   "links": [
+    [
+     "Vault",
+     8960,
+     "http",
+     ""
+    ]
+   ],
+   "module": "vault",
+   "required": false,
+   "routes": [
+    "vault.quorate.home.arpa"
+   ],
+   "services": [
+    "Vault"
+   ],
+   "title": "Password vault"
+  }
+ },
+ "state": {
+  "ai": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "AI"
+  },
+  "ai-devices": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "AI devices"
+  },
+  "ai-drivers": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "AI drivers"
+  },
+  "ai-models": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "AI models"
+  },
+  "apps": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Media and games"
+  },
+  "cipher": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "CIPHER"
+  },
+  "directory": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Directory"
+  },
+  "fans": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Quiet fans"
+  },
+  "files": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Files"
+  },
+  "firewall": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Firewall"
+  },
+  "gateway": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Names and certificates"
+  },
+  "gpu": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Graphics and AI hardware"
+  },
+  "identity": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Accounts"
+  },
+  "logins": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Logins for things"
+  },
+  "network": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Network"
+  },
+  "remote-access": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Remote access"
+  },
+  "share": {
+   "applied_at": null,
+   "enabled": false,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "File share"
+  },
+  "stacks": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Apps"
+  },
+  "storage": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Drives"
+  },
+  "system": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "This server"
+  },
+  "updates": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Updates"
+  },
+  "vault": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": true,
+   "title": "Device vault"
+  }
+ },
+ "tailscale": {
+  "auth_url": "",
+  "installed": true,
+  "ips": [],
+  "name": "",
+  "state": "Unknown"
+ },
+ "timezone": "Pacific/Auckland",
+ "version": "2.0.0"
+}

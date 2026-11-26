@@ -1,0 +1,2497 @@
+{
+ "edition": "consumer-desktop",
+ "groups": [
+  "Basics",
+  "Storage",
+  "Connect",
+  "People",
+  "Apps",
+  "AI",
+  "Security",
+  "Advanced"
+ ],
+ "modules": [
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "quorate-desk",
+     "error": "Server name: letters, digits and '-' (no dots)",
+     "help": "How this server shows up on your network, e.g. quorate.",
+     "key": "hostname",
+     "label": "Server name",
+     "max_length": 63,
+     "pattern": "[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?",
+     "required": true,
+     "type": "hostname"
+    },
+    {
+     "default": "Pacific/Auckland",
+     "key": "timezone",
+     "label": "Time zone",
+     "options": [
+      {
+       "label": "UTC",
+       "value": "UTC"
+      },
+      {
+       "label": "Pacific/Auckland",
+       "value": "Pacific/Auckland"
+      },
+      {
+       "label": "Europe/London",
+       "value": "Europe/London"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "key": "",
+     "label": "Files the apps make belong to the administrator and the group media (gid 13000).",
+     "type": "info"
+    }
+   ],
+   "group": "Basics",
+   "id": "system",
+   "optional": false,
+   "order": 10,
+   "requires": [],
+   "summary": "Its name on the network and its time zone.",
+   "title": "This server",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "12th Gen Intel(R) Core(TM) i7-12700K: profile nvidia, 62.6 GB memory",
+     "type": "info"
+    },
+    {
+     "command": [
+      "nvidia-install"
+     ],
+     "help": "From RPM Fusion (Fedora) or NVIDIA's repository (EL); needs the internet and a restart.",
+     "key": "nvidia-install",
+     "label": "Install the NVIDIA driver",
+     "streamed": true,
+     "type": "action"
+    }
+   ],
+   "group": "Advanced",
+   "id": "gpu",
+   "optional": false,
+   "order": 15,
+   "requires": [],
+   "summary": "What this machine has for video and AI, and whether its drivers are ready.",
+   "title": "Graphics and AI hardware",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "Drives are never formatted here: format a new drive in Cockpit > Storage first. Every drive is mounted with 'nofail', so an unplugged drive never stops the server from starting.",
+     "type": "info"
+    },
+    {
+     "default": "",
+     "help": "A Linux filesystem (XFS, ext4 or Btrfs). Choose it before the apps first start.",
+     "key": "apps_disk",
+     "label": "Disk for apps and their settings (/srv)",
+     "options": [
+      {
+       "label": "Keep apps and settings on the system disk",
+       "value": ""
+      },
+      {
+       "label": "/dev/sdb - 2.0 TB XFS",
+       "value": "APPS1"
+      }
+     ],
+     "strict": false,
+     "type": "select"
+    },
+    {
+     "columns": [
+      {
+       "key": "uuid",
+       "label": "Drive",
+       "options": [
+        {
+         "label": "Movies - 14 TB NTFS",
+         "value": "MEDIA1"
+        },
+        {
+         "label": "/dev/sdb - 2.0 TB XFS",
+         "value": "APPS1"
+        }
+       ],
+       "required": true,
+       "strict": false,
+       "type": "select"
+      },
+      {
+       "help": "Lower-case letters, digits, - and _ (anything else becomes -).",
+       "key": "name",
+       "label": "Name",
+       "max_length": 32,
+       "type": "text"
+      }
+     ],
+     "default": [],
+     "help": "They appear as /mnt/media/<name> on the server and /data/<name> in every app.",
+     "key": "media",
+     "label": "Media drives",
+     "type": "table"
+    }
+   ],
+   "group": "Storage",
+   "id": "storage",
+   "optional": false,
+   "order": 20,
+   "requires": [
+    "system"
+   ],
+   "summary": "Where apps keep their settings, and the drives with your media. Nothing is ever formatted.",
+   "title": "Drives",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "key": "",
+     "label": "Shared as \\\\quorate-desk\\media, signed in as the administrator.",
+     "type": "info"
+    },
+    {
+     "help": "Only for the share, not your login. Leave it empty to keep the one set before.",
+     "key": "password",
+     "label": "Password for the share",
+     "min_length": 8,
+     "type": "password"
+    }
+   ],
+   "group": "Storage",
+   "id": "share",
+   "optional": true,
+   "order": 22,
+   "requires": [
+    "storage"
+   ],
+   "summary": "The media drives as a shared folder for Windows and Mac computers.",
+   "title": "File share",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": true,
+     "help": "Homepage (the dashboard), Dockge (edit stacks), Portainer, Dozzle (logs), Watchtower (app updates)",
+     "key": "core",
+     "label": "Front door and tools",
+     "locked": true,
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "help": "They hold the Docker socket (root on this server). DOD: off unless your organisation needs them; the compliance report lists them (3.4.6, 3.4.7) when they are on.",
+     "key": "core.profile.docker-tools",
+     "label": "Docker tools: Dockge, Portainer, Watchtower",
+     "type": "toggle",
+     "when": {
+      "key": "core",
+      "truthy": true
+     }
+    },
+    {
+     "default": true,
+     "help": "Uptime Kuma (alerts), Scrutiny (disk health), Filebrowser, Duplicati (backups of every app's settings)",
+     "key": "monitoring",
+     "label": "Watching the watchers",
+     "locked": false,
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "help": "Filebrowser changes files outside the audited file shares; Duplicati reads every app's data as root and can send backups anywhere. DOD: off unless your organisation needs them (listed for 3.4.6/3.4.7).",
+     "key": "monitoring.profile.file-tools",
+     "label": "Filebrowser and Duplicati",
+     "type": "toggle",
+     "when": {
+      "key": "monitoring",
+      "truthy": true
+     }
+    },
+    {
+     "action": "dockge_password",
+     "help": "For https://dockge.quorate.home.arpa. Made on this server; Dockge answers only here until it has its administrator.",
+     "key": "dockge_password",
+     "label": "Dockge password (user admin)",
+     "type": "secret_reveal"
+    },
+    {
+     "action": "portainer_password",
+     "help": "For https://portainer.quorate.home.arpa. Made on this server.",
+     "key": "portainer_password",
+     "label": "Portainer password (user admin)",
+     "type": "secret_reveal"
+    }
+   ],
+   "group": "Apps",
+   "id": "stacks",
+   "optional": false,
+   "order": 25,
+   "requires": [
+    "system",
+    "storage"
+   ],
+   "summary": "The apps this server runs, in groups you can turn on and off.",
+   "title": "Apps",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "quorate.home.arpa",
+     "error": "Name for the apps: two or more parts, e.g. quorate.home.arpa",
+     "help": "Apps are reached as https://<app>.quorate.home.arpa. Your network's DNS (the Network settings) answers for these names.",
+     "key": "domain",
+     "label": "Name for the apps",
+     "pattern": "[a-z0-9-]+(\\.[a-z0-9-]+)+",
+     "required": true,
+     "type": "hostname"
+    },
+    {
+     "key": "",
+     "label": "Phones and laptops trust these names once they have this server's certificate: open the address below on each device (or scan the code) and install it.",
+     "type": "info"
+    },
+    {
+     "key": "ca_url",
+     "label": "Certificate for your devices",
+     "type": "qr",
+     "value": "http://192.168.1.10/quorate-ca.crt"
+    }
+   ],
+   "group": "Connect",
+   "id": "gateway",
+   "optional": true,
+   "order": 30,
+   "requires": [],
+   "summary": "Every app at its own https:// name, with certificates this server makes itself.",
+   "title": "Names and certificates",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "keep",
+     "key": "mode",
+     "label": "How this server gets its address",
+     "options": [
+      {
+       "help": "What the installer (or Cockpit) set.",
+       "label": "Leave it as it is",
+       "value": "keep"
+      },
+      {
+       "help": "Your router gives it an address; reserve one there.",
+       "label": "Automatic (DHCP)",
+       "value": "dhcp"
+      },
+      {
+       "help": "Always the same address, set here.",
+       "label": "Fixed address",
+       "value": "static"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "eno1",
+     "key": "interface",
+     "label": "Network port",
+     "options": [
+      {
+       "label": "eno1",
+       "value": "eno1"
+      }
+     ],
+     "strict": false,
+     "type": "select",
+     "when": {
+      "in": [
+       "dhcp",
+       "static"
+      ],
+      "key": "mode"
+     }
+    },
+    {
+     "default": "192.168.1.10/24",
+     "key": "address",
+     "label": "Address",
+     "placeholder": "192.168.1.10/24",
+     "required": true,
+     "type": "cidr",
+     "version": 4,
+     "when": {
+      "equals": "static",
+      "key": "mode"
+     }
+    },
+    {
+     "default": "192.168.1.1",
+     "key": "gateway",
+     "label": "Router",
+     "required": true,
+     "type": "ip",
+     "version": 4,
+     "when": {
+      "equals": "static",
+      "key": "mode"
+     }
+    },
+    {
+     "default": [
+      "192.168.1.1"
+     ],
+     "item_type": "ip",
+     "key": "dns_servers",
+     "label": "DNS servers this server asks",
+     "type": "list",
+     "when": {
+      "equals": "static",
+      "key": "mode"
+     }
+    },
+    {
+     "default": true,
+     "help": "Every app gets <app>.quorate.home.arpa on every device that uses this server for DNS (tell your router to hand out this server as DNS, or turn on the DHCP server below).",
+     "key": "dns",
+     "label": "Answer for the app names on your network",
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "key": "adblock",
+     "label": "Block ads and trackers for every device (AdGuard Home)",
+     "type": "toggle",
+     "when": {
+      "key": "dns",
+      "truthy": true
+     }
+    },
+    {
+     "default": [],
+     "help": "Empty: AdGuard Home's encrypted defaults. Also https:// or tls:// addresses.",
+     "item_type": "text",
+     "key": "upstream",
+     "label": "Ask these DNS servers for everything else",
+     "type": "list",
+     "when": {
+      "key": "dns",
+      "truthy": true
+     }
+    },
+    {
+     "action": "adguard_password",
+     "help": "For https://adguard.quorate.home.arpa (user admin). Made on this server.",
+     "key": "adguard_password",
+     "label": "AdGuard Home password",
+     "type": "secret_reveal",
+     "when": {
+      "key": "dns",
+      "truthy": true
+     }
+    },
+    {
+     "add_label": "Add a name",
+     "columns": [
+      {
+       "key": "name",
+       "label": "Name",
+       "pattern": "[a-z0-9.-]{1,120}",
+       "type": "text"
+      },
+      {
+       "key": "address",
+       "label": "Address",
+       "type": "ip"
+      }
+     ],
+     "default": [],
+     "help": "For example printer -> 192.168.1.40 (printer.quorate.home.arpa).",
+     "key": "extra_records",
+     "label": "Your own names",
+     "type": "table",
+     "when": {
+      "key": "dns",
+      "truthy": true
+     }
+    },
+    {
+     "default": false,
+     "help": "Only one DHCP server per network: turn your router's off first.",
+     "key": "dhcp_server",
+     "label": "Hand out addresses (DHCP server)",
+     "type": "toggle"
+    },
+    {
+     "key": "dhcp_warning",
+     "label": "Two DHCP servers on one network give devices wrong addresses. Turn off the router's DHCP before you apply.",
+     "level": "warning",
+     "type": "warning",
+     "when": {
+      "key": "dhcp_server",
+      "truthy": true
+     }
+    },
+    {
+     "default": "",
+     "help": "Empty: 100 addresses in the upper half.",
+     "key": "dhcp_range",
+     "label": "Addresses to hand out",
+     "placeholder": "192.168.1.100-192.168.1.199",
+     "type": "text",
+     "when": {
+      "key": "dhcp_server",
+      "truthy": true
+     }
+    },
+    {
+     "add_label": "Add a device",
+     "columns": [
+      {
+       "key": "name",
+       "label": "Device",
+       "type": "text"
+      },
+      {
+       "key": "mac",
+       "label": "Hardware address",
+       "pattern": "([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}",
+       "type": "text"
+      },
+      {
+       "key": "address",
+       "label": "Address",
+       "type": "ip"
+      },
+      {
+       "key": "owner",
+       "label": "Whose",
+       "type": "text"
+      }
+     ],
+     "default": [],
+     "key": "reservations",
+     "label": "Fixed addresses for devices",
+     "type": "table",
+     "when": {
+      "any": [
+       {
+        "key": "dhcp_server",
+        "truthy": true
+       },
+       {
+        "key": "router",
+        "truthy": true
+       }
+      ]
+     }
+    },
+    {
+     "default": false,
+     "help": "Needs two network ports: one to the internet (modem), one to your devices.",
+     "key": "router",
+     "label": "Make this server the router",
+     "type": "toggle"
+    },
+    {
+     "key": "router_warning",
+     "label": "Router mode changes how every device reaches the internet. Keep a cable to this server and your old router nearby; if the Control Center does not come back within 3 minutes the old settings return by themselves.",
+     "level": "danger",
+     "type": "warning",
+     "when": {
+      "key": "router",
+      "truthy": true
+     }
+    },
+    {
+     "default": "eno1",
+     "key": "wan",
+     "label": "Port to the internet (modem)",
+     "options": [
+      {
+       "label": "eno1",
+       "value": "eno1"
+      }
+     ],
+     "strict": false,
+     "type": "select",
+     "when": {
+      "key": "router",
+      "truthy": true
+     }
+    },
+    {
+     "default": "",
+     "key": "lan_if",
+     "label": "Port to your devices",
+     "options": [
+      {
+       "label": "eno1",
+       "value": "eno1"
+      }
+     ],
+     "strict": false,
+     "type": "select",
+     "when": {
+      "key": "router",
+      "truthy": true
+     }
+    },
+    {
+     "default": "192.168.50.1/24",
+     "key": "lan_address",
+     "label": "This server's address for your devices",
+     "type": "cidr",
+     "version": 4,
+     "when": {
+      "key": "router",
+      "truthy": true
+     }
+    },
+    {
+     "default": "off",
+     "key": "ipv6",
+     "label": "IPv6 for your devices",
+     "options": [
+      {
+       "help": "IPv4 only: nothing bypasses the firewall.",
+       "label": "Off",
+       "value": "off"
+      },
+      {
+       "help": "Prefix delegation and router advertisements by NetworkManager.",
+       "label": "From your provider",
+       "value": "pass"
+      }
+     ],
+     "type": "select",
+     "when": {
+      "key": "router",
+      "truthy": true
+     }
+    },
+    {
+     "default": false,
+     "help": "Import your VPN's WireGuard file (NordVPN, Mullvad, Proton ...) on the Network page.",
+     "key": "vpn",
+     "label": "Send internet traffic through a VPN service",
+     "type": "toggle"
+    },
+    {
+     "default": "server",
+     "key": "vpn_route",
+     "label": "What goes through the VPN",
+     "options": [
+      {
+       "help": "Downloads and apps use the VPN.",
+       "label": "This server",
+       "value": "server"
+      },
+      {
+       "help": "Devices that use this server as their router.",
+       "label": "Chosen devices",
+       "value": "devices"
+      },
+      {
+       "label": "Both",
+       "value": "both"
+      }
+     ],
+     "type": "select",
+     "when": {
+      "key": "vpn",
+      "truthy": true
+     }
+    },
+    {
+     "default": [],
+     "help": "Give them fixed addresses above; they use this server as their router.",
+     "item_type": "ip",
+     "key": "vpn_devices",
+     "label": "Devices (addresses)",
+     "type": "list",
+     "when": {
+      "key": "vpn",
+      "truthy": true
+     }
+    },
+    {
+     "default": true,
+     "key": "kill_switch",
+     "label": "Kill switch: no internet when the VPN is down",
+     "type": "toggle",
+     "when": {
+      "key": "vpn",
+      "truthy": true
+     }
+    },
+    {
+     "key": "safety",
+     "label": "A new address, router mode or VPN for this server must be kept on the Network page within 3 minutes of the end of the setup, or the old settings come back by themselves.",
+     "type": "info"
+    }
+   ],
+   "group": "Connect",
+   "id": "network",
+   "optional": true,
+   "order": 35,
+   "requires": [],
+   "summary": "This server's address, names for its apps on your network and, if you want, routing.",
+   "title": "Network",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "home",
+     "key": "profile",
+     "label": "Profile",
+     "options": [
+      {
+       "help": "Your network reaches the apps (by name), the Control Center, SSH, the file share and what your apps need.",
+       "label": "Home",
+       "value": "home"
+      },
+      {
+       "help": "Only the apps (by name) and the Control Center.",
+       "label": "Strict",
+       "value": "strict"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": false,
+     "help": "Their own ports (like :8989) stop answering other computers. Needs the names to work on your devices: Network > DNS names.",
+     "key": "gateway_only",
+     "label": "Open apps only by their names (https://<app>.quorate.home.arpa)",
+     "type": "toggle"
+    },
+    {
+     "default": [],
+     "help": "For TV apps and players that cannot use https names.",
+     "key": "lan_apps",
+     "label": "Apps that keep their own port too",
+     "options": [
+      {
+       "label": "Homepage",
+       "port": 3000,
+       "stack": "core",
+       "value": "homepage"
+      },
+      {
+       "label": "Dockge",
+       "port": 5001,
+       "stack": "core",
+       "value": "dockge"
+      },
+      {
+       "label": "Portainer",
+       "port": 9443,
+       "stack": "core",
+       "value": "portainer"
+      },
+      {
+       "label": "Dozzle",
+       "port": 8888,
+       "stack": "core",
+       "value": "dozzle"
+      },
+      {
+       "label": "Accounts",
+       "port": 8950,
+       "stack": "identity",
+       "value": "auth"
+      },
+      {
+       "label": "Vault",
+       "port": 8960,
+       "stack": "vault",
+       "value": "vault"
+      },
+      {
+       "label": "Uptime Kuma",
+       "port": 3001,
+       "stack": "monitoring",
+       "value": "uptime"
+      },
+      {
+       "label": "Scrutiny",
+       "port": 8082,
+       "stack": "monitoring",
+       "value": "scrutiny"
+      },
+      {
+       "label": "Filebrowser",
+       "port": 8083,
+       "stack": "monitoring",
+       "value": "filebrowser"
+      },
+      {
+       "label": "Duplicati",
+       "port": 8200,
+       "stack": "monitoring",
+       "value": "duplicati"
+      },
+      {
+       "label": "Sonarr",
+       "port": 8989,
+       "stack": "arr",
+       "value": "sonarr"
+      },
+      {
+       "label": "Radarr",
+       "port": 7878,
+       "stack": "arr",
+       "value": "radarr"
+      },
+      {
+       "label": "Prowlarr",
+       "port": 9696,
+       "stack": "arr",
+       "value": "prowlarr"
+      },
+      {
+       "label": "Bazarr",
+       "port": 6767,
+       "stack": "arr",
+       "value": "bazarr"
+      },
+      {
+       "label": "qBittorrent",
+       "port": 8080,
+       "stack": "arr",
+       "value": "qbittorrent"
+      },
+      {
+       "label": "SABnzbd",
+       "port": 8081,
+       "stack": "arr",
+       "value": "sabnzbd"
+      },
+      {
+       "label": "AI endpoint",
+       "port": 8000,
+       "stack": "ai",
+       "value": "ai"
+      },
+      {
+       "label": "Open WebUI",
+       "port": 8001,
+       "stack": "ai",
+       "value": "chat"
+      },
+      {
+       "label": "RomM",
+       "port": 8084,
+       "stack": "games",
+       "value": "romm"
+      },
+      {
+       "label": "Crafty",
+       "port": 8443,
+       "stack": "games",
+       "value": "crafty"
+      }
+     ],
+     "type": "multiselect",
+     "when": {
+      "key": "gateway_only",
+      "truthy": true
+     }
+    },
+    {
+     "default": "lan",
+     "key": "management",
+     "label": "Who can open the Control Center and SSH",
+     "options": [
+      {
+       "label": "Anyone on your network",
+       "value": "lan"
+      },
+      {
+       "help": "For example the administrators' VLAN.",
+       "label": "Only these networks",
+       "value": "subnet"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "add_label": "Add a network",
+     "default": [
+      "192.168.1.0/24"
+     ],
+     "help": "Quorate refuses a change that would cut off the browser you are using now.",
+     "item_type": "cidr",
+     "key": "admin_subnets",
+     "label": "Administrator networks",
+     "required": true,
+     "type": "list",
+     "when": {
+      "equals": "subnet",
+      "key": "management"
+     }
+    },
+    {
+     "default": [],
+     "error": "Extra ports: write them like 8443/tcp or 27015/udp",
+     "help": "Only for something Quorate does not set up itself.",
+     "item_type": "text",
+     "key": "open_ports",
+     "label": "Extra ports to open",
+     "pattern": "\\d{1,5}(-\\d{1,5})?(/(tcp|udp))?",
+     "type": "list"
+    },
+    {
+     "default": "off",
+     "key": "log_denied",
+     "label": "Log refused connections",
+     "options": [
+      {
+       "label": "No",
+       "value": "off"
+      },
+      {
+       "label": "Yes",
+       "value": "unicast"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "key": "safety",
+     "label": "Changes that could cut you off are undone after two minutes unless you press Keep on the Network page.",
+     "type": "info"
+    }
+   ],
+   "group": "Security",
+   "id": "firewall",
+   "optional": true,
+   "order": 36,
+   "requires": [],
+   "summary": "Only the services you use are reachable, and only from the networks you choose.",
+   "title": "Firewall",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "Each person gets one sign-in for every app at https://auth.quorate.home.arpa. Apps with single sign-on of their own use it directly; for the others the gateway asks for it first.",
+     "type": "info"
+    },
+    {
+     "help": "For your own sign-in and password resets. It stays on this server.",
+     "key": "admin_email",
+     "label": "Your email",
+     "required": false,
+     "type": "email"
+    },
+    {
+     "default": "off",
+     "help": "Asked for the first time each person signs in. A smart card counts as the second step.",
+     "key": "mfa",
+     "label": "Second step at sign-in (an authenticator app)",
+     "options": [
+      {
+       "label": "Off",
+       "value": "off"
+      },
+      {
+       "help": "Recommended",
+       "label": "Administrators",
+       "value": "admins"
+      },
+      {
+       "label": "Everyone",
+       "value": "everyone"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": [
+      "homepage",
+      "dockge",
+      "portainer",
+      "dozzle",
+      "uptime",
+      "scrutiny",
+      "filebrowser",
+      "duplicati",
+      "adguard",
+      "seerr",
+      "tdarr",
+      "sonarr",
+      "radarr",
+      "prowlarr",
+      "bazarr",
+      "qbittorrent",
+      "sabnzbd",
+      "crafty"
+     ],
+     "help": "Plex and Jellyfin stay open to their TV apps; apps with their own single sign-on do not need it.",
+     "key": "gate",
+     "label": "Ask for the sign-in in front of these apps",
+     "options": [
+      {
+       "help": "its own sign-in; administrators only",
+       "label": "AdGuard Home",
+       "value": "adguard"
+      },
+      {
+       "help": "everyone",
+       "label": "AI endpoint",
+       "value": "ai"
+      },
+      {
+       "help": "trusts the gateway; administrators only",
+       "label": "Bazarr",
+       "value": "bazarr"
+      },
+      {
+       "help": "everyone",
+       "label": "Open WebUI",
+       "value": "chat"
+      },
+      {
+       "help": "its own sign-in; administrators only",
+       "label": "Crafty",
+       "value": "crafty"
+      },
+      {
+       "help": "its own sign-in; administrators only",
+       "label": "Dockge",
+       "value": "dockge"
+      },
+      {
+       "help": "reads the user; administrators only",
+       "label": "Dozzle",
+       "value": "dozzle"
+      },
+      {
+       "help": "its own sign-in; administrators only",
+       "label": "Duplicati",
+       "value": "duplicati"
+      },
+      {
+       "help": "reads the user; everyone",
+       "label": "Filebrowser",
+       "value": "filebrowser"
+      },
+      {
+       "help": "everyone",
+       "label": "Files",
+       "value": "files"
+      },
+      {
+       "help": "everyone",
+       "label": "Headscale",
+       "value": "headscale"
+      },
+      {
+       "help": "no sign-in of its own; everyone",
+       "label": "Homepage",
+       "value": "homepage"
+      },
+      {
+       "help": "SSO plugin; TV apps use its own accounts; everyone",
+       "label": "Jellyfin",
+       "value": "jellyfin"
+      },
+      {
+       "help": "plex.tv accounts; everyone",
+       "label": "Plex",
+       "value": "plex"
+      },
+      {
+       "help": "OAuth after a step in its settings; administrators only",
+       "label": "Portainer",
+       "value": "portainer"
+      },
+      {
+       "help": "trusts the gateway; administrators only",
+       "label": "Prowlarr",
+       "value": "prowlarr"
+      },
+      {
+       "help": "its own sign-in; administrators only",
+       "label": "qBittorrent",
+       "value": "qbittorrent"
+      },
+      {
+       "help": "trusts the gateway; administrators only",
+       "label": "Radarr",
+       "value": "radarr"
+      },
+      {
+       "help": "its own single sign-on; everyone",
+       "label": "RomM",
+       "value": "romm"
+      },
+      {
+       "help": "its own sign-in; administrators only",
+       "label": "SABnzbd",
+       "value": "sabnzbd"
+      },
+      {
+       "help": "no sign-in of its own; administrators only",
+       "label": "Scrutiny",
+       "value": "scrutiny"
+      },
+      {
+       "help": "its own sign-in; everyone",
+       "label": "Seerr",
+       "value": "seerr"
+      },
+      {
+       "help": "trusts the gateway; administrators only",
+       "label": "Sonarr",
+       "value": "sonarr"
+      },
+      {
+       "help": "no sign-in of its own; administrators only",
+       "label": "Tdarr",
+       "value": "tdarr"
+      },
+      {
+       "help": "its own sign-in; administrators only",
+       "label": "Uptime Kuma",
+       "value": "uptime"
+      },
+      {
+       "help": "its own single sign-on; everyone",
+       "label": "Vault",
+       "value": "vault"
+      }
+     ],
+     "style": "chips",
+     "type": "multiselect"
+    },
+    {
+     "default": false,
+     "help": "Needs a mail server Quorate may send through. Without it, people get a one-time password.",
+     "key": "mail",
+     "label": "Send invitations and password resets by email",
+     "type": "toggle"
+    },
+    {
+     "key": "mail_host",
+     "label": "Mail server",
+     "required": true,
+     "type": "hostname",
+     "when": {
+      "key": "mail",
+      "truthy": true
+     },
+     "width": "half"
+    },
+    {
+     "default": 587,
+     "key": "mail_port",
+     "label": "Port",
+     "max": 65535,
+     "min": 1,
+     "type": "number",
+     "when": {
+      "key": "mail",
+      "truthy": true
+     },
+     "width": "half"
+    },
+    {
+     "key": "mail_from",
+     "label": "Send as",
+     "required": true,
+     "type": "email",
+     "when": {
+      "key": "mail",
+      "truthy": true
+     },
+     "width": "half"
+    },
+    {
+     "default": "starttls",
+     "key": "mail_security",
+     "label": "Security",
+     "options": [
+      {
+       "label": "STARTTLS",
+       "value": "starttls"
+      },
+      {
+       "label": "TLS",
+       "value": "ssl"
+      },
+      {
+       "label": "None",
+       "value": "none"
+      }
+     ],
+     "type": "select",
+     "when": {
+      "key": "mail",
+      "truthy": true
+     },
+     "width": "half"
+    },
+    {
+     "key": "mail_user",
+     "label": "Mail user name",
+     "type": "text",
+     "when": {
+      "key": "mail",
+      "truthy": true
+     },
+     "width": "half"
+    },
+    {
+     "has_value": false,
+     "help": "Leave it empty to keep the one set before.",
+     "key": "mail_password",
+     "label": "Mail password",
+     "type": "password",
+     "when": {
+      "key": "mail",
+      "truthy": true
+     },
+     "width": "half"
+    },
+    {
+     "action": "admin_password",
+     "help": "A one-time password for your own sign-in: you choose your own the first time.",
+     "key": "admin_password",
+     "label": "Your single sign-on password",
+     "type": "secret_reveal"
+    }
+   ],
+   "group": "People",
+   "id": "identity",
+   "optional": true,
+   "order": 40,
+   "requires": [
+    "gateway"
+   ],
+   "summary": "One sign-in per person for every app (single sign-on), with groups for what each person may use.",
+   "title": "Accounts",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "default": "join-ipa",
+     "key": "mode",
+     "label": "How this server gets its directory",
+     "options": [
+      {
+       "help": "Your organisation already runs FreeIPA or Red Hat IdM: this server and its desktops use its accounts, groups, sudo rules and smart card mappings.",
+       "icon": "link",
+       "label": "Join a FreeIPA / IdM domain",
+       "value": "join-ipa"
+      },
+      {
+       "disabled": false,
+       "help": "Windows domain accounts sign in here (realmd and SSSD).",
+       "icon": "network",
+       "label": "Join Active Directory",
+       "value": "join-ad"
+      },
+      {
+       "help": "This server becomes the directory (quorate.home.arpa, Kerberos realm QUORATE.HOME.ARPA): other Linux machines and DOD desktops join it.",
+       "icon": "server",
+       "label": "Run FreeIPA on this server",
+       "value": "host-ipa"
+      }
+     ],
+     "style": "cards",
+     "type": "select"
+    },
+    {
+     "help": "The directory's DNS domain. Quorate finds its servers in DNS (Find the domain).",
+     "key": "domain",
+     "label": "Domain",
+     "placeholder": "corp.example.com",
+     "required": true,
+     "type": "hostname",
+     "when": {
+      "in": [
+       "join-ipa",
+       "join-ad"
+      ],
+      "key": "mode"
+     }
+    },
+    {
+     "action": "discover",
+     "button": "Find the domain",
+     "icon": "search",
+     "key": "discover",
+     "label": "Find the domain",
+     "payload_keys": [
+      "domain"
+     ],
+     "type": "action",
+     "when": {
+      "in": [
+       "join-ipa",
+       "join-ad"
+      ],
+      "key": "mode"
+     }
+    },
+    {
+     "help": "Leave it empty to use the servers DNS names.",
+     "key": "server",
+     "label": "Server (optional)",
+     "type": "hostname",
+     "when": {
+      "in": [
+       "join-ipa",
+       "join-ad"
+      ],
+      "key": "mode"
+     },
+     "width": "half"
+    },
+    {
+     "help": "Empty: this server's name under the domain.",
+     "key": "host_name",
+     "label": "This server's name in the domain",
+     "placeholder": "quorate-desk.corp.example.com",
+     "type": "hostname",
+     "when": {
+      "in": [
+       "join-ipa",
+       "join-ad"
+      ],
+      "key": "mode"
+     },
+     "width": "half"
+    },
+    {
+     "default": "password",
+     "key": "enrol",
+     "label": "How this server is allowed in",
+     "options": [
+      {
+       "help": "Their password is used for this join only, never kept. Quorate gets its own limited key to add and change people.",
+       "label": "An administrator signs in once",
+       "value": "password"
+      },
+      {
+       "help": "Your IdM administrator made it with: ipa host-add <name> --random. Quorate cannot change people then.",
+       "label": "A one-time enrolment password",
+       "value": "otp"
+      }
+     ],
+     "type": "select",
+     "when": {
+      "equals": "join-ipa",
+      "key": "mode"
+     }
+    },
+    {
+     "default": "admin",
+     "key": "principal",
+     "label": "Administrator",
+     "type": "text",
+     "when": [
+      {
+       "in": [
+        "join-ipa",
+        "join-ad"
+       ],
+       "key": "mode"
+      },
+      {
+       "not": {
+        "equals": "otp",
+        "key": "enrol"
+       }
+      }
+     ],
+     "width": "half"
+    },
+    {
+     "help": "Used once for the join, then forgotten.",
+     "key": "password",
+     "label": "Their password",
+     "type": "password",
+     "when": [
+      {
+       "in": [
+        "join-ipa",
+        "join-ad"
+       ],
+       "key": "mode"
+      },
+      {
+       "not": {
+        "equals": "otp",
+        "key": "enrol"
+       }
+      }
+     ],
+     "width": "half"
+    },
+    {
+     "key": "otp",
+     "label": "One-time enrolment password",
+     "type": "password",
+     "when": [
+      {
+       "equals": "join-ipa",
+       "key": "mode"
+      },
+      {
+       "equals": "otp",
+       "key": "enrol"
+      }
+     ]
+    },
+    {
+     "key": "computer_ou",
+     "label": "Computer folder (OU, optional)",
+     "placeholder": "OU=Servers",
+     "type": "text",
+     "when": {
+      "equals": "join-ad",
+      "key": "mode"
+     }
+    },
+    {
+     "default": false,
+     "help": "Files' SMB shares then sign people in with the domain (Kerberos).",
+     "key": "samba_member",
+     "label": "Windows shares use the domain's accounts (Samba member)",
+     "type": "toggle",
+     "when": {
+      "equals": "join-ad",
+      "key": "mode"
+     }
+    },
+    {
+     "default": true,
+     "help": "A role in the directory that may add people and set their groups and passwords (not the administrator's own rights).",
+     "key": "manage_people",
+     "label": "Quorate adds and changes people in the directory",
+     "type": "toggle",
+     "when": [
+      {
+       "equals": "join-ipa",
+       "key": "mode"
+      },
+      {
+       "not": {
+        "equals": "otp",
+        "key": "enrol"
+       }
+      }
+     ]
+    },
+    {
+     "key": "host_info",
+     "label": "FreeIPA here: the directory quorate.home.arpa, Kerberos realm QUORATE.HOME.ARPA, server quorate-desk.quorate.home.arpa. Its own certificate authority signs its certificates; the gateway keeps Quorate's.",
+     "type": "info",
+     "when": {
+      "equals": "host-ipa",
+      "key": "mode"
+     }
+    },
+    {
+     "action": "admin_password",
+     "help": "For FreeIPA's own web console (admin). Shown once; asking again shows it again.",
+     "key": "admin_password",
+     "label": "The directory's admin password",
+     "type": "secret_reveal",
+     "when": {
+      "equals": "host-ipa",
+      "key": "mode"
+     }
+    },
+    {
+     "default": false,
+     "help": "Host-based access control: members of quorate-users (and the admins group) only.",
+     "key": "hbac",
+     "label": "Only Quorate people may sign in to the directory's computers",
+     "type": "toggle",
+     "when": {
+      "equals": "host-ipa",
+      "key": "mode"
+     }
+    },
+    {
+     "default": true,
+     "key": "admin_sudo",
+     "label": "Administrators may use sudo on the directory's computers",
+     "type": "toggle",
+     "when": {
+      "equals": "host-ipa",
+      "key": "mode"
+     }
+    },
+    {
+     "default": false,
+     "help": "A certificate mapping rule: a card signs in as the person its certificate is mapped to (map cards on the Directory page).",
+     "key": "smartcard",
+     "label": "Smart cards (CAC / PIV) sign in directory accounts",
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "key": "homedirs",
+     "label": "Make home folders at the first sign-in",
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "help": "Keycloak reads the directory (read only): the same user name and password in every app.",
+     "key": "federate",
+     "label": "Web sign-in (Accounts) uses directory accounts",
+     "type": "toggle"
+    },
+    {
+     "help": "Only needed when Quorate cannot make its own (AD, or a one-time enrolment password).",
+     "key": "bind_dn",
+     "label": "Directory account single sign-on reads with (optional)",
+     "monospace": true,
+     "type": "text",
+     "when": [
+      {
+       "key": "federate",
+       "truthy": true
+      },
+      {
+       "any": [
+        {
+         "equals": "join-ad",
+         "key": "mode"
+        },
+        {
+         "equals": "otp",
+         "key": "enrol"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "has_value": false,
+     "key": "bind_password",
+     "label": "Its password",
+     "type": "password",
+     "when": [
+      {
+       "key": "federate",
+       "truthy": true
+      },
+      {
+       "any": [
+        {
+         "equals": "join-ad",
+         "key": "mode"
+        },
+        {
+         "equals": "otp",
+         "key": "enrol"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "group": "People",
+   "id": "directory",
+   "optional": true,
+   "order": 42,
+   "requires": [
+    "gateway"
+   ],
+   "summary": "One directory of people and groups for every computer: join FreeIPA or Active Directory, or run FreeIPA on this server.",
+   "title": "Directory",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "Everyone signs in at https://vault.quorate.home.arpa with their single sign-on account and keeps their own passwords. Device passwords Quorate makes go to the Devices collection, shared with the administrators.",
+     "type": "info"
+    },
+    {
+     "default": "admins",
+     "key": "devices_for",
+     "label": "Who sees the device passwords",
+     "options": [
+      {
+       "label": "Administrators",
+       "value": "admins"
+      },
+      {
+       "label": "Administrators and Family",
+       "value": "family"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "action": "admin_token",
+     "help": "For https://vault.quorate.home.arpa/admin (rarely needed).",
+     "key": "admin_token",
+     "label": "Vault admin panel token",
+     "type": "secret_reveal"
+    }
+   ],
+   "group": "People",
+   "id": "vault",
+   "optional": true,
+   "order": 45,
+   "requires": [
+    "gateway"
+   ],
+   "summary": "A password manager for everyone, and a shared Devices collection for the admin passwords of your routers, cameras, switches and printers.",
+   "title": "Device vault",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
+     "label": "A login for a thing has only the rights it needs, and you can take it away at any time without touching anyone's own sign-in.",
+     "type": "info"
+    },
+    {
+     "default": "http://127.0.0.1:8096",
+     "key": "jellyfin_url",
+     "label": "Jellyfin for TV logins",
+     "monospace": true,
+     "type": "text",
+     "width": "half"
+    },
+    {
+     "has_value": false,
+     "help": "Jellyfin > Dashboard > API Keys > +. Leave it empty to keep the one set before.",
+     "key": "jellyfin_key",
+     "label": "Jellyfin API key",
+     "type": "password",
+     "width": "half"
+    },
+    {
+     "key": "",
+     "label": "A kiosk screen can sign in by itself when the computer starts (one per computer).",
+     "type": "info"
+    }
+   ],
+   "group": "People",
+   "id": "logins",
+   "optional": true,
+   "order": 46,
+   "requires": [],
+   "summary": "Accounts for things, not people: a TV, a kiosk screen, a CIPHER capture station, an automation.",
+   "title": "Logins for things",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "tailscale",
+     "key": "provider",
+     "label": "Service",
+     "options": [
+      {
+       "help": "Easiest: sign in with your Tailscale account.",
+       "icon": "waypoints",
+       "label": "Tailscale",
+       "value": "tailscale"
+      },
+      {
+       "help": "Self-hosted: no outside account; people sign in with their Quorate login.",
+       "icon": "server",
+       "label": "Headscale on this server",
+       "value": "headscale"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": true,
+     "help": "Reach the printer and the rest of home through this server.",
+     "key": "routes",
+     "label": "Share your home network (192.168.1.0/24) with your devices",
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "key": "exit_node",
+     "label": "Let your devices use this server's internet connection (exit node)",
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "key": "ssh",
+     "label": "Tailscale SSH",
+     "type": "toggle"
+    },
+    {
+     "action": "connect",
+     "help": "Shows a sign-in link; scan the code to sign in on your phone.",
+     "icon": "link",
+     "key": "connect",
+     "label": "Connect to Tailscale",
+     "payload_keys": [
+      "ssh"
+     ],
+     "type": "action",
+     "when": {
+      "equals": "tailscale",
+      "key": "provider"
+     }
+    },
+    {
+     "help": "The link works for a few minutes.",
+     "key": "login_qr",
+     "label": "Sign in on your phone",
+     "type": "qr",
+     "value_from": "auth_url",
+     "when": {
+      "key": "auth_url",
+      "truthy": true
+     }
+    },
+    {
+     "key": "approve",
+     "label": "Approve the shared network or exit node for this machine in the Tailscale admin console.",
+     "type": "info",
+     "when": {
+      "equals": "tailscale",
+      "key": "provider"
+     }
+    },
+    {
+     "default": "https://headscale.quorate.home.arpa",
+     "error": "Headscale address: https://<name>",
+     "help": "Devices away from home need this name to reach this server: forward port 443 to it and use a name you own, or keep it for home and Tailscale-style relays.",
+     "key": "headscale_url",
+     "label": "Headscale address",
+     "pattern": "https://[a-z0-9.-]+(:\\d+)?",
+     "type": "text",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "default": "public",
+     "key": "relay",
+     "label": "Relays (when devices cannot reach each other directly)",
+     "options": [
+      {
+       "help": "Work everywhere; they see only encrypted traffic.",
+       "label": "Tailscale's relays",
+       "value": "public"
+      },
+      {
+       "help": "Nothing outside; needs UDP 3478 and the Headscale address reachable from the internet.",
+       "label": "This server",
+       "value": "embedded"
+      },
+      {
+       "label": "Both",
+       "value": "both"
+      }
+     ],
+     "type": "select",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "key": "derp_ipv4",
+     "label": "This server's public IPv4 address (for its relay)",
+     "type": "ip",
+     "version": 4,
+     "when": {
+      "in": [
+       "embedded",
+       "both"
+      ],
+      "key": "relay"
+     }
+    },
+    {
+     "default": true,
+     "help": "For the shared home network, the exit node and the app names on your devices.",
+     "key": "server_joins",
+     "label": "This server joins its own network",
+     "type": "toggle",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "key": "headscale_help",
+     "label": "Devices trust Headscale's address once they have this server's certificate (below). Phones: in the Tailscale app choose 'Use an alternate server' (Android) or set the coordination server in Settings (iPhone), then sign in.",
+     "type": "info",
+     "when": {
+      "equals": "headscale",
+      "key": "provider"
+     }
+    },
+    {
+     "help": "Scan on a phone, or open on a laptop, and install the certificate once: then every app and this server's VPN open without warnings.",
+     "key": "trust",
+     "label": "Trust this server on your devices",
+     "type": "qr",
+     "value": "http://192.168.1.10/quorate-ca.crt"
+    }
+   ],
+   "group": "Connect",
+   "id": "remote-access",
+   "optional": true,
+   "order": 50,
+   "requires": [],
+   "summary": "Reach this server from your phone and laptop anywhere, privately. Nothing is opened to the internet.",
+   "title": "Remote access",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "default": [
+      "family"
+     ],
+     "help": "Each group gets a shared folder only its members can open.",
+     "key": "group_folders",
+     "label": "Group folders",
+     "options": [
+      {
+       "label": "quorate-admins",
+       "value": "quorate-admins"
+      },
+      {
+       "label": "quorate-users",
+       "value": "quorate-users"
+      },
+      {
+       "label": "family",
+       "value": "family"
+      },
+      {
+       "label": "guests",
+       "value": "guests"
+      }
+     ],
+     "type": "multiselect"
+    },
+    {
+     "default": true,
+     "help": "https://files.quorate.home.arpa/ for the browser; WebDAV at /dav/ for Dolphin, Windows and phones.",
+     "key": "web",
+     "label": "Files in the browser and over WebDAV",
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": "on",
+     "key": "smb",
+     "label": "Windows and Mac shares (SMB)",
+     "options": [
+      {
+       "help": "Use the browser and WebDAV only",
+       "label": "Off",
+       "value": "off"
+      },
+      {
+       "help": "Windows and Mac shares",
+       "label": "On",
+       "value": "on"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "key": "split",
+     "label": "The media drives stay shared as \\\\server\\media (File share) and in Filebrowser; group folders are added next to them.",
+     "type": "info"
+    }
+   ],
+   "group": "Storage",
+   "id": "files",
+   "optional": true,
+   "order": 55,
+   "requires": [
+    "gateway"
+   ],
+   "summary": "A folder for each group and person: in the browser, over WebDAV and as Windows/Mac shares.",
+   "title": "Files",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "found",
+     "label": "Found: 12th Gen Intel(R) Core(TM) i7-12700K, AD104 [GeForce RTX 4070], 62.6 GB memory",
+     "type": "info"
+    },
+    {
+     "default": true,
+     "help": "From the driver pack on the offline installer or a USB drive when there is one, else from the vendors' repositories.",
+     "key": "auto",
+     "label": "Install the drivers this machine needs during setup",
+     "type": "toggle"
+    },
+    {
+     "default": "auto",
+     "key": "source",
+     "label": "Where drivers come from",
+     "options": [
+      {
+       "help": "Best for most machines.",
+       "label": "Driver pack if there is one, else the internet",
+       "value": "auto"
+      },
+      {
+       "help": "Nothing is downloaded.",
+       "label": "Driver packs only",
+       "value": "offline"
+      },
+      {
+       "help": "The vendors' signed repositories.",
+       "label": "The internet",
+       "value": "online"
+      }
+     ],
+     "type": "select"
+    }
+   ],
+   "group": "AI",
+   "id": "ai-drivers",
+   "optional": false,
+   "order": 57,
+   "requires": [],
+   "summary": "Finds the GPU and NPU and installs what AI needs, from the internet or a driver pack.",
+   "title": "AI drivers",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "key": "",
+     "label": "Another Halo box, a GB10, or a Linux or Windows PC with a GPU can work for this Quorate: run the setup it gets from AI hardware > Add an AI device. Its models then show up next to this server's.",
+     "type": "info"
+    },
+    {
+     "default": 60,
+     "help": "Each code works once; make a new one for every device.",
+     "key": "token_minutes",
+     "label": "A join code works for",
+     "max": 1440,
+     "min": 5,
+     "type": "number",
+     "unit": "minutes"
+    },
+    {
+     "default": 8443,
+     "help": "Only this Quorate can use it: the workers ask for its certificate.",
+     "key": "worker_port",
+     "label": "Port the workers listen on",
+     "max": 65535,
+     "min": 1024,
+     "type": "number"
+    },
+    {
+     "default": true,
+     "help": "Off: the setups install from the driver pack on this Quorate or a USB drive.",
+     "key": "allow_online",
+     "label": "Worker setups may download from the internet",
+     "type": "toggle"
+    }
+   ],
+   "group": "AI",
+   "id": "ai-devices",
+   "optional": true,
+   "order": 58,
+   "requires": [
+    "gateway"
+   ],
+   "summary": "Add other machines with a GPU or NPU as AI workers; their models are served through this Quorate.",
+   "title": "AI devices",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "icon": "cpu",
+     "key": "plan",
+     "label": "12th Gen Intel(R) Core(TM) i7-12700K: llama.cpp (llama.cpp on the processor). About 31.3 GB of memory for models.",
+     "type": "info"
+    },
+    {
+     "key": "",
+     "label": "The NVIDIA driver is not loaded yet: the models run on the processor until it is.",
+     "level": "info",
+     "type": "warning"
+    },
+    {
+     "key": "",
+     "label": "Once the AI drivers are in (AI hardware page, and a restart where it says so), the next Apply moves the models to the GPU.",
+     "level": "info",
+     "type": "warning"
+    },
+    {
+     "default": true,
+     "help": "Downloads the models chosen for this machine (or imports them from the AI pack of the offline installer). ",
+     "key": "starter",
+     "label": "Bring the starter models",
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "help": "https://chat.quorate.home.arpa, with single sign-on when people have accounts.",
+     "key": "chat",
+     "label": "Chat in the browser (Open WebUI)",
+     "type": "toggle"
+    },
+    {
+     "action": "chat_admin",
+     "help": "Open WebUI's own administrator (admin@quorate.home.arpa), for when single sign-on is not there. Nobody can sign up with a password.",
+     "key": "chat_admin",
+     "label": "Chat administrator password",
+     "type": "secret_reveal",
+     "when": {
+      "key": "chat",
+      "truthy": true
+     }
+    },
+    {
+     "default": "auto",
+     "help": "vLLM runs safetensors models as Hugging Face publishes them. Its image is 10-23 GB.",
+     "key": "vllm",
+     "label": "vLLM for Hugging Face models",
+     "options": [
+      {
+       "label": "When a model needs it",
+       "value": "auto"
+      },
+      {
+       "label": "Always",
+       "value": "on"
+      },
+      {
+       "label": "Never",
+       "value": "off"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": true,
+     "help": "A private SearXNG on this server; nothing is sent to an AI company.",
+     "key": "web_search",
+     "label": "Web search for the agents",
+     "type": "toggle"
+    },
+    {
+     "default": "",
+     "error": "Folder the agents may read: a folder under /srv, /mnt, /home or /data (no , or =)",
+     "help": "Read-only for the agents' file tool. Everyone who can chat can read it through an agent, whatever their own folder rights are. Empty: only the knowledge folder.",
+     "key": "shared_folder",
+     "label": "Folder the agents may read",
+     "pattern": "/(srv|mnt|home|data)(/[^\\s'\\\",=]+)+",
+     "placeholder": "/srv/files/groups/family",
+     "type": "text"
+    }
+   ],
+   "group": "AI",
+   "icon": "sparkles",
+   "id": "ai",
+   "optional": true,
+   "order": 60,
+   "recommended": true,
+   "requires": [
+    "stacks",
+    "gateway"
+   ],
+   "summary": "Local AI models, one endpoint for apps and agents, and chat in the browser - tuned to this machine.",
+   "title": "AI",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": true,
+     "help": "Paste a model link on the AI page and Quorate downloads the right file for this machine.",
+     "key": "allow_links",
+     "label": "Allow Hugging Face links",
+     "type": "toggle"
+    },
+    {
+     "has_value": false,
+     "help": "Only for gated or private models (read access). Kept in this server's secrets store.",
+     "key": "hf_token",
+     "label": "Hugging Face token",
+     "type": "password",
+     "when": {
+      "key": "allow_links",
+      "truthy": true
+     }
+    },
+    {
+     "default": "",
+     "error": "Hugging Face address: an https:// address",
+     "help": "Empty: huggingface.co. An internal mirror works too.",
+     "key": "hf_endpoint",
+     "label": "Hugging Face address",
+     "pattern": "https://[A-Za-z0-9.-]+(:\\d+)?(/[A-Za-z0-9._/-]*)?",
+     "placeholder": "https://huggingface.co",
+     "type": "text",
+     "when": {
+      "key": "allow_links",
+      "truthy": true
+     }
+    },
+    {
+     "default": true,
+     "help": "Looks for quorate-ai-pack.json when a USB drive appears; nothing is imported without you.",
+     "key": "usb",
+     "label": "Notice AI packs on USB drives",
+     "type": "toggle"
+    },
+    {
+     "default": "checked",
+     "key": "signatures",
+     "label": "Signed packs",
+     "options": [
+      {
+       "help": "An unsigned pack is imported only after you confirm it on the AI page (its checksums are always checked); a signature that does not match a trusted key is refused.",
+       "label": "Check signatures when a pack has one",
+       "value": "checked"
+      },
+      {
+       "help": "Add the publisher's public key first (AI page > Add a model > USB).",
+       "label": "Only signed packs from a trusted publisher",
+       "value": "required"
+      }
+     ],
+     "type": "select"
+    }
+   ],
+   "group": "AI",
+   "icon": "package",
+   "id": "ai-models",
+   "optional": false,
+   "order": 61,
+   "requires": [
+    "ai"
+   ],
+   "summary": "Models and agents from a USB drive, a Hugging Face link or the catalogue - checked and recorded.",
+   "title": "AI models",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "icon": "audio-lines",
+     "key": "about",
+     "label": "CIPHER records the network cameras of an interview room, shows live captions and translation, and lets analysts search, chat with and report on the transcripts. It runs on this server and needs no internet once it is set up.",
+     "type": "info"
+    },
+    {
+     "default": "",
+     "error": "The CIPHER kit must be a full path, such as /run/media/usb/CIPHER.zip.",
+     "help": "A CIPHER release zip or an unpacked CIPHER folder (on this server or a USB drive), used to install CIPHER the first time. Empty: the kit that came with Quorate. Newer versions are installed from Apps > CIPHER > Update.",
+     "key": "kit_path",
+     "label": "CIPHER kit",
+     "monospace": true,
+     "pattern": "/[^\\s'\\\"$`]*",
+     "pattern_message": "A full path, such as /run/media/usb/CIPHER-0.20.1.zip.",
+     "placeholder": "/usr/share/quorate/cipher/CIPHER-<version>.zip",
+     "type": "text"
+    },
+    {
+     "default": true,
+     "help": "The quickest live picture. The video reaches browsers on port 8189 of this server. Off: live video comes through the gateway (HTTPS), a few seconds later.",
+     "key": "live_video",
+     "label": "Live video in the browser (WebRTC)",
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "help": "A GoPro sends its stream to port 1935. RTMP is not encrypted and a GoPro cannot sign in, so only the addresses below may send.",
+     "key": "gopro",
+     "label": "Accept GoPro live streams (RTMP)",
+     "type": "toggle"
+    },
+    {
+     "add_label": "Add an address",
+     "default": [],
+     "help": "The GoPro's address, such as 192.168.1.77/32. Empty: no GoPro may send.",
+     "item_type": "cidr",
+     "key": "gopro_cidrs",
+     "label": "GoPro addresses allowed to send",
+     "type": "list",
+     "when": {
+      "key": "gopro",
+      "truthy": true
+     }
+    },
+    {
+     "default": "quorate",
+     "key": "ai",
+     "label": "Where CIPHER's AI runs",
+     "options": [
+      {
+       "badge": "Recommended",
+       "help": "Transcripts, captions and chat use the AI engines Quorate set up for this machine (Lemonade on AMD, with the NPU).",
+       "icon": "sparkles",
+       "label": "Quorate's AI",
+       "value": "quorate"
+      },
+      {
+       "help": "CIPHER runs its own models in its containers: on the NVIDIA GPU, or the processor.",
+       "icon": "cpu",
+       "label": "CIPHER's own engines",
+       "value": "own"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "auto",
+     "help": "AMD machines run CIPHER's AI in Lemonade on the host, whatever this says.",
+     "key": "gpu",
+     "label": "Graphics for CIPHER's containers",
+     "options": [
+      {
+       "label": "The NVIDIA GPU when there is one",
+       "value": "auto"
+      },
+      {
+       "label": "Processor only",
+       "value": "cpu"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "/srv/cipher",
+     "error": "The CIPHER folder must be a full path (letters, digits, . _ - /).",
+     "help": "Advanced. Where CIPHER is kept: its recordings, database and settings live here.",
+     "key": "folder",
+     "label": "CIPHER folder",
+     "monospace": true,
+     "pattern": "/[A-Za-z0-9._/-]+",
+     "type": "text"
+    },
+    {
+     "action": "show_sign_in",
+     "help": "CIPHER's first visit asks for its administrator's name and password. This code proves it is you. It works until the administrator is made.",
+     "key": "setup_code",
+     "label": "CIPHER setup code",
+     "type": "secret_reveal"
+    }
+   ],
+   "group": "Apps",
+   "icon": "audio-lines",
+   "id": "cipher",
+   "optional": true,
+   "order": 65,
+   "recommended": false,
+   "requires": [
+    "stacks",
+    "gateway"
+   ],
+   "summary": "Records the cameras of an interview room with live captions, transcripts and AI analysis, offline.",
+   "title": "CIPHER",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": true,
+     "help": "Plex, Jellyfin, Seerr (requests) and Tdarr (bulk re-encoding)",
+     "key": "media",
+     "label": "Media",
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "error": "The Plex claim code looks wrong: it starts with claim- (plex.tv/claim).",
+     "help": "From plex.tv/claim (it works for 4 minutes): links Plex to your Plex account at once. Needs the internet; leave it empty to sign in to Plex later.",
+     "key": "media.plex_claim",
+     "label": "Plex claim code (optional)",
+     "pattern": "claim-[A-Za-z0-9_-]{8,64}",
+     "save": false,
+     "type": "text",
+     "when": {
+      "key": "media",
+      "truthy": true
+     }
+    },
+    {
+     "default": true,
+     "help": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent and SABnzbd",
+     "key": "arr",
+     "label": "Library automation and downloads",
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": true,
+     "help": "RomM (ROM library, in-browser emulator) and Crafty (Minecraft server manager)",
+     "key": "games",
+     "label": "Games",
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": "/srv/romm/library",
+     "error": "The ROM library must be on a media drive (/mnt/media/...) or under /srv.",
+     "help": "Where the ROMs are: on a media drive (/mnt/media/<drive>/...) or under /srv.",
+     "key": "games.rom_library",
+     "label": "ROM library folder",
+     "type": "text",
+     "when": {
+      "key": "games",
+      "truthy": true
+     }
+    },
+    {
+     "default": false,
+     "help": "Valheim, Palworld and a Fabric Minecraft server (sleeps when empty)",
+     "key": "game-servers",
+     "label": "Game servers",
+     "stack": true,
+     "type": "toggle"
+    },
+    {
+     "default": false,
+     "help": "The Minecraft server only starts once this is ticked.",
+     "key": "game-servers.minecraft_eula",
+     "label": "I accept Minecraft's EULA (minecraft.net/eula)",
+     "type": "toggle",
+     "when": {
+      "key": "game-servers",
+      "truthy": true
+     }
+    },
+    {
+     "help": "5 or more characters. Leave it empty to keep the one set before (or to have one made).",
+     "key": "game-servers.valheim_password",
+     "label": "Valheim server password",
+     "min_length": 5,
+     "type": "password",
+     "when": {
+      "key": "game-servers",
+      "truthy": true
+     }
+    },
+    {
+     "default": "",
+     "help": "Leave it empty for no password (or to keep the one set before).",
+     "key": "game-servers.palworld_password",
+     "label": "Palworld server password (optional)",
+     "type": "password",
+     "when": {
+      "key": "game-servers",
+      "truthy": true
+     }
+    },
+    {
+     "default": "auto",
+     "key": "transcoding",
+     "label": "Video transcoding",
+     "options": [
+      {
+       "help": "VA-API on the built-in graphics (AMD Radeon, Intel): Jellyfin, Plex and Tdarr get the GPU.",
+       "label": "Use the graphics",
+       "value": "auto"
+      },
+      {
+       "help": "The apps never get the GPU.",
+       "label": "Processor only",
+       "value": "off"
+      }
+     ],
+     "type": "select",
+     "when": {
+      "key": "media",
+      "truthy": true
+     }
+    }
+   ],
+   "group": "Apps",
+   "icon": "film",
+   "id": "apps",
+   "optional": false,
+   "order": 70,
+   "requires": [
+    "stacks"
+   ],
+   "summary": "Plex and Jellyfin, library automation, a ROM library and game servers, each at its own address.",
+   "title": "Media and games",
+   "values": {}
+  },
+  {
+   "default_enabled": false,
+   "enabled": false,
+   "fields": [
+    {
+     "key": "",
+     "label": "30 % until 45 \u00b0C, full speed at 75 \u00b0C; disks over 50 \u00b0C force full speed. Off, the BIOS controls the fans.",
+     "type": "info"
+    }
+   ],
+   "group": "Advanced",
+   "id": "fans",
+   "optional": true,
+   "order": 85,
+   "requires": [],
+   "summary": "A gentle fan curve on the motherboard's fan headers instead of the BIOS's.",
+   "title": "Quiet fans",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "default": "security",
+     "key": "os",
+     "label": "System updates",
+     "options": [
+      {
+       "label": "Install security updates by themselves",
+       "value": "security"
+      },
+      {
+       "label": "Install all updates by themselves",
+       "value": "all"
+      },
+      {
+       "label": "Download them; I install them (Cockpit > Software updates)",
+       "value": "download"
+      },
+      {
+       "label": "Do nothing; I look myself",
+       "value": "off"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "03:30",
+     "error": "When to look: write it as HH:MM, e.g. 03:30",
+     "key": "time",
+     "label": "When to look (24-hour time)",
+     "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+     "type": "text"
+    },
+    {
+     "default": "never",
+     "key": "reboot",
+     "label": "Restart after updates",
+     "options": [
+      {
+       "label": "Never (Cockpit says when a restart is needed)",
+       "value": "never"
+      },
+      {
+       "label": "When an update needs it (the kernel, for instance)",
+       "value": "when-needed"
+      }
+     ],
+     "type": "select"
+    },
+    {
+     "default": "auto",
+     "key": "stacks",
+     "label": "App updates",
+     "options": [
+      {
+       "label": "Update the apps by themselves at 4 AM",
+       "value": "auto"
+      },
+      {
+       "label": "Only check for new versions (the Watchtower log lists them)",
+       "value": "notify"
+      },
+      {
+       "label": "Do not check",
+       "value": "off"
+      }
+     ],
+     "type": "select"
+    }
+   ],
+   "group": "Security",
+   "id": "updates",
+   "optional": false,
+   "order": 90,
+   "requires": [],
+   "summary": "Security updates for the system, and new versions of the apps.",
+   "title": "Updates",
+   "values": {}
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Quorate file places
+Comment=Adds the Quorate file services to the Places panel
+Exec=/usr/libexec/quorate/quorate-dod-places
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+"""Quorate Setup - the root half of the Control Center (Cockpit > Quorate). The work is in the quorate package
+(/usr/lib/quorate/python/quorate; quorate.cli has the commands): `quorate-setup` with no command lists them."""
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.realpath(__file__))
+_CHECKOUT = os.path.dirname(_HERE)                       # src/ when this runs from the repository
+sys.path.insert(0, _CHECKOUT if os.path.isfile(os.path.join(_CHECKOUT, "quorate", "__init__.py"))
+                else "/usr/lib/quorate/python")
+
+
+def __getattr__(name):
+    """Quorate 1's page test (tests/page_test.js) reads STACKS from this file."""
+    if name == "STACKS":
+        from quorate.legacy import stacks_table
+        return stacks_table()
+    raise AttributeError(name)
+
+
+if __name__ == "__main__":
+    from quorate.cli import main
+    sys.exit(main(sys.argv[1:]))

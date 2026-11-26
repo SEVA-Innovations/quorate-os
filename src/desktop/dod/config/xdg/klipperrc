@@ -1,0 +1,4 @@
+# Quorate DOD Desktop: the clipboard history is kept in memory only, never written to disk, so copied CUI does not
+# outlive the session (NIST SP 800-171 3.13.4, information in shared system resources).
+[General][$i]
+KeepClipboardContents=false

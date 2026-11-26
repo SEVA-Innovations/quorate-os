@@ -1,0 +1,68 @@
+# DOD compliance (S4): FIPS and SELinux checks, the OpenSCAP baseline (DISA STIG for AlmaLinux OS 10, tailored for
+# Quorate), audit rules, USBGuard, AIDE, fapolicyd, sign-in and session rules, the notice before sign-in, the
+# classification level, and the NIST SP 800-171 Rev. 2 evidence report. Owner: S4. Decisions and sources:
+# docs/decisions/compliance.md.
+#
+# No %addon com_redhat_oscap: Red Hat removed the OSCAP Anaconda add-on from RHEL 10 (oscap-anaconda-addon is not
+# in AlmaLinux 10 either, and Anaconda 40 ignores an %addon nobody handles), and EL 10's scap-security-guide has no
+# CUI (or OSPP) profile. The install-time hardening is the same thing the add-on did, done in %post below: Quorate's
+# baseline (audit rules, sign-in rules, notices, AIDE database), then `oscap xccdf eval --remediate` with Quorate's
+# tailoring of the DISA STIG profile, which leaves out the fixes that could lock someone out or break the
+# containers (listed in the evidence report). It works the same on EL 9.
+area: compliance
+editions: [dod-server, dod-desktop]
+packages:
+  el:
+    # the system-use notices (DoD consent text and the CUI notice) for console, SSH, Cockpit and SDDM (U6's package)
+    - quorate-notices
+    # the baseline and its scanner
+    - openscap-scanner
+    - scap-security-guide
+    # audit (3.3.x), file integrity (3.4.1, 3.14.x), USB control (3.8.7), allow-listing (3.4.8)
+    - audit
+    - audispd-plugins
+    - aide
+    - usbguard
+    - usbguard-selinux
+    - fapolicyd
+    - fapolicyd-selinux
+    - rsyslog
+    - rsyslog-gnutls
+    - chrony
+    - cronie
+    # what the DISA STIG profile wants installed (so its fixes work offline too)
+    - postfix
+    - s-nail
+    - sequoia-sq
+    - sudo
+    - opensc
+    - pcsc-lite
+    - pcsc-lite-ccid
+    - gnutls-utils
+    - nss-tools
+    - libreswan
+    - policycoreutils
+    - policycoreutils-python-utils
+    - firewalld
+    - openssh-server
+    - openssh-clients
+    - libpwquality
+    - authselect
+    - acl
+exclude:
+  el:
+    - telnet-server
+    - tftp-server
+    - vsftpd
+services_enable:
+  el: [auditd, chronyd, rsyslog]
+services_disable:
+  el: [kdump, debug-shell]
+kickstart_post: |
+  # Quorate's compliance baseline (S4): notices, classification (CUI until an administrator chooses), sign-in and
+  # session rules, audit rules, AIDE database, then the tailored DISA STIG's automatic fixes. USBGuard's policy is
+  # made at the first setup, from the devices of the machine in use (not the installer's USB stick).
+  if [ -x /usr/libexec/quorate/quorate-setup ]; then
+    /usr/libexec/quorate/quorate-setup action compliance install_baseline < /dev/null \
+      || echo "! The compliance baseline reported a problem: see /var/log/quorate/setup.log; apply Compliance in the Control Center"
+  fi

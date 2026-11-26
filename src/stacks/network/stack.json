@@ -1,0 +1,38 @@
+{
+  "id": "network",
+  "title": "Private DNS",
+  "about": "AdGuard Home: private DNS for your network (the app names, ads and trackers blocked)",
+  "group": "Network",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop",
+    "dod-server",
+    "dod-desktop"
+  ],
+  "default": [
+    "consumer-server",
+    "consumer-desktop"
+  ],
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 30,
+  "dns": true,
+  "network": false,
+  "services": [
+    {
+      "name": "AdGuard Home",
+      "container": "adguardhome",
+      "port": 3080,
+      "scheme": "http",
+      "path": "",
+      "about": "Private DNS: app names, blocks ads and trackers",
+      "route": "adguard",
+      "icon": "adguardhome"
+    }
+  ],
+  "module": "network"
+}

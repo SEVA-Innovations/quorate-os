@@ -1,0 +1,57 @@
+#!/bin/bash
+# Quorate - first start after the install. Runs once (quorate-firstboot.service).
+# It gets the machine ready for the web setup; the choices (drives, apps, Tailscale, shares) are made in
+# Cockpit > Quorate by the person, never here.
+set -u
+log() { echo "quorate-firstboot: $*"; }
+mkdir -p /var/lib/quorate /var/log/quorate /etc/quorate /run/quorate
+edition=$(head -n1 /etc/quorate/edition 2>/dev/null || sed -n 's/^VARIANT_ID=//p' /etc/os-release | tr -d '"')
+case "$edition" in dod-*) dod=1 ;; *) dod= ;; esac
+
+# 1. Hardware watchdog: the board resets itself if the kernel hangs hard (systemd pats it every 30 s).
+if ! ls /dev/watchdog? >/dev/null 2>&1; then
+  vendor=$(awk -F': ' '/^vendor_id/{print $2; exit}' /proc/cpuinfo)
+  case "$vendor" in
+    AuthenticAMD|HygonGenuine) mod=sp5100_tco ;;
+    GenuineIntel)              mod=iTCO_wdt ;;
+    *)                         mod= ;;
+  esac
+  if [ -n "$mod" ] && modprobe "$mod" 2>/dev/null && sleep 1 && ls /dev/watchdog? >/dev/null 2>&1; then
+    echo "$mod" > /etc/modules-load.d/quorate-watchdog.conf
+    log "hardware watchdog: $mod"
+  elif modprobe softdog 2>/dev/null; then
+    echo softdog > /etc/modules-load.d/quorate-watchdog.conf
+    log "no hardware watchdog found; using softdog (covers most hangs, not all)"
+  fi
+  systemctl daemon-reexec || true
+fi
+
+# 2. Firewall: the server's own pages. App ports open when the apps are chosen in Quorate Setup.
+# DOD editions: no mDNS (least functionality).
+if systemctl is-active -q firewalld; then
+  zone=$(firewall-cmd --get-default-zone)
+  services="cockpit ssh"
+  [ -n "$dod" ] || services="$services mdns"
+  for svc in $services; do
+    firewall-cmd -q --permanent --zone="$zone" --add-service="$svc" || true
+  done
+  firewall-cmd -q --reload || true
+fi
+
+# 3. Docker and Cockpit ready (the presets enable them; this covers an install that skipped presets).
+systemctl enable --now docker.service cockpit.socket >/dev/null 2>&1 || true
+
+# 4. Tell the person where to go: on the console and when they sign in (agetty fills in the name and address).
+cat > /etc/issue.d/quorate.issue <<'EOF'
+\S{PRETTY_NAME} - \n
+
+  Finish setting up this server in a web browser on any computer on your network:
+      https://\4:9090   ->  sign in as the administrator you made  ->  Quorate
+
+EOF
+
+# 5. The public summary for the desktop and the login screen (Quorate Heal keeps it up to date).
+/usr/libexec/quorate/quorate-heal --summary-only >/dev/null 2>&1 || true
+
+touch /var/lib/quorate/firstboot-done
+log "ready for Quorate Setup"

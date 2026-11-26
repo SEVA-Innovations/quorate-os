@@ -1,0 +1,16 @@
+[Unit]
+Description=Quorate classification banner
+Documentation=file:///usr/share/quorate/notices/README
+PartOf=graphical-session.target
+After=plasma-kwin_wayland.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecCondition=/bin/sh -c 'test "$XDG_SESSION_TYPE" = wayland'
+ExecStart=/usr/libexec/quorate/quorate-marking
+Restart=always
+RestartSec=2
+Slice=session.slice
+
+[Install]
+WantedBy=plasma-core.target

@@ -1,0 +1,82 @@
+{
+  "id": "media",
+  "title": "Media",
+  "about": "Plex, Jellyfin, Seerr (requests) and Tdarr (bulk re-encoding)",
+  "group": "Media",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop"
+  ],
+  "default": true,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "optional",
+  "order": 40,
+  "settings": [
+    {
+      "key": "plex_claim",
+      "type": "text",
+      "env": "PLEX_CLAIM",
+      "label": "Plex claim code (optional)",
+      "save": false,
+      "pattern": "claim-[A-Za-z0-9_-]{8,64}",
+      "error": "The Plex claim code looks wrong: it starts with claim- (plex.tv/claim).",
+      "help": "From plex.tv/claim (it works for 4 minutes): links Plex to your Plex account at once. Needs the internet; leave it empty to sign in to Plex later."
+    }
+  ],
+  "services": [
+    {
+      "name": "Plex",
+      "container": "plex",
+      "port": 32400,
+      "scheme": "http",
+      "path": "/web",
+      "about": "Primary media server",
+      "route": "plex",
+      "icon": "plex",
+      "settings_path": "/web/index.html#!/settings"
+    },
+    {
+      "name": "Jellyfin",
+      "container": "jellyfin",
+      "port": 8096,
+      "scheme": "http",
+      "path": "",
+      "about": "Second media server, same libraries",
+      "route": "jellyfin",
+      "icon": "jellyfin",
+      "settings_path": "/web/#/dashboard",
+      "oidc": {
+        "client": "jellyfin",
+        "redirect": [
+          "/sso/OID/redirect/quorate"
+        ]
+      }
+    },
+    {
+      "name": "Seerr",
+      "container": "seerr",
+      "port": 5055,
+      "scheme": "http",
+      "path": "",
+      "about": "Request page - hand this one to friends",
+      "route": "seerr",
+      "icon": "seerr",
+      "settings_path": "/settings"
+    },
+    {
+      "name": "Tdarr",
+      "container": "tdarr",
+      "port": 8265,
+      "scheme": "http",
+      "path": "",
+      "about": "Bulk re-encode the library",
+      "route": "tdarr",
+      "icon": "tdarr"
+    }
+  ],
+  "module": "apps"
+}

@@ -1,0 +1,42 @@
+#!/bin/bash
+# quorate-grub-theme enable|disable|status - the Quorate look for the GRUB boot menu (opt-in).
+# Fedora and EL boot with Boot Loader Specification entries and hide the menu (it shows when a key is held, or after
+# a failed boot). This only adds a theme to that menu; it never changes the entries, the kernel arguments or the
+# default entry. Undo with `quorate-grub-theme disable`.
+set -euo pipefail
+SRC=/usr/share/grub/themes/quorate
+DST=/boot/grub2/themes/quorate
+CONF=/etc/default/grub
+[ "$(id -u)" = 0 ] || { echo "Run as root (sudo $0 ${1:-})."; exit 1; }
+
+mkconfig() {
+  if [ -x /usr/sbin/grub2-mkconfig ]; then grub2-mkconfig -o /boot/grub2/grub.cfg >/dev/null; fi
+}
+
+case "${1:-status}" in
+  enable)
+    font=$(fc-match -f '%{file}' 'Inter:style=Regular' 2>/dev/null || true)
+    [ -n "$font" ] && [ -e "$font" ] || font=$(fc-match -f '%{file}' 'Noto Sans:style=Regular')
+    mkdir -p "$DST"
+    cp -a "$SRC"/. "$DST"/
+    # The theme asks for "Inter Regular 16"; with Noto as the fallback GRUB uses the nearest font it has.
+    grub2-mkfont -s 16 -n "Inter Regular 16" -o "$DST/inter-16.pf2" "$font"
+    cp -a "$CONF" "$CONF.quorate-$(date +%Y%m%d%H%M%S).bak"
+    sed -i -e '/^GRUB_THEME=/d' -e '/^GRUB_TERMINAL_OUTPUT=/d' "$CONF"
+    printf 'GRUB_THEME="%s/theme.txt"\nGRUB_TERMINAL_OUTPUT="gfxterm"\n' "$DST" >> "$CONF"
+    mkconfig
+    echo "The Quorate boot menu theme is on. It shows when the menu does (hold Shift or Esc while starting)."
+    ;;
+  disable)
+    cp -a "$CONF" "$CONF.quorate-$(date +%Y%m%d%H%M%S).bak"
+    sed -i -e '/^GRUB_THEME=/d' -e '/^GRUB_TERMINAL_OUTPUT="gfxterm"$/d' "$CONF"
+    rm -rf "$DST"
+    mkconfig
+    echo "The Quorate boot menu theme is off."
+    ;;
+  status)
+    if grep -q "^GRUB_THEME=\"$DST/theme.txt\"" "$CONF" 2>/dev/null; then echo on; else echo off; fi
+    ;;
+  *)
+    echo "Usage: $0 enable|disable|status"; exit 2 ;;
+esac

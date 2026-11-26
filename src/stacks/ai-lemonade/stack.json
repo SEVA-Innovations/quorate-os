@@ -1,0 +1,17 @@
+{
+  "id": "ai-lemonade",
+  "title": "AI: Lemonade Server",
+  "about": "AMD's model server: GGUF models on the Radeon GPU (llama.cpp, Vulkan or ROCm)",
+  "group": "AI",
+  "module": "ai",
+  "editions": ["consumer-server", "consumer-desktop", "dod-server", "dod-desktop"],
+  "default": false,
+  "required": false,
+  "arch": ["x86_64"],
+  "gpu": "optional",
+  "order": 61,
+  "secrets": {"LEMONADE_API_KEY": 32},
+  "services": [
+    {"name": "Lemonade Server", "container": "ai-lemonade", "about": "AMD model server (only through the AI endpoint)", "homepage": false}
+  ]
+}

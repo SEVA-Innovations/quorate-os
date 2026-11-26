@@ -1,0 +1,439 @@
+{
+ "modules": {
+  "ai-devices": {
+   "ca_sha256": "5f0c9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+   "join_url": "https://ai-join.quorate.internal",
+   "pending": [],
+   "service": true,
+   "settings": {
+    "allow_non_fips": false,
+    "allow_online": false,
+    "allow_windows": false,
+    "lan_networks": [
+     "10.20.0.0/24"
+    ],
+    "token_minutes": 30,
+    "worker_port": 8443
+   },
+   "workers": [
+    {
+     "address": "10.20.0.31",
+     "cert_not_after": "Dec 28 10:00:00 2027 GMT",
+     "endpoint": "https://wc2n8xk4rmb.workers.quorate.home.arpa:8443/v1",
+     "fips": true,
+     "hardware": {
+      "cpu": "AMD EPYC 9124",
+      "memory_gb": 256,
+      "profile": "nvidia"
+     },
+     "id": "wc2n8xk4rmb",
+     "joined_at": 1795440800,
+     "last_seen": 1795699960,
+     "load": null,
+     "models": [
+      "Llama-3.3-70B-Instruct-FP8"
+     ],
+     "name": "Field node 2",
+     "online": true,
+     "os": {
+      "distro": "el",
+      "family": "linux",
+      "name": "AlmaLinux 10.3"
+     },
+     "port": 8443,
+     "runtime": {
+      "kind": "vllm",
+      "port": 8000
+     },
+     "server_name": "wc2n8xk4rmb.workers.quorate.home.arpa",
+     "state": "ready"
+    }
+   ]
+  },
+  "ai-drivers": {
+   "allow_online": false,
+   "facts": {
+    "amd": {
+     "devices": [
+      {
+       "exists": true,
+       "group": "root",
+       "mode": "0o644",
+       "path": "/dev/kfd",
+       "world": false
+      },
+      {
+       "exists": true,
+       "group": "root",
+       "mode": "0o644",
+       "path": "/dev/dri/renderD128",
+       "world": false
+      }
+     ],
+     "driver": true,
+     "firmware": true,
+     "gfx": "gfx1151",
+     "kernel_ok": null,
+     "kfd": true,
+     "render": true,
+     "rocm": "",
+     "rocm_source": "",
+     "rocminfo": false
+    },
+    "arch": "x86_64",
+    "base": "el",
+    "cmdline_flags": [],
+    "edition": "dod-server",
+    "fips": true,
+    "gpus": [
+     {
+      "driver": "amdgpu",
+      "gfx": "gfx1151",
+      "gtt_gb": 62.5,
+      "id": "1002:1586",
+      "integrated": true,
+      "name": "Strix Halo [Radeon Graphics / Radeon 8050S Graphics / Radeon 8060S Graphics]",
+      "pci": "0000:c5:00.0",
+      "vendor": "amd",
+      "vram_gb": 0.5
+     }
+    ],
+    "groups": {
+     "render": {
+      "gid": 105,
+      "members": []
+     },
+     "user": "jim",
+     "user_ok": false,
+     "video": {
+      "gid": 39,
+      "members": []
+     }
+    },
+    "hardware": {
+     "codename": "Strix Halo",
+     "cpu_model": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+     "gfx": "gfx1151",
+     "gpu_memory_gb": 63.0,
+     "machine": "Ryzen AI Max+ 395",
+     "memory_gb": 125.0,
+     "npu": true,
+     "npu_name": "XDNA 2",
+     "profile": "amd-halo",
+     "unified_memory": true
+    },
+    "kernel": "6.12.0-264.el10.x86_64",
+    "kernel_version": "6.12.0",
+    "memory": {
+     "configured_gb": null,
+     "configured_pages": null,
+     "gtt_gb": 62.5,
+     "large_carveout": false,
+     "limit_gb": 62.5,
+     "other_config": [],
+     "pages_limit": 16384000,
+     "total_gb": 125.0,
+     "vram_gb": 0.5
+    },
+    "npu": {
+     "device": false,
+     "firmware": [
+      "17f0_10"
+     ],
+     "fw_ok": null,
+     "fw_version": "",
+     "iommu_off": false,
+     "loaded": false,
+     "memlock": false,
+     "module": false,
+     "name": "XDNA 2",
+     "needs_kernel": "",
+     "xrt": false,
+     "xrt_version": ""
+    },
+    "os": "Quorate 2.0 (EL 10.3)",
+    "packages": {},
+    "packs": [],
+    "release": "10.3",
+    "scanned_at": "2026-11-26 09:30:00",
+    "secure_boot": true,
+    "vulkan": {
+     "drivers": [],
+     "icds": [],
+     "loader": false
+    }
+   },
+   "last_install": null,
+   "mok_pending": false,
+   "plan": {
+    "arch": "x86_64",
+    "base": "el",
+    "blocked": [],
+    "components": [
+     {
+      "id": "amdgpu",
+      "licence": "Redistributable firmware (LICENSE.amdgpu)",
+      "needed": true,
+      "notes": [
+       "EL 10's kernel (6.12 with Red Hat's graphics backports) is not on AMD's list for Ryzen AI Max: Vulkan is the safe path; ROCm is best effort."
+      ],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "amd-gpu-firmware"
+      ],
+      "repo": "baseos",
+      "restart": false,
+      "state": "ready",
+      "support": "distribution",
+      "title": "Radeon graphics driver and firmware",
+      "what": "The kernel driver (amdgpu) is part of the system; this adds the GPU's firmware files."
+     },
+     {
+      "id": "vulkan",
+      "licence": "MIT",
+      "needed": true,
+      "notes": [],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "mesa-vulkan-drivers",
+       "vulkan-loader",
+       "vulkan-tools"
+      ],
+      "repo": "appstream",
+      "restart": false,
+      "state": "missing",
+      "support": "distribution",
+      "title": "Vulkan (Mesa RADV)",
+      "what": "The graphics API llama.cpp and Lemonade use on any Radeon: the path that always works."
+     },
+     {
+      "id": "rocm",
+      "licence": "MIT AND Apache-2.0 AND BSD-3-Clause (ROCm)",
+      "needed": true,
+      "notes": [
+       "AMD supports ROCm on Ryzen AI Max only on Ubuntu and Windows; EPEL 10 has Fedora's ROCm 7.2 build for gfx1151 (default); AMD's ROCm 10.2 repository has a gfx1151 package too (choose it under Compute packages)."
+      ],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "rocm-hip",
+       "rocm-runtime",
+       "rocminfo",
+       "rocm-smi",
+       "rocblas",
+       "hipblas",
+       "hipblaslt"
+      ],
+      "repo": "epel",
+      "restart": false,
+      "state": "missing",
+      "support": "community",
+      "title": "ROCm compute (HIP)",
+      "what": "AMD's compute stack: faster prompt processing than Vulkan for llama.cpp, needed by vLLM on Radeon."
+     },
+     {
+      "id": "npu-firmware",
+      "licence": "Redistributable firmware (LICENSE.amdnpu)",
+      "needed": true,
+      "notes": [],
+      "offline": false,
+      "online": true,
+      "packages": [
+       "amd-gpu-firmware"
+      ],
+      "repo": "baseos",
+      "restart": false,
+      "state": "ready",
+      "support": "official",
+      "title": "NPU firmware",
+      "what": "The XDNA 2 NPU's firmware (amdnpu/), version 1.1.0.0 or newer for LLMs on the NPU."
+     },
+     {
+      "id": "npu-driver",
+      "licence": "GPL-2.0-only (amdxdna)",
+      "needed": true,
+      "notes": [
+       "EL 10.3's kernel has no amdxdna (it arrives with EL 10.4, kernel 6.12.0-274): AMD's out-of-tree module, built by DKMS, comes from a Quorate driver pack.",
+       "Secure Boot is on: the DKMS module is signed with this machine's own key, which you enrol once (Enroll the driver key).",
+       "Needs a Quorate driver pack (on the offline installer, or on a USB drive)."
+      ],
+      "offline": false,
+      "online": false,
+      "packages": [
+       "dkms",
+       "kernel-devel-matched",
+       "xrt-plugin-amdxdna"
+      ],
+      "repo": "pack",
+      "restart": true,
+      "state": "missing",
+      "support": "community",
+      "title": "NPU driver (amdxdna)",
+      "what": "The kernel driver of the Ryzen AI NPU. In the kernel on Fedora; AMD's DKMS module on EL 10.3."
+     },
+     {
+      "id": "xrt",
+      "licence": "Apache-2.0",
+      "needed": true,
+      "notes": [
+       "XRT is packaged from Fedora 46 and EPEL 10.4 on; for this release Quorate's driver pack carries a rebuild of that package.",
+       "Needs a Quorate driver pack (on the offline installer, or on a USB drive)."
+      ],
+      "offline": false,
+      "online": false,
+      "packages": [
+       "xrt"
+      ],
+      "repo": "pack",
+      "restart": false,
+      "state": "missing",
+      "support": "distribution",
+      "title": "NPU runtime (XRT)",
+      "what": "AMD's runtime the NPU apps (FastFlowLM in Lemonade) talk to the NPU through."
+     },
+     {
+      "id": "gpu-access",
+      "licence": "",
+      "needed": true,
+      "notes": [],
+      "offline": true,
+      "online": true,
+      "packages": [],
+      "repo": "system",
+      "restart": false,
+      "state": "missing",
+      "support": "official",
+      "title": "GPU access for the AI services",
+      "what": "Puts the administrator and the AI services in the render and video groups, and lets the NPU lock the memory it needs."
+     },
+     {
+      "id": "unified-memory",
+      "licence": "",
+      "needed": true,
+      "notes": [],
+      "offline": true,
+      "online": true,
+      "packages": [],
+      "preset": "ai",
+      "repo": "system",
+      "restart": true,
+      "state": "update",
+      "support": "official",
+      "target_gb": 112,
+      "title": "Unified memory for the GPU",
+      "what": "How much of the shared memory the GPU may use for AI models (the kernel's TTM page limit)."
+     }
+    ],
+    "offline_ready": false,
+    "online_only": [
+     "vulkan",
+     "rocm",
+     "npu-driver",
+     "xrt"
+    ],
+    "profile": "amd-halo",
+    "release": "10.3",
+    "restart_after": true,
+    "runtime": {
+     "after_install": {
+      "cuda": false,
+      "npu": true,
+      "rocm": true,
+      "vulkan": true
+     },
+     "backend": "vulkan",
+     "backends": [
+      "vulkan",
+      "rocm",
+      "cpu"
+     ],
+     "engines": [
+      "lemonade",
+      "vllm"
+     ],
+     "host": {
+      "lemonade": false,
+      "rocm": false,
+      "vulkan": false
+     },
+     "memory_limit_gb": 62.5,
+     "npu": false,
+     "npu_drivers": false,
+     "npu_endpoint": null,
+     "npu_key_secret": null,
+     "nvidia": null,
+     "possible": {
+      "cuda": false,
+      "npu": false,
+      "rocm": true,
+      "vulkan": true
+     },
+     "scanned": true,
+     "why": "Lemonade (llama.cpp on Vulkan or ROCm)"
+    },
+    "todo": [
+     "vulkan",
+     "rocm",
+     "npu-driver",
+     "xrt",
+     "gpu-access",
+     "unified-memory"
+    ]
+   },
+   "ready": false,
+   "restart_needed": false,
+   "runtime": {
+    "after_install": {
+     "cuda": false,
+     "npu": true,
+     "rocm": true,
+     "vulkan": true
+    },
+    "backend": "vulkan",
+    "backends": [
+     "vulkan",
+     "rocm",
+     "cpu"
+    ],
+    "engines": [
+     "lemonade",
+     "vllm"
+    ],
+    "host": {
+     "lemonade": false,
+     "rocm": false,
+     "vulkan": false
+    },
+    "memory_limit_gb": 62.5,
+    "npu": false,
+    "npu_drivers": false,
+    "npu_endpoint": null,
+    "npu_key_secret": null,
+    "nvidia": null,
+    "possible": {
+     "cuda": false,
+     "npu": false,
+     "rocm": true,
+     "vulkan": true
+    },
+    "scanned": true,
+    "why": "Lemonade (llama.cpp on Vulkan or ROCm)"
+   }
+  }
+ },
+ "now": 1795700000,
+ "state": {
+  "ai-devices": {
+   "enabled": true,
+   "optional": true,
+   "title": "AI devices"
+  },
+  "ai-drivers": {
+   "enabled": true,
+   "optional": false,
+   "title": "AI drivers"
+  }
+ }
+}

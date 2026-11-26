@@ -1,0 +1,17 @@
+# Quorate OS - llama.cpp on the processor: GGUF models on machines without a usable GPU (and the fallback while a
+# GPU driver is missing). Router mode: one server, the models listed in /config/presets.ini (written by the ai
+# module), loaded when first asked for, at most LLAMACPP_MODELS_MAX at once.
+name: ai-llamacpp
+services:
+  ai-llamacpp:
+    image: ghcr.io/ggml-org/llama.cpp:server-b12723
+    container_name: ai-llamacpp
+    restart: unless-stopped
+    command: ["--models-preset", "/config/presets.ini", "--models-max", "${LLAMACPP_MODELS_MAX:-2}",
+              "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      LLAMA_API_KEY: "${LLAMA_API_KEY}"
+    volumes:
+      - /srv/appdata/ai/llamacpp:/config:ro
+      - /srv/ai/models/gguf:/models/gguf:ro
+    security_opt: ["no-new-privileges:true"]

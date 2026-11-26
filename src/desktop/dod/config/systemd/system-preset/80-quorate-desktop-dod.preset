@@ -1,0 +1,3 @@
+enable quorate-dod-desktop-sync.service
+enable quorate-dod-desktop-sync.path
+enable pcscd.socket

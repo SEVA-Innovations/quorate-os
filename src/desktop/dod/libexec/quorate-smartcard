@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -sE
+# quorate-smartcard - Smart card (CAC/PIV) sign-in for local accounts (Quorate DOD Desktop).
+import sys
+
+sys.path.insert(0, "/usr/lib/quorate/python")
+from quorate_dod_desktop.smartcard import main  # noqa: E402
+
+sys.exit(main())

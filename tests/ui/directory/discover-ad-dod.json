@@ -1,0 +1,28 @@
+{
+ "message": "ad.example.test: Active Directory, Kerberos realm AD.EXAMPLE.TEST, 1 server(s) found. Active Directory's Kerberos keys are AES with SHA-1 (RFC 3962); FIPS 140-3 mode allows only the SHA-2 kinds, so a DOD machine in FIPS mode cannot join AD directly. Join a FreeIPA / IdM domain instead, or run FreeIPA here.",
+ "ok": true,
+ "values": {
+  "discovered": {
+   "allowed": false,
+   "client": "sssd",
+   "configured": "no",
+   "domain": "ad.example.test",
+   "found": true,
+   "kind": "ad",
+   "mode": "join-ad",
+   "packages": [
+    "oddjob",
+    "oddjob-mkhomedir",
+    "sssd",
+    "adcli",
+    "samba-common-tools"
+   ],
+   "realm": "AD.EXAMPLE.TEST",
+   "servers": [
+    "10.9.8.5"
+   ],
+   "software": "active-directory"
+  },
+  "mode": "join-ad"
+ }
+}

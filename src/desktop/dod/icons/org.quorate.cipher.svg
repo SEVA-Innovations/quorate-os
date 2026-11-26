@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">CIPHER</title>
+  <!-- CIPHER launcher: capture frame, waveform under analysis, record lamp. Quorate Field colors only. -->
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="#161A1D" stroke="#2C3338" stroke-width="2"/>
+  <path d="M13 21v-5h5M46 16h5v5M51 43v5h-5M18 48h-5v-5" fill="none" stroke="#8FA3B8" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 32h5l3-8 5 17 5-23 5 26 4-14 3 5h4" fill="none" stroke="#5B8DEF" stroke-width="3.2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="45.5" cy="22" r="3.2" fill="#A3A86B"/>
+</svg>

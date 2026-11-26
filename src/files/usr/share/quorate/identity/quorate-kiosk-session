@@ -1,0 +1,23 @@
+#!/bin/bash
+# Quorate kiosk session (S2, logins module): one app, full screen, nothing else. Started by the display manager
+# for a kiosk login (Wayland session "quorate-kiosk"). The page comes from ~/.config/quorate-kiosk.conf
+# (URL=https://...), written by Quorate Setup. cage (a kiosk compositor) when it is installed, else KWin.
+set -u
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/quorate-kiosk.conf"
+URL="about:blank"
+if [ -r "$CONF" ]; then
+    URL=$(sed -n 's/^URL=//p' "$CONF" | head -n1)
+fi
+case "$URL" in
+    https://*|http://*) ;;
+    *) URL="about:blank" ;;
+esac
+export MOZ_ENABLE_WAYLAND=1
+# its own browser profile, so the screen's single sign-on survives a restart (sign in once)
+PROFILE="$HOME/.quorate-kiosk-profile"
+mkdir -p "$PROFILE" && chmod 0700 "$PROFILE"
+APP=(firefox --kiosk --no-remote --profile "$PROFILE" "$URL")
+if command -v cage >/dev/null 2>&1; then
+    exec cage -s -- "${APP[@]}"
+fi
+exec kwin_wayland --no-lockscreen --exit-with-session="$(printf '%q ' "${APP[@]}")"

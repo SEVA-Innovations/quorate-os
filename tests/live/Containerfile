@@ -1,0 +1,35 @@
+# Quorate live test: a systemd container of one base with an edition's packages installed the way the installer
+# would (the edition's plan from build/editions.py, the Quorate packages from the build's repository). Built by
+# tests/live/run.sh; not a product image.
+#   docker build --network host --build-context repo=<quorate-repo> --build-arg BASE_IMAGE=... -f Containerfile ctx
+ARG BASE_IMAGE=mirror.gcr.io/library/fedora:45
+FROM ${BASE_IMAGE}
+ARG RELEASEVER=45
+# A proxy's CA (optional: an empty ca/ folder is fine), the edition's repositories and package list (run.sh).
+COPY ca/ /etc/pki/ca-trust/source/anchors/
+COPY repos/ /etc/quorate-live/repos/
+COPY packages.txt excludes.txt /etc/quorate-live/
+RUN update-ca-trust
+# The packages: what the edition's kickstart lists, without what makes no sense in a container (groups, kernel
+# headers, firmware; run.sh filters them), plus systemd and the tools the test itself uses.
+RUN --mount=type=bind,from=repo,target=/quorate-repo \
+    set -e; \
+    ex=""; for e in $(cat /etc/quorate-live/excludes.txt); do ex="$ex --exclude=$e"; done; \
+    # The image's release packages make way for quorate-release (a fresh install never has them; the build's
+    # excludes keep dnf from removing them itself).
+    old=$(rpm -qa --qf '%{NAME}\n' 'fedora-release*' 'generic-release*' 'almalinux-release*' 'almalinux-repos' \
+          'almalinux-gpg-keys' 'rocky-release*' 'rocky-repos' 'rocky-gpg-keys' | tr '\n' ' '); \
+    [ -z "$old" ] || rpm -e --nodeps $old; \
+    dnf -y --setopt=reposdir=/etc/quorate-live/repos --repofrompath=quorate,file:///quorate-repo \
+        --setopt=quorate.gpgcheck=0 --releasever=${RELEASEVER} $ex \
+        install --allowerasing systemd sudo passwd procps-ng util-linux iproute hostname less \
+        $(cat /etc/quorate-live/packages.txt); \
+    dnf clean all; rm -rf /var/cache/dnf /var/cache/libdnf5
+COPY live-init /usr/local/sbin/live-init
+# What the installer's kickstart does in %post that a container needs too: the services the edition enables.
+RUN systemctl enable cockpit.socket nginx.service 2>/dev/null || true; \
+    systemctl unmask systemd-logind.service 2>/dev/null || true; \
+    systemctl mask systemd-firstboot.service systemd-homed.service tuned.service smartd.service \
+                   fwupd.service fwupd-refresh.timer kdump.service 2>/dev/null || true
+STOPSIGNAL SIGRTMIN+3
+ENTRYPOINT ["/usr/local/sbin/live-init"]

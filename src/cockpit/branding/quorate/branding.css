@@ -1,0 +1,10 @@
+/* Quorate branding for Cockpit's login page (Quorate Night). Cockpit finds it in /usr/share/cockpit/branding/quorate
+ * (os-release ID=quorate; DOD editions use quorate-<VARIANT_ID>/ first). ${NAME} and ${VARIANT} come from os-release.
+ * Colors come from quorate-tokens.css, generated from src/brand/tokens.json. */
+@import url("anaconda-branding.css");   /* the web installer's look (quorate-logos' webui.css via cockpit-ws' link); inert elsewhere */
+@import "quorate-tokens.css";
+@import "quorate-login.css";
+
+#brand::before {
+  content: "${NAME} <b>${VARIANT}</b>";
+}

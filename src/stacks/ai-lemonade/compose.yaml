@@ -1,0 +1,24 @@
+# Quorate OS - AMD Lemonade Server: GGUF models on the Radeon GPU of the AMD machines (Ryzen AI Max+ 395/495,
+# gfx1151) with llama.cpp on Vulkan (RADV, the default) or ROCm. The ai module writes Lemonade's config.json
+# (backend, no network announcements, the models folder) and starts it; the router reaches it at
+# http://ai-lemonade:13305/api/v1. Its llama.cpp builds live in /srv/ai/runtimes/lemonade/llama: Lemonade downloads
+# them when online, an AI pack can bring them for offline machines. The NPU is served by a Lemonade on the host
+# (FastFlowLM needs the host's XRT and amdxdna; S7 sets that up), not by this container.
+name: ai-lemonade
+services:
+  ai-lemonade:
+    image: ghcr.io/lemonade-sdk/lemonade-server:v2026.48.3
+    container_name: ai-lemonade
+    restart: unless-stopped
+    command: ["./lemond", "--host", "0.0.0.0", "--port", "13305", "--no-broadcast"]
+    devices: ["/dev/kfd:/dev/kfd", "/dev/dri:/dev/dri"]
+    # the host's video and render groups (their numbers, written to .env by the ai module)
+    group_add: ["${VIDEO_GID:-39}", "${RENDER_GID:-105}"]
+    environment:
+      LEMONADE_API_KEY: "${LEMONADE_API_KEY}"
+    volumes:
+      - /srv/appdata/ai/lemonade/config:/opt/lemonade/.config/lemonade
+      - /srv/appdata/ai/lemonade/cache:/opt/lemonade/.cache
+      - /srv/ai/runtimes/lemonade/llama:/opt/lemonade/llama
+      - /srv/ai/models/gguf:/models:ro
+    security_opt: ["no-new-privileges:true"]

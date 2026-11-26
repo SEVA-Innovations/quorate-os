@@ -1,0 +1,98 @@
+# Quorate 2.0 - the two bases the editions are built on (A2). Read by build/editions.py.
+#
+# Switch the EL vendor (AlmaLinux <-> Rocky Linux) with ONE line: el.vendor below. Everything vendor-specific
+# (build container, mirrors, release/logos package names, GPG key) is in vendors: and follows from it.
+# Why AlmaLinux 9 and what "current" and "validated" FIPS modules mean: docs/decisions/build.md.
+
+fedora:
+  release: 45
+  container: registry.fedoraproject.org/fedora:45
+  arches: [x86_64, aarch64]
+  # Package sources for the build and the online installer (HTTPS mirrors only).
+  repos:
+    - {name: fedora, metalink: "https://mirrors.fedoraproject.org/metalink?repo=fedora-{release}&arch={arch}&protocol=https",
+       gpgkey: "https://fedoraproject.org/fedora.gpg", base: true}
+    - {name: updates, metalink: "https://mirrors.fedoraproject.org/metalink?repo=updates-released-f{release}&arch={arch}&protocol=https",
+       gpgkey: "https://fedoraproject.org/fedora.gpg"}
+    - {name: docker-ce-stable, baseurl: "https://download.docker.com/linux/fedora/{release}/{arch}/stable",
+       gpgkey: "https://download.docker.com/linux/fedora/gpg"}
+  docker_gpg: https://download.docker.com/linux/fedora/gpg
+  # Fedora's release files without Fedora's marks: the base of quorate-release (as in Quorate 1).
+  release_base_packages: [generic-release-common]
+  branding_exclude: [fedora-release*, fedora-logos, fedora-release-identity*]
+  platform_id: "platform:f{release}"
+  id_like: fedora
+
+el:
+  vendor: almalinux          # almalinux | rocky   <- the one line that switches the EL vendor
+  major: 10                  # 10: Jim's choice (Plasma 6, newer kernel for AI Max); FIPS mode, certificates pending. 9 builds too
+  fips_modules: current      # current: the vendor's newest packages, FIPS mode (not the validated binaries)
+                             # validated: pinned to the certified minor release + the certified kernel/OpenSSL
+  arches: [x86_64, aarch64]
+  # Package sources besides the vendor's own (the vendor's are under vendors:).
+  repos:
+    - {name: epel, baseurl: "https://dl.fedoraproject.org/pub/epel/{major}/Everything/{arch}/",
+       gpgkey: "https://dl.fedoraproject.org/pub/epel/RPM-GPG-KEY-EPEL-{major}"}
+    - {name: docker-ce-stable, baseurl: "https://download.docker.com/linux/rhel/{major}/{arch}/stable",
+       gpgkey: "https://download.docker.com/linux/rhel/gpg"}
+  docker_gpg: https://download.docker.com/linux/rhel/gpg
+  platform_id: "platform:el{major}"
+  id_like: "rhel centos fedora"
+  # No logos package without marks exists on EL: until quorate-logos (U2) builds on EL, the build puts Fedora's
+  # generic-logos (noarch, no trademarks, GPL-2.0-only) from Fedora {fedora_release} into the Quorate repository.
+  generic_logos_from_fedora: true
+
+vendors:
+  almalinux:
+    name: AlmaLinux OS
+    container: docker.io/library/almalinux:{major}
+    anaconda_product: AlmaLinux              # the vendor's installer settings (product.d) Quorate's are based on
+    efi_dir: almalinux                       # where the vendor's signed shim and GRUB live on the EFI partition
+    release_package: almalinux-release
+    # quorate-release replaces these three: their files, without the vendor's name and marks (os-release, issue,
+    # EULA), are its base (almalinux-repos requires almalinux-release exactly, so the repo files and keys come along).
+    replaced_packages: [almalinux-release, almalinux-repos, almalinux-gpg-keys]
+    branding_exclude: [almalinux-logos, almalinux-backgrounds*, almalinux-indexhtml]
+    gpgkey: "https://repo.almalinux.org/almalinux/RPM-GPG-KEY-AlmaLinux-{major}"
+    mirror: "https://repo.almalinux.org/almalinux/{release}"
+    repos: [{name: baseos, path: BaseOS, base: true}, {name: appstream, path: AppStream},
+            {name: crb, path: CRB}, {name: extras, path: extras}]
+    repo_path: "{mirror}/{path}/{arch}/os/"
+    validated:                               # TuxCare's FIPS 140-3 certificates for AlmaLinux 9.6
+      release: "9.6"
+      mirror: "https://vault.almalinux.org/{release}"
+      repo: {name: tuxcare-fips, baseurl: "https://repo.tuxcare.com/fips/{release}/{arch}/",
+             gpgkey: "https://repo.tuxcare.com/fips/RPM-GPG-KEY-TuxCare"}
+      pin: [kernel-5.14.0-570.21.1.el9_6.tuxcare.1, openssl-3.2.2-6.el9_6.1.tuxcare.6, tuxcare-fips-release]
+      # TuxCare's repository also carries the boot chain signed for its kernel (shim, GRUB): take all of it there.
+      exclude_from_base: ["kernel*", openssl, openssl-libs, openssl-devel, openssl-perl, "grub2*", "shim*", perf,
+                          python3-perf, "libperf*", rtla, rv]
+      certificates: {kernel: "#5374", openssl: "#5373", nss: "#5413", gnutls: "#5317", libgcrypt: "#5060"}
+  rocky:
+    name: Rocky Linux
+    container: docker.io/rockylinux/rockylinux:{major}
+    anaconda_product: Rocky Linux
+    efi_dir: rocky
+    release_package: rocky-release
+    # quorate-release replaces these three: their files, without the vendor's name and marks (os-release, issue,
+    # EULA), are its base (rocky-repos requires rocky-release exactly, so the repo files and keys come along).
+    replaced_packages: [rocky-release, rocky-repos, rocky-gpg-keys]
+    branding_exclude: [rocky-logos, rocky-backgrounds*, rocky-indexhtml]
+    gpgkey: "https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-{major}"
+    mirror: "https://dl.rockylinux.org/pub/rocky/{release}"
+    repos: [{name: baseos, path: BaseOS, base: true}, {name: appstream, path: AppStream},
+            {name: crb, path: CRB}, {name: extras, path: extras}]
+    repo_path: "{mirror}/{path}/{arch}/os/"
+    # Rocky's own certificates (#5452 kernel, #5116 OpenSSL, #5601 NSS, #5496 GnuTLS, #5117 libgcrypt) are
+    # delivered only to CIQ "RLC Pro" subscribers: no public repository to automate. TuxCare documents its 9.6
+    # packages for Rocky Linux 9.6 as well, so `validated` reuses them.
+    validated:
+      release: "9.6"
+      mirror: "https://dl.rockylinux.org/vault/rocky/{release}"
+      repo: {name: tuxcare-fips, baseurl: "https://repo.tuxcare.com/fips/{release}/{arch}/",
+             gpgkey: "https://repo.tuxcare.com/fips/RPM-GPG-KEY-TuxCare"}
+      pin: [kernel-5.14.0-570.21.1.el9_6.tuxcare.1, openssl-3.2.2-6.el9_6.1.tuxcare.6, tuxcare-fips-release]
+      # TuxCare's repository also carries the boot chain signed for its kernel (shim, GRUB): take all of it there.
+      exclude_from_base: ["kernel*", openssl, openssl-libs, openssl-devel, openssl-perl, "grub2*", "shim*", perf,
+                          python3-perf, "libperf*", rtla, rv]
+      certificates: {kernel: "#5374", openssl: "#5373", nss: "#5413", gnutls: "#5317", libgcrypt: "#5060"}

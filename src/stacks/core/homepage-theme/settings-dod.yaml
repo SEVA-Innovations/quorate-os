@@ -1,0 +1,51 @@
+# Quorate DOD's settings for Homepage (U4). Made by Quorate Setup when missing; edit freely. Offline: no update
+# check, no internet search.
+title: Quorate DOD
+description: The services on this Quorate DOD server
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+useEqualHeights: true
+hideVersion: true
+disableUpdateCheck: true
+target: _blank
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: true
+  hideVisitURL: true
+# every group is a row of tiles, like the Control Center's launcher
+layout:
+  System:
+    style: row
+    columns: 4
+  Media:
+    style: row
+    columns: 4
+  Library:
+    style: row
+    columns: 4
+  Monitoring:
+    style: row
+    columns: 4
+  Games:
+    style: row
+    columns: 4
+  Network:
+    style: row
+    columns: 4
+  AI:
+    style: row
+    columns: 4
+  Files:
+    style: row
+    columns: 4
+  CIPHER:
+    style: row
+    columns: 4
+  Identity:
+    style: row
+    columns: 4
+  Security:
+    style: row
+    columns: 4

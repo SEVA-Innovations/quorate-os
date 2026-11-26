@@ -1,0 +1,11 @@
+/* Quorate DOD branding for Cockpit's login page (os-release VARIANT_ID picks this folder; other files come from
+ * ../quorate/). No official DoD or service insignia, ever. */
+@import url("anaconda-branding.css");   /* the web installer's look (quorate-logos' webui.css via cockpit-ws' link); inert elsewhere */
+@import "quorate-tokens.css";
+@import "quorate-tokens-dod.css";
+@import "quorate-login.css";
+@import "quorate-dod.css";
+
+#brand::before {
+  content: "${NAME} <b>${VARIANT}</b>";
+}

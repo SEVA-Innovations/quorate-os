@@ -1,0 +1,83 @@
+# Quorate OS - media: Plex, Jellyfin, Seerr (requests) and Tdarr (bulk re-encoding).
+# Media drives are under /data inside every container (/mnt/media on the server); transcodes go to RAM.
+# Lines starting with the gpu marker are switched on by Quorate Setup once the NVIDIA driver is installed, the dri
+# marker when the server has a /dev/dri GPU (AMD or Intel graphics, VA-API): it removes the marker, keeps the line.
+name: media
+services:
+  plex:
+    image: lscr.io/linuxserver/plex:1.43.5
+    container_name: plex
+    restart: unless-stopped
+    network_mode: host            # Plex finds its clients on the LAN; port 32400
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      VERSION: docker
+      PLEX_CLAIM: ${PLEX_CLAIM:-}
+    volumes:
+      - /srv/appdata/plex:/config
+      - /mnt/media:/data:rslave
+      - /mnt/ramcache/plex:/transcode
+#dri     devices: ["/dev/dri:/dev/dri"]
+#gpu     deploy:
+#gpu       resources:
+#gpu         reservations:
+#gpu           devices: [{driver: nvidia, count: all, capabilities: [gpu, video, compute, utility]}]
+
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:version-12.4ubu2604
+    container_name: jellyfin
+    restart: unless-stopped
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8096:8096", "7359:7359/udp"]
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    volumes:
+      - /srv/appdata/jellyfin:/config
+      - /mnt/media:/data:rslave
+      - /mnt/ramcache/jellyfin:/transcode
+#dri     devices: ["/dev/dri:/dev/dri"]
+#gpu     deploy:
+#gpu       resources:
+#gpu         reservations:
+#gpu           devices: [{driver: nvidia, count: all, capabilities: [gpu, video, compute, utility]}]
+
+  # Overseerr and Jellyseerr were merged into Seerr; it works with Plex and Jellyfin.
+  seerr:
+    image: seerr/seerr:v3.5.2
+    container_name: seerr
+    restart: unless-stopped
+    init: true
+    ports: ["${QUORATE_BIND:-0.0.0.0}:5055:5055"]
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - /srv/appdata/seerr:/app/config
+
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:3.10.00
+    container_name: tdarr
+    restart: unless-stopped
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8265:8265", "8266:8266"]
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      serverIP: 0.0.0.0
+      serverPort: "8266"
+      webUIPort: "8265"
+      internalNode: "true"
+      nodeName: quorate
+    volumes:
+      - /srv/appdata/tdarr/server:/app/server
+      - /srv/appdata/tdarr/configs:/app/configs
+      - /srv/appdata/tdarr/logs:/app/logs
+      - /mnt/media:/data:rslave
+      - /mnt/ramcache/tdarr:/temp
+#dri     devices: ["/dev/dri:/dev/dri"]
+#gpu     deploy:
+#gpu       resources:
+#gpu         reservations:
+#gpu           devices: [{driver: nvidia, count: all, capabilities: [gpu, video, compute, utility]}]

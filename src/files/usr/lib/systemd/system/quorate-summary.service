@@ -1,0 +1,13 @@
+[Unit]
+Description=Quorate: the public summary for the desktop and the login screen (/run/quorate/summary.json)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate/quorate-heal --summary-only
+Nice=5
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

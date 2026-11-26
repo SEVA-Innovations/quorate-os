@@ -1,0 +1,49 @@
+# Quorate OS - library automation and downloads: Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent, SABnzbd.
+# Downloads land on /srv (the fast disk), finished files are moved to the media drives (/data).
+name: arr
+x-common: &common
+  restart: unless-stopped
+  environment: &env
+    PUID: ${PUID}
+    PGID: ${PGID}
+    TZ: ${TZ}
+services:
+  sonarr:
+    <<: *common
+    image: lscr.io/linuxserver/sonarr:4.0.20
+    container_name: sonarr
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8989:8989"]
+    volumes: ["/srv/appdata/sonarr:/config", "/mnt/media:/data:rslave", "/srv/downloads:/downloads"]
+  radarr:
+    <<: *common
+    image: lscr.io/linuxserver/radarr:7.0.3
+    container_name: radarr
+    ports: ["${QUORATE_BIND:-0.0.0.0}:7878:7878"]
+    volumes: ["/srv/appdata/radarr:/config", "/mnt/media:/data:rslave", "/srv/downloads:/downloads"]
+  prowlarr:
+    <<: *common
+    image: lscr.io/linuxserver/prowlarr:3.1.0
+    container_name: prowlarr
+    ports: ["${QUORATE_BIND:-0.0.0.0}:9696:9696"]
+    volumes: ["/srv/appdata/prowlarr:/config"]
+  bazarr:
+    <<: *common
+    image: lscr.io/linuxserver/bazarr:1.6.2
+    container_name: bazarr
+    ports: ["${QUORATE_BIND:-0.0.0.0}:6767:6767"]
+    volumes: ["/srv/appdata/bazarr:/config", "/mnt/media:/data:rslave"]
+  qbittorrent:
+    <<: *common
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    container_name: qbittorrent
+    environment:
+      <<: *env
+      WEBUI_PORT: "8080"
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8080:8080", "6881:6881", "6881:6881/udp"]
+    volumes: ["/srv/appdata/qbittorrent:/config", "/srv/downloads:/downloads"]
+  sabnzbd:
+    <<: *common
+    image: lscr.io/linuxserver/sabnzbd:5.1.3
+    container_name: sabnzbd
+    ports: ["${QUORATE_BIND:-0.0.0.0}:8081:8080"]
+    volumes: ["/srv/appdata/sabnzbd:/config", "/srv/downloads:/downloads"]

@@ -1,0 +1,74 @@
+{
+  "id": "game-servers",
+  "title": "Game servers",
+  "about": "Valheim, Palworld and a Fabric Minecraft server (sleeps when empty)",
+  "group": "Games",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop"
+  ],
+  "default": false,
+  "required": false,
+  "arch": [
+    "x86_64"
+  ],
+  "gpu": "none",
+  "order": 70,
+  "offline": false,
+  "secrets": {
+    "PALWORLD_ADMIN_PASSWORD": 12
+  },
+  "settings": [
+    {
+      "key": "minecraft_eula",
+      "type": "toggle",
+      "env": "MINECRAFT_EULA",
+      "true_value": "TRUE",
+      "false_value": "FALSE",
+      "label": "I accept Minecraft's EULA (minecraft.net/eula)",
+      "default": false,
+      "help": "The Minecraft server only starts once this is ticked."
+    },
+    {
+      "key": "valheim_password",
+      "type": "password",
+      "env": "VALHEIM_PASSWORD",
+      "label": "Valheim server password",
+      "min_length": 5,
+      "generate": {
+        "bytes": 9,
+        "kind": "urlsafe"
+      },
+      "help": "5 or more characters. Leave it empty to keep the one set before (or to have one made)."
+    },
+    {
+      "key": "palworld_password",
+      "type": "password",
+      "env": "PALWORLD_PASSWORD",
+      "label": "Palworld server password (optional)",
+      "default": "",
+      "help": "Leave it empty for no password (or to keep the one set before)."
+    }
+  ],
+  "services": [
+    {
+      "name": "Valheim",
+      "container": "valheim",
+      "about": "UDP 2456-2457",
+      "icon": "valheim"
+    },
+    {
+      "name": "Palworld",
+      "container": "palworld",
+      "about": "UDP 8211",
+      "icon": "palworld"
+    },
+    {
+      "name": "Minecraft",
+      "container": "minecraft",
+      "about": "TCP 25565 (Fabric)",
+      "icon": "minecraft"
+    }
+  ],
+  "module": "apps"
+}

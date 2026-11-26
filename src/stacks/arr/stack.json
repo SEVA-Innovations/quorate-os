@@ -1,0 +1,93 @@
+{
+  "id": "arr",
+  "title": "Library automation and downloads",
+  "about": "Sonarr, Radarr, Prowlarr, Bazarr, qBittorrent and SABnzbd",
+  "group": "Library",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop"
+  ],
+  "default": true,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 50,
+  "folders": [
+    "/srv/downloads",
+    "/srv/downloads/complete",
+    "/srv/downloads/incomplete",
+    "/srv/downloads/torrents",
+    "/srv/downloads/usenet"
+  ],
+  "services": [
+    {
+      "name": "Sonarr",
+      "container": "sonarr",
+      "port": 8989,
+      "scheme": "http",
+      "path": "",
+      "about": "TV",
+      "route": "sonarr",
+      "icon": "sonarr",
+      "settings_path": "/settings"
+    },
+    {
+      "name": "Radarr",
+      "container": "radarr",
+      "port": 7878,
+      "scheme": "http",
+      "path": "",
+      "about": "Movies",
+      "route": "radarr",
+      "icon": "radarr",
+      "settings_path": "/settings"
+    },
+    {
+      "name": "Prowlarr",
+      "container": "prowlarr",
+      "port": 9696,
+      "scheme": "http",
+      "path": "",
+      "about": "Indexers - add them here, they sync to Sonarr and Radarr",
+      "route": "prowlarr",
+      "icon": "prowlarr",
+      "settings_path": "/settings"
+    },
+    {
+      "name": "Bazarr",
+      "container": "bazarr",
+      "port": 6767,
+      "scheme": "http",
+      "path": "",
+      "about": "Subtitles",
+      "route": "bazarr",
+      "icon": "bazarr",
+      "settings_path": "/settings"
+    },
+    {
+      "name": "qBittorrent",
+      "container": "qbittorrent",
+      "port": 8080,
+      "scheme": "http",
+      "path": "",
+      "about": "Torrents",
+      "route": "qbittorrent",
+      "icon": "qbittorrent"
+    },
+    {
+      "name": "SABnzbd",
+      "container": "sabnzbd",
+      "port": 8081,
+      "scheme": "http",
+      "path": "",
+      "about": "Usenet",
+      "route": "sabnzbd",
+      "icon": "sabnzbd",
+      "settings_path": "/config/"
+    }
+  ],
+  "module": "apps"
+}

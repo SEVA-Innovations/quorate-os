@@ -1,0 +1,37 @@
+{
+  "id": "vault",
+  "title": "Password vault",
+  "about": "Vaultwarden: everyone's passwords, and the admin passwords of your devices in a shared Devices collection",
+  "group": "People",
+  "editions": [
+    "consumer-server",
+    "consumer-desktop"
+  ],
+  "default": true,
+  "required": false,
+  "arch": [
+    "x86_64",
+    "aarch64"
+  ],
+  "gpu": "none",
+  "order": 16,
+  "module": "vault",
+  "services": [
+    {
+      "name": "Vault",
+      "container": "vaultwarden",
+      "port": 8960,
+      "scheme": "http",
+      "path": "",
+      "about": "Passwords for everyone, and your devices' admin passwords (Vaultwarden)",
+      "route": "vault",
+      "icon": "vaultwarden",
+      "max_body": "525m",
+      "oidc": {
+        "client": "vaultwarden",
+        "redirect": ["/identity/connect/oidc-signin"],
+        "env": {"secret": "VW_SSO_CLIENT_SECRET", "issuer": "VW_SSO_AUTHORITY", "enabled": "VW_SSO_ENABLED"}
+      }
+    }
+  ]
+}
