@@ -21,12 +21,14 @@ const statusFor = (edition) => {
     return { ...base, modules: { ...modules, ...apps.modules }, state: { ...(base.state || {}), ...apps.state } };
 };
 
-function mount(edition, actions = {}) {
+function mount(edition, actions = {}, patch = null) {
     setupDom("#/apps");
     const fc = makeCockpit({ edition, actions, apply: { lines: ["» Media and games", "· Starting arr", "DONE"] } });
     const api = createApi(fc.cockpit);
     const refreshed = [];
-    const ctx = { api, status: statusFor(edition), summary: null, edition, isDod: edition.startsWith("dod"),
+    const status = statusFor(edition);
+    if (patch) patch(status);
+    const ctx = { api, status, summary: null, edition, isDod: edition.startsWith("dod"),
                   user: { name: "jim" }, route: { page: "apps", rest: [], query: {} }, navigate: (h) => refreshed.push(h),
                   refresh: () => refreshed.push("refresh"), toast: () => {}, pages: [], theme: "dark" };
     render(html`<${ToastProvider}><${page.Page} ctx=${ctx}/></${ToastProvider}>`, document.getElementById("app"));
@@ -149,5 +151,24 @@ test("DOD: a capture station gets its password once", async () => {
     assert.ok(!text(".q-modal").includes("Abcd-2345"), "veiled until shown");
     clickButton("Show it once", document.querySelector(".q-modal"));
     await until(() => text(".q-modal").includes("Abcd-2345-Efgh-6789"), "shown");
+    render(null, document.getElementById("app"));
+});
+
+test("DOD without CIPHER's images (online install, the Master): the card says the first start needs the internet", async () => {
+    const online = { disk: "about 20 GB", time: "30 to 90 minutes", hosts: ["registry-1.docker.io", "pypi.org"],
+                     sources: [{ what: "Docker Hub", hosts: ["registry-1.docker.io", "auth.docker.io"] },
+                               { what: "Python packages", hosts: ["pypi.org"] }] };
+    mount("dod-server", {}, (st) => {
+        st.modules.cipher = { ...st.modules.cipher, installed: false, version: null, url: null, update_available: false,
+                              kit_version: "0.20.1", images: { ready: false, online } };
+    });
+    await until(() => document.querySelector(".qa-cipher"), "CIPHER card");
+    const card = document.querySelector(".qa-cipher");
+    assert.match(card.textContent, /CIPHER's first start needs the internet/);
+    assert.match(card.textContent, /registry-1\.docker\.io, auth\.docker\.io/);
+    assert.match(card.textContent, /egress allow-list/);
+    assert.match(card.textContent, /CIPHER 0\.20\.1 is ready to set up/);
+    assert.doesNotMatch(card.textContent, /waits for its kit/);
+    assert.match(card.textContent, /Not set up yet/);
     render(null, document.getElementById("app"));
 });

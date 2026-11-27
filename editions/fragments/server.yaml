@@ -2,7 +2,7 @@
 area: server
 editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
 services_enable:
-  common: [quorate-firstboot, quorate-heal.timer, quorate-images]
+  common: [quorate-firstboot, quorate-heal.timer, quorate-images, quorate-update.timer]
 # Stacks whose images go on the offline image (editions/arch also filtered by each stack's stack.json).
 stacks:
   common: [core, monitoring]             # A1
@@ -15,4 +15,4 @@ kickstart_post: |
   # Docker CE comes from Docker's own repository; the installed system keeps using it through
   # /etc/yum.repos.d/docker-ce.repo (from quorate-os) with its key in /etc/pki/rpm-gpg.
   rpm --import /etc/pki/rpm-gpg/quorate-docker-ce.gpg || :
-  systemctl preset quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service || :
+  systemctl preset quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service quorate-update.timer || :

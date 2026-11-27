@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+"""Quorate hardware: the AMD APU USB controller that dies after sleep (kernel bug 221073). See quorate_hw.py and
+docs/decisions/hardware.md.  quorate-xhci status [--json] | boot | pre-sleep | resume [--recheck] | rebind ADDRESS"""
+import sys
+
+sys.path.insert(0, "/usr/lib/quorate/hardware")
+import quorate_hw  # noqa: E402
+
+sys.exit(quorate_hw.xhci_main(sys.argv[1:]))

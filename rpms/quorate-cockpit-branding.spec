@@ -4,7 +4,7 @@
 # module puts the DOD classification level there as quorate-classification.css).
 Name:           quorate-cockpit-branding
 Version:        2.0.0
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        Quorate look for the Cockpit login page
 License:        MIT AND OFL-1.1
 BuildArch:      noarch

@@ -8,7 +8,7 @@
 #     --reuse use the kept container as it is (no new image, no restart): to repeat the apply or the browser walk
 #     --docker  also start Docker CE inside (its storage on a volume) and run a small container: on EL with
 #             fapolicyd enforcing, this checks that Docker and its containers still run
-# Needs: Docker, the build's Quorate repository ($QUORATE_OUT/repos/<base-tag>-x86_64/quorate-repo, made by
+# Needs: Docker, the build's Quorate packages ($QUORATE_OUT/repos/<base-tag>-x86_64/all-rpms or quorate-repo, made by
 # ./build.sh or ./build.sh --dry-run), python3 with PyYAML and Playwright, /usr/bin/google-chrome.
 # Environment: QUORATE_OUT (out/), QUORATE_LIVE_OUT (screenshots and reports; default
 #   /opt/quorate-dev/shots/quorate2/live), QUORATE_CA (a proxy's CA for the image build), QUORATE_DOCKERHUB_MIRROR
@@ -184,6 +184,7 @@ PY
         if x sh -c "$c" > /dev/null 2>&1; then echo "runs: $c"; else echo "BLOCKED or failed: $c"; fi
       done
       x journalctl --no-pager -o cat -u fapolicyd --since -30min 2>/dev/null | grep -iE 'deny|rule=' | tail -15
+      true                                  # no denials is no failure (the group's status ends the run otherwise)
     } 2>&1 | tee "$logs/fapolicyd.txt" | sed 's/^/  /'
   fi
   if [ -n "$DOCKER" ]; then
@@ -198,6 +199,7 @@ PY
       x docker run --rm "$img" echo "a container ran" 2>&1 | tail -3
       x docker network create quorate 2>&1 | tail -1
       x journalctl --no-pager -o cat -u fapolicyd --since -10min 2>/dev/null | grep -iE 'deny|rule=' | tail -10
+      true
     } 2>&1 | tee "$logs/docker.txt" | sed 's/^/  /'
   fi
   if [ -n "$BROWSER" ]; then

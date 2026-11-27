@@ -1,0 +1,11 @@
+#!/bin/sh
+# Quorate hardware: before sleep, remember each USB controller's devices; after resume, restart a controller that
+# died (AMD APU xHCI, kernel bug 221073) and look again 20 and 45 seconds later (quorate-xhci-recheck.service).
+# systemd-sleep runs this with $1 = pre | post and $2 = suspend | hibernate | hybrid-sleep | suspend-then-hibernate.
+[ -x /usr/libexec/quorate/quorate-xhci ] || exit 0
+case "$1" in
+    pre)  /usr/libexec/quorate/quorate-xhci pre-sleep || : ;;
+    post) /usr/libexec/quorate/quorate-xhci resume || :
+          systemctl --no-block start quorate-xhci-recheck.service 2>/dev/null || : ;;
+esac
+exit 0

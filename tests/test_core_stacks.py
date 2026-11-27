@@ -153,6 +153,24 @@ def test_up_loads_offline_images_first(tmp_path):
     assert load < up and cmds[load].endswith("louislam/uptime-kuma:2")
 
 
+def test_an_online_start_names_the_registries_and_what_a_failed_download_needs(tmp_path):
+    """No offline images (online install images, the Master): the first start downloads them; the log says from
+    where, and on DOD a failed start names the hosts an egress allow-list must hold (M5, wave 4)."""
+    assert stacks.image_registry("louislam/uptime-kuma:2") == "docker.io"
+    assert stacks.image_registry("ghcr.io/gethomepage/homepage:v2") == "ghcr.io"
+    assert stacks.registry_hosts(["postgres:17", "quay.io/keycloak/keycloak:26"])[:4] == [
+        "registry-1.docker.io", "auth.docker.io", "production.cloudflare.docker.com", "quay.io"]
+    ctx = server(tmp_path / "c")
+    ctx.stacks.install("monitoring")
+    assert ctx.stacks.up("monitoring") == 0
+    assert any("images are downloaded from docker.io" in line and "needs the internet" in line for line in ctx.lines)
+    ctx = server(tmp_path / "d", "dod-server", base="el")
+    ctx.stacks.install("monitoring")
+    ctx.runner.on("docker", "compose", rc=1)
+    assert ctx.stacks.up("monitoring") == 1
+    assert any("registry-1.docker.io" in line and "egress allow-list" in line for line in ctx.lines)
+
+
 def test_states_count_containers_per_project(tmp_path):
     ctx = server(tmp_path)
     rows = [{"Names": "plex", "State": "running", "Status": "Up", "Labels": "com.docker.compose.project=media,x=y"},

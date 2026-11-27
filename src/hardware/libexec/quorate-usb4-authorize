@@ -1,0 +1,83 @@
+#!/bin/sh
+# Quorate hardware: authorize a new USB4 / Thunderbolt device (its PCIe tunnel: docks, USB4 NVMe drives), as
+# /etc/quorate/hardware.conf says. udev runs it (90-quorate-usb4.rules) for every device that is not authorized
+# yet: on the installed system, in its initramfs (so a system installed on a USB4 drive finds its disk) and in the
+# installer (so a USB4 drive can be the install target).
+#
+#   quorate-usb4-authorize /sys/devices/.../<device>
+#
+# USB4_AUTHORIZE: all (consumer editions, the Fedora installer) | protected (DOD editions, the EL installer: only
+# when the kernel's DMA protection is on for that USB4 domain) | manual (never by itself).
+# USB4_ALLOW: device ids (unique_id) authorized whatever the policy says. Everything is logged to the journal.
+# bolt (boltctl, the desktop's Thunderbolt settings) keeps working next to this: it sees the device authorized.
+LIB=${QUORATE_HW_LIB:-/usr/lib/quorate/hardware/quorate-hw-lib.sh}
+# shellcheck source=../lib/quorate-hw-lib.sh
+. "$LIB" || exit 0
+TAG=quorate-usb4
+
+dev=${1:-}
+[ -n "$dev" ] && [ -e "$dev/authorized" ] || exit 0
+[ "$(qhw_read "$dev/authorized")" = 0 ] || exit 0
+
+name=${dev##*/}
+what=$(qhw_trim "$(qhw_read "$dev/vendor_name") $(qhw_read "$dev/device_name")")
+[ -n "$what" ] || what="USB4/Thunderbolt device"
+uid=$(qhw_read "$dev/unique_id")
+
+# The USB4 domain the device belongs to (its security level and DMA protection)
+domain=$dev
+while [ -n "$domain" ] && [ "$domain" != / ]; do
+    case ${domain##*/} in domain[0-9]*) break ;; esac
+    domain=${domain%/*}
+done
+security=$(qhw_read "$domain/security")
+dma=$(qhw_read "$domain/iommu_dma_protection")
+[ -n "$dma" ] || dma=0
+case $security in
+    user|secure) ;;
+    *) exit 0 ;;          # none, dponly, usbonly, nopcie: nothing for the system to authorize
+esac
+
+policy=$(qhw_usb4_policy)
+listed=
+for id in $(qhw_conf USB4_ALLOW ""); do
+    [ -n "$uid" ] && [ "$id" = "$uid" ] && listed=1
+done
+where=system
+qhw_installer && where=installer
+
+authorize() {
+    if printf 1 > "$dev/authorized" 2>/dev/null; then
+        qhw_log 5 $TAG "authorized $name ($what, id $uid): $1"
+        qhw_event usb4 "authorized $name $uid $policy $where"
+    elif [ "$(qhw_read "$dev/authorized")" != 0 ]; then
+        qhw_log 6 $TAG "$name ($what) was authorized meanwhile (bolt)"
+    else
+        qhw_log 3 $TAG "could not authorize $name ($what, id $uid): the kernel refused; see the journal"
+        qhw_event usb4 "failed $name $uid $policy $where"
+    fi
+}
+
+how="To use it now: sudo boltctl authorize $uid (or: echo 1 | sudo tee /sys/bus/thunderbolt/devices/$name/authorized). To allow it at every start: add $uid to USB4_ALLOW in /etc/quorate/hardware.conf."
+if [ -n "$listed" ]; then
+    authorize "listed in USB4_ALLOW"
+    exit 0
+fi
+case $policy in
+    all)
+        authorize "this Quorate authorizes every USB4/Thunderbolt device (USB4_AUTHORIZE=all)"
+        ;;
+    protected)
+        if [ "$dma" = 1 ]; then
+            authorize "the kernel's DMA protection (IOMMU) is on for ${domain##*/}"
+        else
+            qhw_log 4 $TAG "$name ($what, id $uid) is NOT authorized: this Quorate authorizes USB4/Thunderbolt devices by itself only when the kernel's DMA protection (IOMMU) is on, and it is off for ${domain##*/} (turn on the IOMMU / Kernel DMA Protection in the firmware setup). $how"
+            qhw_event usb4 "blocked $name $uid $policy $where no-dma-protection"
+        fi
+        ;;
+    *)
+        qhw_log 5 $TAG "$name ($what, id $uid) waits for an administrator (USB4_AUTHORIZE=manual). $how"
+        qhw_event usb4 "waiting $name $uid $policy $where"
+        ;;
+esac
+exit 0

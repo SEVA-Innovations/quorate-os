@@ -10,7 +10,7 @@
 
 Name:           quorate-os
 Version:        %{quorate_version}
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        Quorate setup engine, Control Center, Quorate Heal and the app stacks
 License:        MIT
 BuildArch:      noarch
@@ -28,6 +28,7 @@ Requires:       firewalld
 Requires:       nginx openssl
 Requires:       lm_sensors smartmontools mokutil pciutils
 Requires:       iproute iputils util-linux
+Requires:       git-core
 Requires(post): systemd
 %if !0%{?rhel}
 # Consumer editions (Fedora): Tailscale is Quorate 1's remote access. The DOD editions (EL) do not pull it in:
@@ -84,15 +85,15 @@ find ./usr/share/quorate ./usr/share/cockpit/quorate ./usr/libexec/quorate ./usr
   | sed 's|^\.|%dir |' | grep -v '^%dir /usr/lib/quorate/python$' >> %{_builddir}/quorate-os.files
 
 %post
-%systemd_post quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service
+%systemd_post quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service quorate-update.timer
 %sysctl_apply 60-quorate.conf
 if [ -x /usr/bin/firewall-cmd ] && firewall-cmd --state >/dev/null 2>&1; then firewall-cmd --reload >/dev/null || :; fi
 
 %preun
-%systemd_preun quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service
+%systemd_preun quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service quorate-update.timer
 
 %postun
-%systemd_postun quorate-firstboot.service quorate-heal.service quorate-fans.service quorate-images.service
+%systemd_postun quorate-firstboot.service quorate-heal.service quorate-fans.service quorate-images.service quorate-update.service
 
 %files -f %{_builddir}/quorate-os.files
 %license %{_datadir}/licenses/%{name}/LICENSE
@@ -106,6 +107,9 @@ if [ -x /usr/bin/firewall-cmd ] && firewall-cmd --state >/dev/null 2>&1; then fi
 %dir %{_localstatedir}/log/quorate
 
 %changelog
+* Fri Nov 27 2026 Quorate OS <quorate@localhost> - 2.0.0-2
+- quorate-update: Quorate's packages from GitHub (the packages branch) or a Quorate stick; release numbers from
+  the build (quorate_release)
 * Thu Nov 26 2026 Quorate OS <quorate@localhost> - 2.0.0-1
 - Quorate 2.0: both bases, the quorate Python package in /usr/lib/quorate/python, generic file list
 * Wed Nov 25 2026 Quorate OS <quorate@localhost> - 45.1-1

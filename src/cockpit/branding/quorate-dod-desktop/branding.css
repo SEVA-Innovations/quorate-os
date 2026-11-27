@@ -1,6 +1,7 @@
 /* Quorate DOD branding for Cockpit's login page (os-release VARIANT_ID picks this folder; other files come from
  * ../quorate/). No official DoD or service insignia, ever. */
-@import url("anaconda-branding.css");   /* the web installer's look (quorate-logos' webui.css via cockpit-ws' link); inert elsewhere */
+/* No @import of anaconda-branding.css here (unlike ../quorate/): DOD installs from AlmaLinux's GTK installer, which
+ * never reads Cockpit branding, and EL's cockpit-ws ships no anaconda-branding.css link, so the import only 404s. */
 @import "quorate-tokens.css";
 @import "quorate-tokens-dod.css";
 @import "quorate-login.css";

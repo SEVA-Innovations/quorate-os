@@ -1,0 +1,18 @@
+# Quorate hardware: the sleep policy, written under /run before systemd-logind starts. The installer and the server
+# editions never sleep (lid and suspend keys ignored, suspend and hibernate off); desktops keep suspend.
+# Statically enabled (sysinit.target.wants): the script itself decides, so it can run everywhere the package is,
+# including the installer. Settings: /etc/quorate/hardware.conf (SLEEP=).
+[Unit]
+Description=Quorate sleep policy (no sleep in the installer and on servers)
+Documentation=file:///usr/share/doc/quorate-hardware/hardware.md
+DefaultDependencies=no
+Before=systemd-logind.service sysinit.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/quorate/quorate-hw-power apply
+
+[Install]
+WantedBy=sysinit.target

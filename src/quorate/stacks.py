@@ -219,6 +219,35 @@ def stack_images(compose: Path) -> list[str]:
     return list(dict.fromkeys(IMAGE_LINE.findall(text)))
 
 
+# Where an image registry's downloads come from (the names a server needs over HTTPS to pull from it; an egress
+# allow-list must hold them). Others: the registry's own name.
+REGISTRY_HOSTS = {
+    "docker.io": ("registry-1.docker.io", "auth.docker.io", "production.cloudflare.docker.com"),
+    "ghcr.io": ("ghcr.io", "pkg-containers.githubusercontent.com"),
+    "lscr.io": ("lscr.io", "ghcr.io", "pkg-containers.githubusercontent.com"),
+    "quay.io": ("quay.io", "cdn01.quay.io", "cdn02.quay.io", "cdn03.quay.io"),
+    "nvcr.io": ("nvcr.io", "authn.nvidia.com"),
+    "registry.gitlab.com": ("registry.gitlab.com", "gitlab.com"),
+}
+
+
+def image_registry(ref: str) -> str:
+    """The registry an image reference pulls from (docker.io for short names)."""
+    first, _, rest = ref.partition("/")
+    return first if rest and ("." in first or ":" in first or first == "localhost") else "docker.io"
+
+
+def registry_hosts(refs: list[str]) -> list[str]:
+    """The host names pulling these images reaches (HTTPS)."""
+    out: list[str] = []
+    for ref in refs:
+        reg = image_registry(ref)
+        for host in REGISTRY_HOSTS.get(reg, (reg,)):
+            if host not in out:
+                out.append(host)
+    return out
+
+
 def images_on_disk(refs: list[str], directory: Path | None = None) -> list[str]:
     """The ones the offline install image brought that are not loaded yet (quorate-images loads them)."""
     directory = Path(paths.IMAGES_DIR) if directory is None else Path(directory)
@@ -584,9 +613,20 @@ class StackManager:
         local, total = self.load_images(stack_id)
         if total and local == total:
             self.ctx.say(f"Starting {stack_id}")
-        else:
-            self.ctx.say(f"Starting {stack_id} (the first time, its images are downloaded: this can take a while)")
-        return self.ctx.stream(self.compose_cmd(stack_id, "up", "-d", "--remove-orphans", "--quiet-pull"))
+            return self.ctx.stream(self.compose_cmd(stack_id, "up", "-d", "--remove-orphans", "--quiet-pull"))
+        # Online: the images that are not here yet are downloaded (the first time). Say from where: a server with an
+        # egress allow-list (DOD) must allow those names.
+        refs = stack_images(self.ctx.path(f"{self.target(stack_id)}/compose.yaml"))
+        regs = list(dict.fromkeys(image_registry(r) for r in refs))
+        self.ctx.say(f"Starting {stack_id} (the first time, its images are downloaded from {', '.join(regs) or 'their registries'}"
+                     ": this needs the internet and can take a while)")
+        rc = self.ctx.stream(self.compose_cmd(stack_id, "up", "-d", "--remove-orphans", "--quiet-pull"))
+        if rc != 0 and refs:
+            self.ctx.warn(f"{stack_id} did not start. If its images could not be downloaded: this server must reach "
+                          f"{', '.join(registry_hosts(refs))} over HTTPS (port 443)"
+                          + (" - with the egress allow-list on (Network), allow these names" if self.ctx.is_dod else "")
+                          + ", or install from the offline image, which carries the images.")
+        return rc
 
     def down(self, stack_id: str) -> int:
         if not self.is_installed(stack_id):

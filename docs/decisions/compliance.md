@@ -189,6 +189,19 @@ changing their own password with `passwd` still goes through PAM: check that on 
 * **FIPS wording** (R1-003): `FIPS_CLAIMS` in `forbidden_claims` catches "uses only FIPS-validated cryptography" and
   the like, and `tests/review/test_r1_fips_wording.py` runs it over every text people read.
 
+### USB4 / Thunderbolt and removable media (H1, wave 4)
+
+USBGuard sees USB devices only; a USB4 NVMe drive or a dock reaches the machine through a PCIe tunnel that USBGuard
+never sees. quorate-hardware authorizes those tunnels by policy (`USB4_AUTHORIZE` in `/etc/quorate/hardware.conf`;
+docs/decisions/hardware.md §2): on the DOD editions only when the kernel reports DMA protection for the USB4 domain
+(`protected`, Jim's brief), otherwise never by itself. The `hardware` module reports it through the `controls`
+contract on DOD machines that have a USB4 controller: **3.8.7 and 3.8.8 partial** with `protected` (USB4 storage is
+usable without an administrator where DMA protection is on), **met** with `manual` (Setup > Advanced > Sleep and USB
+devices > *Only when an administrator allows it*; `boltctl` for each device, `USB4_ALLOW` for the start disk),
+**not met** with `all`; nothing on machines without USB4. Organisation's part: decide whether USB4 storage is
+allowed. 3.8.7 is a 1-point requirement (POA&M-eligible); 3.8.8 is 3 points and not POA&M-eligible, so an
+organisation that must meet it with no exception chooses `manual`.
+
 ## 6. STIG GUI checks on KDE (U3's question)
 
 The STIG's graphical rules are GNOME dconf settings. On DOD Desktop they are left out of the scan (they would report

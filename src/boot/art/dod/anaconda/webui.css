@@ -5,7 +5,8 @@
  * (fedora), then default. cockpit-ws links branding/fedora/anaconda-branding.css and
  * branding/default/anaconda-branding.css to /usr/share/anaconda/pixmaps/webui.css (this file, from quorate-logos),
  * and webui-header-logo.png likewise. Quorate's own branding.css (U1, branding/quorate*) imports
- * "anaconda-branding.css", so this applies in the installer and is inert on the normal Cockpit login.
+ * "anaconda-branding.css", so this applies in the installer and is inert on the normal Cockpit login. Only the
+ * consumer branding.css imports it: EL's cockpit-ws has no such link and EL's installer is GTK (dod/ is unused).
  *
  * Only the brand tokens of PatternFly 6, the header logo and the font are set: everything else stays
  * PatternFly's, so contrast and accessibility are PatternFly's tested ones.

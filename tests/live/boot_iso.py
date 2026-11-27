@@ -2,7 +2,11 @@
 """Boot a Quorate ISO in QEMU (TCG, no KVM needed) and take screenshots: the boot menu, then the installer.
 
   boot_iso.py ISO --name consumer-server --out DIR [--minutes 25] [--every 60] [--entry install|default]
-              [--disk 40G] [--keep-running] [--extra-append "inst.text"]
+              [--disk 40G] [--keep-running] [--extra-append "inst.text"] [--usb] [--arch x86_64|aarch64]
+
+--usb attaches the image as a USB stick (what Rufus's DD mode writes) instead of a CD; --arch aarch64 boots it in
+qemu-system-aarch64 (virt machine, TCG, AAVMF/edk2 UEFI, virtio GPU, USB keyboard). The serial console goes to
+<name>-serial.log.
 
 UEFI (OVMF) with `-cpu max` (EL 10 needs x86-64-v3; QEMU's default qemu64 model cannot run it). The boot menu is
 captured after a few seconds; then the first entry ("Install ...", not the media check) is started and a screenshot
@@ -25,6 +29,10 @@ OVMF_CODE = next((p for p in ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/edk
                   if os.path.exists(p)), None)
 OVMF_VARS = next((p for p in ("/usr/share/OVMF/OVMF_VARS_4M.fd", "/usr/share/edk2/ovmf/OVMF_VARS.fd")
                   if os.path.exists(p)), None)
+AAVMF_CODE = next((p for p in ("/usr/share/AAVMF/AAVMF_CODE.fd", "/usr/share/edk2/aarch64/QEMU_EFI-pflash.raw")
+                   if os.path.exists(p)), None)
+AAVMF_VARS = next((p for p in ("/usr/share/AAVMF/AAVMF_VARS.fd", "/usr/share/edk2/aarch64/vars-template-pflash.raw")
+                   if os.path.exists(p)), None)
 
 
 class QMP:
@@ -99,6 +107,8 @@ def main() -> int:
     ap.add_argument("--type", default="", help="a shell command to type on the installer's TTY2 (then Enter)")
     ap.add_argument("--select", default="", help="keys after the menu shot, comma separated qcodes (down,down,ret)")
     ap.add_argument("--keep-running", action="store_true")
+    ap.add_argument("--usb", action="store_true", help="the image as a USB stick (Rufus DD mode), not a CD")
+    ap.add_argument("--arch", choices=("x86_64", "aarch64"), default="x86_64")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -106,14 +116,35 @@ def main() -> int:
     sock = str(tmp / "qmp.sock")
     disk = tmp / "disk.qcow2"
     subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", str(disk), args.disk], check=True)
-    cmd = ["qemu-system-x86_64", "-machine", "q35", "-cpu", args.cpu, "-smp", "2", "-m", args.memory,
-           "-display", "none", "-vga", "std", "-qmp", f"unix:{sock},server,nowait",
-           "-drive", f"file={disk},if=virtio,format=qcow2",
-           "-drive", f"file={args.iso},media=cdrom,readonly=on", "-boot", "d", "-no-reboot"]
-    if OVMF_CODE and OVMF_VARS:
-        shutil.copy(OVMF_VARS, tmp / "vars.fd")
-        cmd += ["-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
+    if args.arch == "aarch64":
+        if not (AAVMF_CODE and AAVMF_VARS):
+            sys.exit("boot_iso: no AAVMF/edk2 firmware for aarch64 (apt install qemu-efi-aarch64)")
+        cpu = "max,pauth-impdef=on" if args.cpu == "max" else args.cpu
+        cmd = ["qemu-system-aarch64", "-machine", "virt", "-cpu", cpu, "-smp", "2", "-m", args.memory,
+               "-display", "none", "-device", "virtio-gpu-pci", "-device", "qemu-xhci,id=xhci",
+               "-device", "usb-kbd,bus=xhci.0", "-qmp", f"unix:{sock},server,nowait",
+               "-serial", f"file:{out / (args.name + '-serial.log')}",
+               "-drive", f"file={disk},if=virtio,format=qcow2", "-no-reboot"]
+        shutil.copy(AAVMF_VARS, tmp / "vars.fd")
+        cmd += ["-drive", f"if=pflash,format=raw,readonly=on,file={AAVMF_CODE}",
                 "-drive", f"if=pflash,format=raw,file={tmp / 'vars.fd'}"]
+    else:
+        cmd = ["qemu-system-x86_64", "-machine", "q35", "-cpu", args.cpu, "-smp", "2", "-m", args.memory,
+               "-display", "none", "-vga", "std", "-qmp", f"unix:{sock},server,nowait",
+               "-serial", f"file:{out / (args.name + '-serial.log')}",
+               "-drive", f"file={disk},if=virtio,format=qcow2", "-no-reboot"]
+        if args.usb:
+            cmd += ["-device", "qemu-xhci,id=xhci"]
+        if OVMF_CODE and OVMF_VARS:
+            shutil.copy(OVMF_VARS, tmp / "vars.fd")
+            cmd += ["-drive", f"if=pflash,format=raw,readonly=on,file={OVMF_CODE}",
+                    "-drive", f"if=pflash,format=raw,file={tmp / 'vars.fd'}"]
+    if args.usb or args.arch == "aarch64":
+        # what Rufus writes in DD mode: the whole image on a USB stick (partitions, the EFI system partition)
+        cmd += ["-drive", f"file={args.iso},if=none,id=stick,format=raw,readonly=on",
+                "-device", "usb-storage,bus=xhci.0,drive=stick,removable=on,bootindex=0"]
+    else:
+        cmd += ["-drive", f"file={args.iso},media=cdrom,readonly=on", "-boot", "d"]
     if args.net == "user":
         fwd = f",hostfwd={args.hostfwd}" if args.hostfwd else ""
         cmd += ["-netdev", f"user,id=n0{fwd}", "-device", "virtio-net-pci,netdev=n0"]

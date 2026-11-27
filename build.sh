@@ -1,18 +1,22 @@
 #!/bin/bash
 # Quorate - build an install image: out/Quorate-<version>-<edition>-<arch>[-offline].iso (+ .sha256)
 #   ./build.sh [--edition ID] [--arch x86_64|aarch64] [--offline [--no-nvidia]] [--dry-run] [--reuse-lorax] [--info]
-#   ./build.sh --master [--arch x86_64|aarch64] [--dry-run]   the Quorate Master test medium (every edition; build/master.sh)
+#   ./build.sh --master [--arch x86_64|aarch64|both] [--dry-run]   the Quorate Master test medium (every edition, one
+#                    architecture or both on one stick; build/master.sh)
 #   --edition ID     consumer-server (default), consumer-desktop, dod-server, dod-desktop (editions/*.yaml)
 #   --arch A         x86_64 or aarch64 (default: this machine's); another arch builds in an emulated container
 #   --offline        every package and app image on the image: installs with no internet, plus the AI driver pack
 #                    (NVIDIA's driver unmodified, with NVIDIA's licence text)
 #   --no-nvidia      (offline) leave NVIDIA's driver out of the driver pack
-#   --with-cipher    put the CIPHER package (SEVA Innovations' proprietary kit) on a consumer image or the Master;
-#                    the DOD editions always carry it. Such an image is for SEVA's own use: never publish it
+#   --with-cipher    put the CIPHER package (SEVA Innovations' proprietary kit) on a consumer image, or on the Master
+#                    (its DOD entries); the DOD editions always carry it. Such an image is for SEVA's own use: never
+#                    publish it
 #   --allow-cipher-kit  build a consumer image although a CIPHER kit is in src/cipher/kit/ (without the flag that
 #                    stops the build); CIPHER still stays off the image
 #   --dry-run        build the packages and check the package set (with --offline: print what the image would
 #                    carry), but make no image
+#   --emulate        (with --dry-run and another --arch) build in that architecture's emulated container anyway, so
+#                    the packages in out/repos/<base>-<arch>/all-rpms are that architecture's (the Master takes them)
 #   --reuse-lorax    keep the installer image of an earlier build of this edition (out/lorax-<base>-<arch>-<edition>):
 #                    only the Quorate packages and the kickstart on the image change
 #   --info           print the edition's base, build container and image name, and stop
@@ -40,6 +44,7 @@ while [ $# -gt 0 ]; do
     --with-cipher) export QUORATE_WITH_CIPHER=1 ;;
     --allow-cipher-kit) export QUORATE_ALLOW_CIPHER_KIT=1 ;;
     --dry-run) export QUORATE_DRY_RUN=1 ;;
+    --emulate) export QUORATE_EMULATE=1 ;;
     --reuse-lorax) export QUORATE_REUSE_LORAX=1 ;;
     --info) INFO=1 ;;
     --master) MASTER=1 ;;
@@ -49,7 +54,19 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$ARCH" in x86_64|aarch64) ;; arm64) ARCH=aarch64 ;; amd64) ARCH=x86_64 ;;
+  both) [ -n "$MASTER" ] || { echo "--arch both is for the Master only (--master)"; exit 2; } ;;
   *) echo "Unknown architecture: $ARCH (x86_64 or aarch64)"; exit 2 ;; esac
+# The packages' release number: 1.<UTC time of the commit built> (the time of the build when the tree has changes
+# not yet committed), so every build's packages are newer than the last one's and `dnf upgrade` / quorate-update
+# take them (docs/decisions/updates.md). Set QUORATE_RELEASE to choose it.
+if [ -z "${QUORATE_RELEASE:-}" ]; then
+  stamp=
+  if git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 && [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+    stamp=$(TZ=UTC git -C "$ROOT" log -1 --format=%cd --date=format-local:%Y%m%d%H%M%S 2>/dev/null || true)
+  fi
+  QUORATE_RELEASE="1.${stamp:-$(date -u +%Y%m%d%H%M%S)}"
+fi
+export QUORATE_RELEASE
 if [ -n "$MASTER" ]; then
   # The Master is assembled from the editions' own installers and repositories (build them first); it needs xorriso,
   # mtools, cpio and grub2-mkfont, so it runs in the Fedora build container unless asked for a dry run.
@@ -59,11 +76,13 @@ if [ -n "$MASTER" ]; then
   [ -n "$engine" ] || { echo "The Master needs Docker or Podman (or run build/master.sh on Fedora with xorriso, mtools, cpio)"; exit 1; }
   IMAGE=${QUORATE_BUILD_IMAGE:-$(awk '/^fedora:/ {f=1} f && $1 == "container:" {print $2; exit}' "$ROOT/editions/bases.yaml")}
   margs=(run --rm --network host -v "$ROOT:/quorate:ro" -v "$(realpath "$OUT"):/quorate-out" -e QUORATE_OUT=/quorate-out
-         -e QUORATE_MASTER_SUFFIX="${QUORATE_MASTER_SUFFIX:-}" -e QUORATE_WITH_CIPHER="${QUORATE_WITH_CIPHER:-}")
+         -e QUORATE_MASTER_SUFFIX="${QUORATE_MASTER_SUFFIX:-}" -e QUORATE_WITH_CIPHER="${QUORATE_WITH_CIPHER:-}"
+         -e QUORATE_RELEASE="$QUORATE_RELEASE")
   for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY no_proxy NO_PROXY; do [ -n "${!v:-}" ] && margs+=(-e "$v=${!v}"); done
   [ -n "${QUORATE_CA:-}" ] && margs+=(-v "$(realpath "$QUORATE_CA"):/etc/pki/ca-trust/source/anchors/quorate-build-ca.crt:ro")
   exec "$engine" "${margs[@]}" "$IMAGE" bash -c "update-ca-trust; dnf -q -y --setopt=reposdir=/quorate/build/repos install \
-      xorriso mtools cpio rpm gzip python3-pyyaml grub2-tools-extra rsms-inter-fonts fontconfig createrepo_c >/dev/null \
+      xorriso mtools dosfstools isomd5sum cpio rpm gzip gnupg2 curl python3-pyyaml grub2-tools-extra rsms-inter-fonts fontconfig \
+      createrepo_c >/dev/null \
       && /quorate/build/master.sh --arch $ARCH"
 fi
 EFILE="$ROOT/editions/$EDITION.yaml"
@@ -115,7 +134,7 @@ OUT=${QUORATE_OUT:-$ROOT/out}
 mkdir -p "$OUT"
 args=(run --rm --privileged --network host -v "$ROOT:/quorate" -v "$(realpath "$OUT"):/quorate-out"
       -e QUORATE_IN_CONTAINER=1 -e QUORATE_OUT=/quorate-out)
-if [ "$ARCH" != "$HOST_ARCH" ] && [ -z "${QUORATE_DRY_RUN:-}" ]; then
+if [ "$ARCH" != "$HOST_ARCH" ] && { [ -z "${QUORATE_DRY_RUN:-}" ] || [ -n "${QUORATE_EMULATE:-}" ]; }; then
   # Another architecture: an emulated container (qemu-user via binfmt_misc). Slow, but the same build.
   # (A dry run needs no emulation: it resolves the other architecture's packages with dnf --forcearch.)
   if [ ! -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ] && [ "$ARCH" = aarch64 ]; then
@@ -128,7 +147,7 @@ fi
 for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY no_proxy NO_PROXY QUORATE_OFFLINE QUORATE_DRY_RUN \
          QUORATE_DOCKERHUB_MIRROR QUORATE_REUSE_LORAX QUORATE_REFRESH_IMAGES QUORATE_EDITION QUORATE_ARCH \
          QUORATE_ALLOW_MISSING_FRAGMENTS QUORATE_EL_FIPS_MODULES QUORATE_NO_NVIDIA QUORATE_NO_DRIVER_PACK QUORATE_WITH_CIPHER \
-         QUORATE_ALLOW_CIPHER_KIT; do
+         QUORATE_ALLOW_CIPHER_KIT QUORATE_RELEASE; do
   [ -n "${!v:-}" ] && args+=(-e "$v=${!v}")
 done
 if [ -n "${QUORATE_CA:-}" ]; then args+=(-v "$(realpath "$QUORATE_CA"):/quorate-ca.crt:ro" -e QUORATE_CA=/quorate-ca.crt); fi

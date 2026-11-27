@@ -614,6 +614,80 @@
    "capture_accounts": [],
    "folder": "/srv/cipher",
    "gpu": null,
+   "images": {
+    "online": {
+     "disk": "about 20 GB",
+     "hosts": [
+      "registry-1.docker.io",
+      "auth.docker.io",
+      "production.cloudflare.docker.com",
+      "deb.debian.org",
+      "dl-cdn.alpinelinux.org",
+      "pypi.org",
+      "files.pythonhosted.org",
+      "download.pytorch.org",
+      "registry.npmjs.org",
+      "api.nuget.org",
+      "registry.ollama.ai",
+      "huggingface.co",
+      "cdn-lfs.hf.co",
+      "cas-bridge.xethub.hf.co"
+     ],
+     "sources": [
+      {
+       "hosts": [
+        "registry-1.docker.io",
+        "auth.docker.io",
+        "production.cloudflare.docker.com"
+       ],
+       "what": "Docker Hub (CIPHER's base images, PostgreSQL, Redis, Ollama, Caddy, MediaMTX)"
+      },
+      {
+       "hosts": [
+        "deb.debian.org",
+        "dl-cdn.alpinelinux.org"
+       ],
+       "what": "Debian and Alpine packages inside the images"
+      },
+      {
+       "hosts": [
+        "pypi.org",
+        "files.pythonhosted.org",
+        "download.pytorch.org"
+       ],
+       "what": "Python packages"
+      },
+      {
+       "hosts": [
+        "registry.npmjs.org"
+       ],
+       "what": "The web app's packages (npm)"
+      },
+      {
+       "hosts": [
+        "api.nuget.org"
+       ],
+       "what": "ONNX Runtime (NuGet)"
+      },
+      {
+       "hosts": [
+        "registry.ollama.ai"
+       ],
+       "what": "The chat model (Ollama, mistral:7b)"
+      },
+      {
+       "hosts": [
+        "huggingface.co",
+        "cdn-lfs.hf.co",
+        "cas-bridge.xethub.hf.co"
+       ],
+       "what": "The speech models (Hugging Face)"
+      }
+     ],
+     "time": "30 to 90 minutes"
+    },
+    "ready": false
+   },
    "installed": false,
    "kit_path": null,
    "kit_version": null,
@@ -1141,6 +1215,9 @@
     "profile": "amd-halo"
    },
    "secure_boot": false
+  },
+  "hardware": {
+   "managed": false
   },
   "identity": {
    "admins": 0,
@@ -2337,6 +2414,14 @@
    "ok": null,
    "optional": false,
    "title": "Graphics and AI hardware"
+  },
+  "hardware": {
+   "applied_at": null,
+   "enabled": true,
+   "error": null,
+   "ok": null,
+   "optional": false,
+   "title": "Sleep and USB devices"
   },
   "identity": {
    "applied_at": null,

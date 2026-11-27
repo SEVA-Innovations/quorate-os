@@ -22,7 +22,7 @@
 
 Name:           %{pkgname}
 Version:        %{?quorate_version}%{!?quorate_version:2.0.0}
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        Quorate logos, boot and installer artwork
 License:        MIT
 BuildArch:      noarch

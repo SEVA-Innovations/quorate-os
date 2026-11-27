@@ -1,0 +1,11 @@
+# Quorate hardware: started by /usr/lib/systemd/system-sleep/quorate-xhci after each resume; looks at the USB
+# controllers again after 20 and 45 seconds and restarts one that died. Not enabled: only started after a resume.
+[Unit]
+Description=Quorate check of the USB controllers after resume
+Documentation=file:///usr/share/doc/quorate-hardware/hardware.md
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate/quorate-xhci resume --recheck
+TimeoutStartSec=180

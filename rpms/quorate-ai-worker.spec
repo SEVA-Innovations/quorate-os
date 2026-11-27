@@ -4,7 +4,7 @@
 # this Quorate's address and certificate fingerprint into copies of them; nothing here runs on the Quorate itself.
 Name:           quorate-ai-worker
 Version:        2.0.0
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        Quorate AI worker setup files for Linux and Windows machines
 License:        MIT
 BuildArch:      noarch

@@ -1,6 +1,6 @@
 # Quorate 2.0 Server (consumer-server, Fedora 45, x86_64) - installer kickstart.
 # Made by build/editions.py from kickstart/quorate.ks.in, editions/consumer-server.yaml and the fragments
-# base-fedora, core, server, branding, network, identity, directory, ai, ai-drivers, files, cipher, apps. Edit those, not the made file.
+# base-fedora, core, server, hardware, branding, network, identity, directory, ai, ai-drivers, files, cipher, apps. Edit those, not the made file.
 # The installer asks only for what this file leaves out: the system disk and the administrator account (and
 # optionally the language and disk encryption). Everything else is set here. No accounts, passwords, keys or
 # personal paths are in this file.
@@ -25,7 +25,7 @@ repo --name=docker-ce-stable --baseurl=https://download.docker.com/linux/fedora/
 repo --name=quorate --baseurl=file:///run/install/repo/quorate-repo
 # END sources
 
-services --enabled=sshd,cockpit.socket,docker,containerd,smartd,tuned,firewalld,quorate-firstboot,quorate-heal.timer,quorate-images,tailscaled
+services --enabled=sshd,cockpit.socket,docker,containerd,smartd,tuned,firewalld,quorate-firstboot,quorate-heal.timer,quorate-images,quorate-update.timer,tailscaled
 
 %packages
 @core
@@ -61,6 +61,20 @@ pciutils
 usbutils
 fwupd
 kernel-devel
+quorate-hardware
+bolt
+linux-firmware
+amd-gpu-firmware
+amd-ucode-firmware
+intel-gpu-firmware
+mt7xxx-firmware
+realtek-firmware
+iwlwifi-mvm-firmware
+atheros-firmware
+brcmfmac-firmware
+iwlwifi-mld-firmware
+iwlbluetooth-firmware
+kernel-modules-extra
 quorate-logos
 quorate-logos-httpd
 plymouth-theme-quorate
@@ -91,7 +105,6 @@ sssd-winbind-idmap
 freeipa-client
 freeipa-client-samba
 quorate-ai-worker
-amd-gpu-firmware
 mesa-vulkan-drivers
 vulkan-loader
 acl
@@ -119,7 +132,7 @@ install -d -m 0755 /etc/quorate
 # Docker CE comes from Docker's own repository; the installed system keeps using it through
 # /etc/yum.repos.d/docker-ce.repo (from quorate-os) with its key in /etc/pki/rpm-gpg.
 rpm --import /etc/pki/rpm-gpg/quorate-docker-ce.gpg || :
-systemctl preset quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service || :
+systemctl preset quorate-firstboot.service quorate-heal.timer quorate-fans.service quorate-images.service quorate-update.timer || :
 %end
 
 # The offline image carries the app images (quorate-images/ on the image): copied to the new system, where

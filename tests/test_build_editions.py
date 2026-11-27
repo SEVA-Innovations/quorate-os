@@ -4,6 +4,7 @@ No root, Docker or network: they read editions/, the fragments and bases.yaml, a
 import importlib.machinery
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -334,7 +335,8 @@ def test_a_dry_run_resolves_another_arch_without_emulation():
     assert 'FORCEARCH=(--forcearch="$ARCH")' in inside and '"${FORCEARCH[@]}"' in inside
     assert "a $ARCH image is built in an emulated container" in inside
     build = (ROOT / "build.sh").read_text()
-    assert '[ "$ARCH" != "$HOST_ARCH" ] && [ -z "${QUORATE_DRY_RUN:-}" ]' in build
+    # a dry run for another arch needs no emulation, unless --emulate asks for that arch's own packages (the Master)
+    assert '[ "$ARCH" != "$HOST_ARCH" ] && { [ -z "${QUORATE_DRY_RUN:-}" ] || [ -n "${QUORATE_EMULATE:-}" ]; }' in build
     assert "--platform" in build and "tonistiigi/binfmt --install arm64" in build
 
 
@@ -365,7 +367,7 @@ def test_cipher_only_on_the_media_that_carry_it():
     assert "the CIPHER package is on the medium" in master
     build = (ROOT / "build.sh").read_text()
     assert "--with-cipher) export QUORATE_WITH_CIPHER=1" in build and "--allow-cipher-kit) export" in build
-    assert "QUORATE_ALLOW_CIPHER_KIT; do" in build
+    assert re.search(r"QUORATE_ALLOW_CIPHER_KIT( QUORATE_RELEASE)?; do", build)
     # the kickstarts: consumer editions never ask for the package, DOD editions do
     for e in ("consumer-server", "consumer-desktop"):
         assert "quorate-cipher" not in plan(e)["packages"]
@@ -478,3 +480,44 @@ def test_the_master_script_dry_run(tmp_path):
     for name in ("Quorate Server", "Quorate Desktop", "Quorate DOD Server", "Quorate DOD Desktop", "fips=1",
                  "Quorate-2.0-Master-aarch64.iso", "MISSING"):
         assert name in out.stdout, name
+
+
+def test_the_dual_arch_master_dry_run(tmp_path):
+    """M5 (wave 4): one stick for both architectures. Every installer is its own lorax boot.iso nested on the medium,
+    so the EL installer's FIPS check (dracut fips.sh: /run/install/repo/images/pxeboot/vmlinuz against the HMAC in its
+    install.img) always sees the kernel of the installer that booted, on x86_64 and aarch64 alike."""
+    out = subprocess.run(["bash", str(ROOT / "build/master.sh"), "--arch", "both", "--dry-run"], capture_output=True,
+                         text=True, env=dict(os.environ, QUORATE_OUT=str(tmp_path), QUORATE_MASTER_SUFFIX="-r5"))
+    assert out.returncode == 0, out.stderr
+    assert "Quorate-2.0-Master-x86_64-aarch64-r5.iso, volume Quorate-2-Master-r5" in out.stdout
+    for arch in ("x86_64", "aarch64"):
+        for base in ("fedora", "el"):
+            assert f"/{arch}/{base}" in out.stdout
+    assert out.stdout.count("fips=1") == 4                                   # the DOD entries of both architectures
+    assert "nvidia-drm.modeset=1" in out.stdout                               # the GB10's arguments on aarch64
+    bad = subprocess.run(["bash", str(ROOT / "build/master.sh"), "--arch", "both", "--dry-run"], capture_output=True,
+                         text=True, env=dict(os.environ, QUORATE_OUT=str(tmp_path),
+                                             QUORATE_MASTER_SUFFIX="-a-suffix-far-too-long-for-it"))
+    assert bad.returncode != 0 and "longer than 32" in bad.stderr
+
+
+def test_the_master_nests_every_installer_and_points_its_kickstarts_at_the_stick():
+    master = (ROOT / "build/master.sh").read_text()
+    # GRUB: one grub.cfg for every GRUB that reads it; the CPU picks the menu; kernels from inside each installer
+    assert 'if [ "$grub_cpu" = "arm64" ]; then' in master and "loopback $(loopname" in master
+    assert "linux ($loop)/images/pxeboot/vmlinuz inst.stage2=$iso" in master
+    assert 'iso="hd:LABEL=$VOLID:/$a/$base/installer.iso"' in master
+    # every entry: an updates image (identity + the hardware fixes) and no GPT root auto-discovery
+    assert "inst.updates=hd:LABEL=$VOLID:/$a/$base/updates/$upd.img" in master
+    assert 'NOAUTO="rd.systemd.gpt_auto=0 systemd.gpt_auto=0"' in master
+    assert "build/hardware-updates.sh" in master and "/usr/share/quorate/installer-updates/" in master
+    # the kickstarts read the stick (/run/install/isodir/<arch>/<base>), never the nested installer's own tree
+    assert 's|/run/install/repo\\b|/run/install/isodir/$a/$base|g' in master
+    assert "a medium path was not moved to this installer's folder" in master
+    # both architectures' shim and GRUB on one EFI system partition
+    assert "esp_of" in master and "BOOTX64.EFI and BOOTAA64.EFI" in master
+    # CIPHER: only in the EL repository the DOD entries install from, and only with a real kit; marked SEVA-only
+    assert "the CIPHER package is in a consumer repository" in master and "holds no CIPHER kit" in master
+    assert "SEVA-INNOVATIONS-ONLY.txt" in master
+    # firmware from the base's own repositories, signatures checked
+    assert "signature check failed" in master and "repo --name=quorate-firmware" in master

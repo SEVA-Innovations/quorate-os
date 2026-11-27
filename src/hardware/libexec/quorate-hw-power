@@ -1,0 +1,75 @@
+#!/bin/sh
+# Quorate hardware: who may put this machine to sleep. Run at every start, before systemd-logind
+# (quorate-hw-power.service), on the installed system and in the installer:
+#   * the installer never sleeps: closing a laptop's lid or a suspend key in the middle of an install would let the
+#     USB stick re-enumerate after wake, and the installer then fails with I/O errors;
+#   * the server editions (consumer-server, dod-server) never sleep: lid ignored, suspend and hibernate off;
+#   * the desktop editions keep the system's behaviour (suspend works).
+# SLEEP= in /etc/quorate/hardware.conf (auto | allow | never) overrides this. The settings are written under /run
+# (logind.conf.d, sleep.conf.d), so they follow the policy at every start and nothing in /etc is changed.
+#
+#   quorate-hw-power apply [--reload]     write (or remove) the settings; --reload: tell a running logind
+#   quorate-hw-power status               "never|allow <why>"
+LIB=${QUORATE_HW_LIB:-/usr/lib/quorate/hardware/quorate-hw-lib.sh}
+# shellcheck source=../lib/quorate-hw-lib.sh
+. "$LIB" || exit 1
+TAG=quorate-hw-power
+umask 022
+LOGIND=$QHW_ROOT/run/systemd/logind.conf.d/90-quorate-sleep.conf
+SLEEPCONF=$QHW_ROOT/run/systemd/sleep.conf.d/90-quorate-sleep.conf
+STATE=$QHW_ROOT/run/quorate/hardware/sleep
+
+write() {   # write FILE: stdin to FILE (made atomically)
+    mkdir -p "${1%/*}" || return 1
+    cat > "$1.tmp" && mv -f "$1.tmp" "$1"
+}
+
+apply() {
+    line=$(qhw_sleep_policy)
+    policy=${line%% *}
+    why=${line#* }
+    if [ "$policy" = never ]; then
+        write "$LOGIND" <<EOF
+# Written by quorate-hw-power at start ($why). Change /etc/quorate/hardware.conf (SLEEP=), not this file.
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+HandleSuspendKey=ignore
+HandleSuspendKeyLongPress=ignore
+HandleHibernateKey=ignore
+HandleHibernateKeyLongPress=ignore
+IdleAction=ignore
+EOF
+        write "$SLEEPCONF" <<EOF
+# Written by quorate-hw-power at start ($why). Change /etc/quorate/hardware.conf (SLEEP=), not this file.
+[Sleep]
+AllowSuspend=no
+AllowHibernation=no
+AllowSuspendThenHibernate=no
+AllowHybridSleep=no
+EOF
+        msg="sleep is off: $why (lid, suspend and hibernate keys ignored; suspend and hibernate disabled)"
+    else
+        rm -f "$LOGIND" "$SLEEPCONF"
+        msg="sleep is allowed: $why"
+    fi
+    printf '%s\n' "$line" | write "$STATE" || :
+    printf '%s: %s\n' "$TAG" "$msg"
+    if [ "${1:-}" = --reload ] && [ -z "$QHW_ROOT" ] && command -v systemctl >/dev/null 2>&1; then
+        # logind reads its settings again on reload (systemd 256 and later); older ones at their next start
+        systemctl reload systemd-logind.service 2>/dev/null || :
+    fi
+}
+
+# Inside the installer's chroot of the new system (its packages' scriptlets): /run is the installer's own. Leave it.
+if [ -d "$QHW_ROOT/run/install" ] && [ ! -e "$QHW_ROOT/.buildstamp" ] && [ "${1:-}" = apply ]; then
+    echo "$TAG: inside an installation (chroot): nothing to change" >&2
+    exit 0
+fi
+
+case ${1:-} in
+    apply) shift; apply "$@" ;;
+    status) qhw_sleep_policy ;;
+    *) echo "usage: quorate-hw-power apply [--reload] | status" >&2; exit 2 ;;
+esac

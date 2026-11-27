@@ -12,6 +12,7 @@ fragments:
   - base-el
   - core
   - server
+  - hardware                 # H1: USB4 devices, sleep policy, AMD USB fix after resume, firmware and display drivers
   - branding
   - desktop-dod              # U3: Plasma look, banners, smart card (CAC) login, DOD work apps
   - network

@@ -1,0 +1,65 @@
+# Hardware support from the first start, on every edition and in both installers. Owner: H1.
+# docs/decisions/hardware.md (decisions, sources, what is verified on real hardware and what is not).
+#
+# quorate-hardware (rpms/quorate-hardware.spec): USB4/Thunderbolt authorization (installed system, its initramfs and
+# the installer: a USB4 NVMe enclosure can be the install target and the system starts from it), the installer and
+# the server editions never sleep, the AMD APU USB-after-sleep fix (Strix Halo / Gorgon Halo: kernel bug 221073),
+# and quorate-hw-report. Its runtime files also go into the Master's installer updates images
+# (build/hardware-updates.sh), so installers built before it get them too.
+#
+# Firmware and drivers are named here, not left to linux-firmware's weak dependencies, so every image (and the
+# offline repository) carries them whatever the weak-dependency setting: the GPUs Quorate meets (AMD Radeon of the
+# Ryzen AI Max 395/495 and other APUs, Intel, NVIDIA for nouveau/NVK and the display before NVIDIA's driver), the CPU
+# microcode, the Wi-Fi/Bluetooth/Ethernet chips of the Strix Halo boxes (MediaTek MT7925, Realtek, Intel, Qualcomm
+# Atheros, Broadcom). aarch64 (GB10) keeps S6's gb10 fragment for its kernel, firmware and drivers: only the
+# architecture-independent pieces are added there.
+area: hardware
+owner: H1
+editions: [consumer-server, consumer-desktop, dod-server, dod-desktop]
+packages:
+  common:
+    - quorate-hardware
+    - bolt                         # boltctl: authorize a USB4/Thunderbolt device by hand (the DOD policy says how)
+    - usbutils
+    - pciutils
+    - fwupd                        # firmware updates (BIOS, docks, drives) from LVFS or a .cab file
+    - linux-firmware
+  x86_64:
+    - amd-gpu-firmware             # amdgpu/ (gc_11_5_1 = Radeon 8060S/8065S, dcn_3_5_1, psp_14_0_x, vcn, isp) and amdnpu/
+    - amd-ucode-firmware           # AMD CPU microcode (Zen 5 = family 1Ah)
+    - intel-gpu-firmware
+    - mt7xxx-firmware              # MediaTek MT7925/MT7921 Wi-Fi and Bluetooth (AMD RZ717 in many Strix Halo boxes)
+    - realtek-firmware             # Realtek 2.5/5/10 GbE (r8169), rtw89 Wi-Fi, Realtek Bluetooth
+    - iwlwifi-mvm-firmware         # Intel Wi-Fi 6/6E/7
+    - atheros-firmware             # Qualcomm ath11k/ath12k Wi-Fi
+    - brcmfmac-firmware
+  fedora+x86_64:
+    - iwlwifi-mld-firmware         # Intel Wi-Fi 7 (BE200) on Fedora's iwlmld driver
+    - iwlbluetooth-firmware        # Intel Bluetooth (EL 10 has it in iwlwifi-mvm-firmware's set)
+    - kernel-modules-extra         # Fedora puts xpad (Xbox controllers), other joysticks and usbip here
+  desktop+x86_64:
+    - nvidia-gpu-firmware          # GSP firmware: nouveau/NVK draw the desktop until NVIDIA's driver is installed
+  desktop:
+    - mesa-dri-drivers             # OpenGL / the Wayland compositor (radeonsi, iris, nouveau)
+    - mesa-vulkan-drivers          # Vulkan (RADV, ANV, NVK)
+    - libva
+    - alsa-sof-firmware            # AMD ACP / SOF audio DSP
+    - cirrus-audio-firmware        # Cirrus amplifiers in laptops and tablets (e.g. the ASUS Z13)
+    - intel-audio-firmware
+  fedora+desktop:
+    - mesa-va-drivers              # VA-API video decode (EL 10 ships no VA-API drivers)
+# The installer image itself (lorax --installpkgs): the USB4 rule (an NVMe in a USB4 enclosure shows up as an install
+# target), no sleep while installing, quorate-hw-report from the installer's shell (Ctrl+Alt+F2).
+installer_packages:
+  common:
+    - quorate-hardware
+# For the Master (M5): firmware packages whose /usr/lib/firmware files go into every entry's updates image and into
+# a repository on the medium. Only what stage 2 loads helps there: the Wi-Fi/Bluetooth drivers (mt7925e, iwlwifi,
+# ath11k/ath12k, rtw89, btusb) start after the initramfs, so newer firmware in the updates image reaches them; the GPU
+# (amdgpu, i915/xe, nouveau) and wired NICs already start in the installer's initramfs with the firmware that installer
+# was built with, so their firmware cannot be refreshed this way (a rebuilt installer can). The stock installers
+# already carry every one of these packages as of their build (lorax runtime-install.tmpl: *-firmware).
+x-master-firmware:
+  # MediaTek MT7925/MT7921 (AMD RZ717: many Ryzen AI Max boxes) and Realtek (rtw89 Wi-Fi, Bluetooth): about 40 MB. Intel
+  # (iwlwifi-mvm 64 MB, -mld 27 MB) and Qualcomm (atheros 50 MB) only if the medium's RAM budget allows.
+  x86_64: [mt7xxx-firmware, realtek-firmware]

@@ -12,6 +12,7 @@ fragments:
   - base-el                  # A2
   - core                     # A2
   - server                   # A2
+  - hardware                 # H1: USB4 devices, sleep policy, AMD USB fix after resume, firmware and display drivers
   - branding                 # U2
   - network                  # S1 (IPsec/libreswan for CUI remote access; no WireGuard by default)
   - identity                 # S2

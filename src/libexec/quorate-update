@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+"""Quorate updates: `quorate-update` gets Quorate's packages from GitHub (the repository's packages branch) or a
+Quorate stick and upgrades this machine with dnf. `quorate-update --help` for the options. The work is in
+quorate.update."""
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.realpath(__file__))
+_CHECKOUT = os.path.dirname(_HERE)
+sys.path.insert(0, _CHECKOUT if os.path.isfile(os.path.join(_CHECKOUT, "quorate", "__init__.py"))
+                else "/usr/lib/quorate/python")
+
+if __name__ == "__main__":
+    from quorate.update import main
+    sys.exit(main(sys.argv[1:]))

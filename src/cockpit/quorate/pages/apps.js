@@ -225,6 +225,18 @@ function CaptureDialog({ ctx, open, onClose }) {
     </${Modal}>`;
 }
 
+/* CIPHER's first start on a machine without its images (online install images, the Quorate Master): it builds them
+ * from the internet. Status: modules.cipher.images = {ready, online: {disk, time, sources: [{what, hosts}]}}. */
+function CipherOnline({ online, dod }) {
+    if (!online) return null;
+    return html`<${Notice} tone="info" icon="download" title="CIPHER's first start needs the internet">
+      CIPHER's programs are not on this machine yet. Its first start builds them from the internet: several gigabytes
+      of downloads (${online.disk} on disk), ${online.time}. This server needs HTTPS (port 443) access to:
+      <ul class="qa-cipher__online">${(online.sources || []).map((s) => html`<li>${s.what}: <span class="q-mono">${(s.hosts || []).join(", ")}</span></li>`)}</ul>
+      ${dod ? "With the egress allow-list on (Setup > Network), allow these names first. " : ""}The offline DOD install image carries CIPHER's images and needs none of this.
+    </${Notice}>`;
+}
+
 function CipherCard({ ctx, cipher, enabled, start, dod }) {
     const [update, setUpdate] = useState(false);
     const [capture, setCapture] = useState(false);
@@ -234,7 +246,7 @@ function CipherCard({ ctx, cipher, enabled, start, dod }) {
     const health = ctx.summary?.public?.cipher || ctx.summary?.modules?.cipher || {};
     const state = !enabled ? "off" : !cipher.installed ? "waiting" : upd.running ? "updating"
         : health.ok === false ? "problem" : "running";
-    const pill = { off: ["neutral", "Off"], waiting: ["warning", "Waiting for a kit"], updating: ["info", "Updating"],
+    const pill = { off: ["neutral", "Off"], waiting: ["warning", cipher.kit_version ? "Not set up yet" : "Waiting for a kit"], updating: ["info", "Updating"],
                    problem: ["danger", "Needs a look"], running: ["success", "Running"] }[state];
     const loadSignin = async () => {
         const r = await ctx.api.action("cipher", "show_sign_in", {});
@@ -264,10 +276,14 @@ function CipherCard({ ctx, cipher, enabled, start, dod }) {
           <${IconButton} icon="settings" label="CIPHER settings in Setup" onClick=${() => ctx.navigate("#/wizard/cipher")}/>
         </div>
       </div>
-      ${!cipher.installed ? html`<${Notice} tone="warning" title="CIPHER waits for its kit">
-          Quorate has no CIPHER kit on this machine yet. Put the CIPHER zip on a USB drive, name it in Setup (CIPHER kit) and press Apply.
+      ${!cipher.installed && cipher.images && !cipher.images.ready ? html`<${CipherOnline} online=${cipher.images.online} dod=${dod}/>` : null}
+      ${!cipher.installed ? (cipher.kit_version ? html`<${Notice} tone="info" title=${`CIPHER ${cipher.kit_version} is ready to set up`}>
+          Its kit came with Quorate. Apply CIPHER in Setup to install and start it.
           <div class="q-notice__actions"><${Button} size="sm" icon="wand-sparkles" onClick=${() => ctx.navigate("#/wizard/cipher")}>Open CIPHER in Setup</${Button}></div></${Notice}>`
-      : html`<div class="qa-cipher__grid">
+        : html`<${Notice} tone="warning" title="CIPHER waits for its kit">
+          Quorate has no CIPHER kit on this machine yet. Put the CIPHER zip on a USB drive, name it in Setup (CIPHER kit) and press Apply.
+          <div class="q-notice__actions"><${Button} size="sm" icon="wand-sparkles" onClick=${() => ctx.navigate("#/wizard/cipher")}>Open CIPHER in Setup</${Button}></div></${Notice}>`)
+      : html`${cipher.images && !cipher.images.ready ? html`<${CipherOnline} online=${cipher.images.online} dod=${dod}/>` : null}<div class="qa-cipher__grid">
         <div class="qa-cipher__facts">
           <${KeyValue} items=${[
             ["Address", html`<a class="q-link q-mono" href=${cipher.url} target="_blank" rel="noopener">${(cipher.url || "").replace("https://", "")}</a>`],

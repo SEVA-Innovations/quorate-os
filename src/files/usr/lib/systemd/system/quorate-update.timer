@@ -1,0 +1,11 @@
+[Unit]
+Description=Quorate updates: check GitHub for new Quorate packages once a day
+
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=1d
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

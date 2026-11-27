@@ -138,6 +138,46 @@ def test_consumer_editions_offer_cipher_switched_off(tmp_path):
     assert any(f.get("key") == "live_video_warning" and "FIPS" in f["label"] for f in dodschema["fields"])
 
 
+def test_without_its_images_the_first_start_says_it_builds_online_and_what_it_needs(tmp_path):
+    """An online install (or the Quorate Master): CIPHER's images are not on the machine, so its first start builds
+    them from the internet. The setup page, the status and the apply say so, with the names the server must reach."""
+    ctx = dod(tmp_path)
+    field = next(f for f in {m["id"]: m for m in Engine(ctx).schema()["modules"]}["cipher"]["fields"]
+                 if f.get("key") == "online")
+    assert "registry-1.docker.io" in field["label"] and "pypi.org" in field["label"]
+    assert "egress allow-list" in field["label"] and "about 20 GB" in field["label"]
+    images = Engine(ctx).status()["modules"]["cipher"]["images"]
+    assert images["ready"] is False and "huggingface.co" in images["online"]["hosts"]
+    assert Engine(ctx).apply(request(**DOD)), "\n".join(ctx.lines)
+    text = "\n".join(ctx.lines)
+    assert "builds them from the internet" in text and "needs HTTPS to registry-1.docker.io" in text
+    probes = [c.cmd[-1] for c in ctx.runner.find("curl") if c.cmd[-1].startswith("https://")]
+    assert "https://registry-1.docker.io/" in probes and "https://pypi.org/" in probes
+    # afterwards the images are there: no more notice, no more probes
+    ctx = dod(tmp_path, kit_version=None)
+    assert Engine(ctx).status()["modules"]["cipher"]["images"] == {"ready": True, "online": None}
+    assert not any(f.get("key") == "online" for f in
+                   {m["id"]: m for m in Engine(ctx).schema()["modules"]}["cipher"]["fields"])
+    assert Engine(ctx).apply(request(**DOD))
+    assert not [c for c in ctx.runner.find("curl") if c.cmd[-1].startswith("https://")]
+
+
+def test_without_the_internet_the_first_start_stops_early_and_names_what_it_cannot_reach(tmp_path):
+    ctx = dod(tmp_path)
+    ctx.runner.on("curl", "-sS", rc=6, stderr="Could not resolve host")
+    assert not Engine(ctx).apply(request(**DOD))
+    text = "\n".join(ctx.lines)
+    assert "cannot reach registry-1.docker.io" in text and "egress allow-list" in text
+    assert not [c for c in ctx.runner.find("bash") if "start" in c.cmd]          # CIPHER was not started
+    assert kit.is_installed(tmp_path / "srv/cipher")                             # but it is installed, for next time
+
+
+def test_the_gb10_first_start_names_the_nvidia_sources(tmp_path):
+    ctx = dod(tmp_path, hardware={"profile": "nvidia-gb10"})
+    images = Engine(ctx).status()["modules"]["cipher"]["images"]
+    assert "developer.download.nvidia.com" in images["online"]["hosts"] and images["online"]["disk"] == "30 to 40 GB"
+
+
 def test_consumer_with_live_video_and_a_gopro(tmp_path):
     ctx = server(tmp_path)
     make_kit(tmp_path / "home/admin/CIPHER-0.20.1.zip")

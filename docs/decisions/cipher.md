@@ -92,6 +92,33 @@ archives** on the ISO; aarch64 `nvidia` (GB10) 30-40 GB with CUDA images (vLLM `
 uses Ollama chat or Quorate's AI offline). One variant per architecture and ISO (x86_64 = processor/AMD, aarch64 =
 NVIDIA); a GPU change later needs a rebuild online (the module tries once, falls back, `retry_build`).
 
+## 5a. Online installs and the Quorate Master: the first start builds the images (M5, wave 4)
+
+The online install images and the Quorate Master carry the CIPHER kit package (DOD entries; the Master only with
+`--with-cipher`) but not CIPHER's images (12-14 GB x86_64, 30-40 GB GB10: too big for the Master's build host and
+pointless twice). So the first Apply of CIPHER builds them with CIPHER's own start script, from the internet:
+
+* **The Control Center says so before it starts**: Setup > CIPHER shows an info block (key `online`) while the images
+  are not on the machine; `status.modules.cipher.images = {ready, online: {disk, time, sources: [{what, hosts}],
+  hosts}}`; the Apps page's CIPHER card shows "CIPHER's first start needs the internet" with the same list (and "Not set
+  up yet" / "CIPHER <version> is ready to set up" when the kit came with Quorate, instead of "waits for its kit").
+* **What it reaches** (read from CIPHER 0.20.1's Dockerfiles and compose files, all HTTPS/443): Docker Hub
+  (`registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com`: python, node, caddy, ollama, mediamtx,
+  alpine, postgres, redis), `deb.debian.org`, `dl-cdn.alpinelinux.org`, `pypi.org`, `files.pythonhosted.org`,
+  `download.pytorch.org`, `registry.npmjs.org`, `api.nuget.org` (ONNX Runtime), `registry.ollama.ai` (mistral:7b),
+  Hugging Face (`huggingface.co`, `cdn-lfs.hf.co`, `cas-bridge.xethub.hf.co`: the Whisper models at the first start);
+  NVIDIA builds also `developer.download.nvidia.com`, the Ubuntu archives and GitHub (CTranslate2 on ARM64). About
+  20 GB on disk (30-40 GB with an NVIDIA GPU), 30-90 minutes. CDN names behind these can change: the build log names
+  the server if a download stops.
+* **Apply checks first**: before that first start it probes `registry-1.docker.io`, `deb.debian.org`, `pypi.org` and
+  `huggingface.co` (curl, 15 s each). If one cannot be reached it stops with the names (on DOD: "with the egress
+  allow-list on, allow the names listed above in Network") instead of failing deep inside CIPHER's build; CIPHER stays
+  installed with its settings and the next Apply tries again. Once the images exist (state `built_gpu`), nothing is
+  probed or shown any more.
+* The other stacks (DOD agent, file, identity services) pull their images at their first start the same way: the
+  Apply log names the registries ("its images are downloaded from docker.io, quay.io: this needs the internet"), and a
+  failed start names the hosts an egress allow-list must hold (`stacks.REGISTRY_HOSTS`).
+
 ## 6. EL 10 (DOD), FIPS, SELinux - what of CIPHER's Ubuntu habits matters
 
 * `apt-get`/`sudo apt install` (Docker, compose, buildx, NVIDIA toolkit, unzip): only reached when something is

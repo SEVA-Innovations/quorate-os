@@ -91,6 +91,25 @@
    "fields": [
     {
      "key": "",
+     "label": "This machine's sleep and USB devices are managed by its own system (DGX OS) or quorate-hardware is not installed.",
+     "type": "info"
+    }
+   ],
+   "group": "Advanced",
+   "id": "hardware",
+   "optional": false,
+   "order": 16,
+   "requires": [],
+   "summary": "When this machine may sleep, which USB4 and Thunderbolt devices work by themselves, and a hardware report.",
+   "title": "Sleep and USB devices",
+   "values": {}
+  },
+  {
+   "default_enabled": true,
+   "enabled": true,
+   "fields": [
+    {
+     "key": "",
      "label": "Drives are never formatted here: format a new drive in Cockpit > Storage first. Every drive is mounted with 'nofail', so an unplugged drive never stops the server from starting.",
      "type": "info"
     },
@@ -2055,6 +2074,12 @@
      "icon": "audio-lines",
      "key": "about",
      "label": "CIPHER records the network cameras of an interview room, shows live captions and translation, and lets analysts search, chat with and report on the transcripts. It runs on this server and needs no internet once it is set up. Quorate is not accredited for classified information: use CIPHER for UNCLASSIFIED and CUI work only.",
+     "type": "info"
+    },
+    {
+     "icon": "download",
+     "key": "online",
+     "label": "CIPHER's programs (its container images) are not on this machine yet. Its first start builds them from the internet: several gigabytes of downloads (about 20 GB on disk), 30 to 90 minutes. This server needs HTTPS (port 443) access to Docker Hub (CIPHER's base images, PostgreSQL, Redis, Ollama, Caddy, MediaMTX): registry-1.docker.io, auth.docker.io, production.cloudflare.docker.com; Debian and Alpine packages inside the images: deb.debian.org, dl-cdn.alpinelinux.org; Python packages: pypi.org, files.pythonhosted.org, download.pytorch.org; The web app's packages (npm): registry.npmjs.org; ONNX Runtime (NuGet): api.nuget.org; The chat model (Ollama, mistral:7b): registry.ollama.ai; The speech models (Hugging Face): huggingface.co, cdn-lfs.hf.co, cas-bridge.xethub.hf.co. With the egress allow-list on (Network), allow these names first. Download servers can change names: if the first start stops at a download, its log names the server. The offline DOD install image carries CIPHER's images and needs none of this.",
      "type": "info"
     },
     {

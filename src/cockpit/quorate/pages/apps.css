@@ -80,3 +80,5 @@
   .qa-cipher__actions .q-btn--primary { flex: 1; }
   .qa-cipher--add .q-btn { width: 100%; }
 }
+.qa-cipher__online { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }
+.qa-cipher__online .q-mono { overflow-wrap: anywhere; }

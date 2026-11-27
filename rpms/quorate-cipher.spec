@@ -13,7 +13,7 @@
 
 Name:           quorate-cipher
 Version:        %{pkgversion}
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        The CIPHER kit for Quorate (SEVA Innovations)
 License:        LicenseRef-SEVA-Innovations-Proprietary
 BuildArch:      noarch

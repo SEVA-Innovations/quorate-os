@@ -28,7 +28,8 @@ Control Center).
   them.
 * **systemd without `--privileged`.** The host has cgroup v1 only and systemd 258 no longer starts there.
   `tests/live/live-init` (PID 1) mounts cgroup2 over `/sys/fs/cgroup`, moves itself into a cgroup of its own and
-  enters a new cgroup namespace, then execs `/sbin/init`. The container gets `CAP_SYS_ADMIN` (that mount),
+  enters a new cgroup namespace, then execs `/sbin/init`. The Quorate packages come from the base's
+  `all-rpms/` (everything the last build made); the plan decides what is installed. The container gets `CAP_SYS_ADMIN` (that mount),
   `CAP_NET_ADMIN`/`NET_RAW` (firewalld in its own network namespace), audit and ptrace capabilities, nothing else: it
   sees no host disk (`/dev` is Docker's minimal one) and cannot change the host kernel's settings (`/proc/sys` stays
   read-only). Quorate's own `sysctl.d` (`kernel.panic_on_oops=1`, ...) and `modprobe softdog` in first boot would
@@ -50,15 +51,19 @@ Control Center).
 
 ### ISOs (`$QUORATE_OUT` = `/opt/quorate-dev/quorate-os/out`)
 
+Jim uses only the Master; the next wave rebuilds everything. Only `Quorate-2.0-Master-x86_64-r4.iso` is kept in
+`out/` (with the consumer-server and dod-server installer caches and `repos/`); the other images below were deleted
+for disk space after they were checked.
+
 | Image | Size | sha256 | Notes |
 |---|---|---|---|
-| `Quorate-2.0-consumer-server-x86_64.iso` | 1.4 GB | `1f7478664b9e…` | own Fedora 45 installer (lorax), RPMs of 15:00 (before I1's merge) |
-| `Quorate-2.0-dod-server-x86_64.iso` | 916 MB | `d4187e1999d3…` | own AlmaLinux 10.3 installer, `fips=1`, RPMs after the merge + the logos fix |
-| `Quorate-2.0-Master-x86_64.iso` (16:27) | 2.2 GB | `c00ae31c08fb…` | first Master; **DOD entries stop at the FIPS check** (see 3.4); with Jim |
-| `Quorate-2.0-Master-x86_64-r2.iso` (17:00) | 2.2 GB | `5baec842dec9…` | the fixed Master |
-| `Quorate-2.0-Master-x86_64-r3.iso` (17:46) | 2.2 GB | `adb5c108ed6e…` | r2's layout with the DOD Desktop package fixes, Fedora RPMs from the merged code (17:17), no CIPHER package (R1-012); the one to use |
-| `Quorate-2.0-consumer-desktop-x86_64.iso` (17:37) | 1.4 GB | `50f1aa3d10c4…` | own Fedora 45 installer, merged code; installer os-release "Quorate Desktop 2.0 (a Fedora Remix)", `VARIANT_ID=consumer-desktop`, profile `quorate-consumer-desktop` |
-| `Quorate-2.0-dod-desktop-x86_64.iso` (18:08) | 916 MB | `7bcefea8e90e…` | own AlmaLinux 10.3 installer, `fips=1`, merged code + the DOD Desktop fixes; installer os-release "Quorate DOD Desktop 2.0", `VARIANT_ID=dod-desktop` |
+| `Quorate-2.0-consumer-server-x86_64.iso` (19:15) | 1.3 GB | `ade9530ee117…` | own Fedora 45 installer (lorax of 15:00, `--reuse-lorax`), RPMs from main 888f2ae; repository: 8 Quorate packages (R1-012) |
+| `Quorate-2.0-consumer-desktop-x86_64.iso` (19:41) | 1.3 GB | `0fe0a9a1828a…` | own Fedora 45 installer (new lorax), main c3c9718; installer os-release "Quorate Desktop 2.0 (a Fedora Remix)", `VARIANT_ID=consumer-desktop`; repository: 9 packages |
+| `Quorate-2.0-dod-server-x86_64.iso` (19:21) | 879 MB | `a7e63aa851f9…` | own AlmaLinux 10.3 installer (lorax of 16:00), `fips=1`, main c3c9718; repository: 10 packages (CIPHER package without a kit, as the edition names it) |
+| `Quorate-2.0-dod-desktop-x86_64.iso` (19:18) | 883 MB | `e277a1d24de8…` | own AlmaLinux 10.3 installer (lorax of 17:50), `fips=1`, main c3c9718; installer os-release "Quorate DOD Desktop 2.0"; repository: 11 packages |
+| `Quorate-2.0-Master-x86_64.iso` (16:27), `-r2` (17:00) | 2.2 GB | `c00ae31c08fb…`, `5baec842dec9…` | first Master (**DOD entries stop at the FIPS check**, see 3.4) and its fix; superseded, deleted from `out/` (both on Jim's PC) |
+| `Quorate-2.0-Master-x86_64-r3.iso` (17:46) | 2.2 GB | `adb5c108ed6e…` | r2's layout with the DOD Desktop package fixes, Fedora RPMs from the merged code (17:17), no CIPHER package; on Jim's PC |
+| `Quorate-2.0-Master-x86_64-r4.iso` (18:27) | 2.3 GB | `695b51f8920a…` | main 888f2ae (F1's review fixes) merged, both bases' RPMs rebuilt from it; R1-012 build side: each base's repository only what its two editions name and need (Fedora 10 packages, EL 11), no CIPHER; the one to use |
 
 Every spec builds on Fedora 45 and AlmaLinux 10.3 and rpmlint reports **0 errors** on both (868/924 warnings, mostly
 `no-documentation`, `dangling-symlink` for the Papirus links and `hidden-file-or-dir`).
@@ -93,7 +98,9 @@ setup step (21), the whole Get started -> Review walk (10 screens) and 12 pages:
 Screenshots: `live/fedora/*.png`, `report.json`. Rerun at 17:25 with the merged code (I1's merge, RPMs rebuilt
 17:17): image, `status`/`schema`, the same apply (**DONE**: certificate authority, `*.quorate.home.arpa`
 certificate, firewall zone `quorate-lan`, nginx IPv4-only notice) and the whole walk again **clean** (0 CSP
-violations, 0 JavaScript errors, no page showing an error, none left blank).
+violations, 0 JavaScript errors, no page showing an error, none left blank). Again at 19:06 on the review fixes
+(main 888f2ae, the RPMs of Master r4): apply **DONE**, `passwd` (PAM) after it in under a second, the walk clean
+(only Cockpit's pre-login 401 and its crypto-policy warning).
 
 ### 3.3 Live system, AlmaLinux 10 (Quorate DOD Server)
 
@@ -113,6 +120,16 @@ countdown). The Cockpit login page: CUI strips top and bottom, the CUI notice, Q
   container's real state (FIPS off, SELinux disabled, auditd not running, 18 of 110 met / 22 partial / 38
   organisation / 32 not met). Screenshots `live/el/*.png`, `report.json`. (UI wording: "Your organisation's" is
   British spelling - U6.)
+* **Rerun on the review fixes** (18:53, main 888f2ae, the RPMs of Master r4): real apply of the same modules
+  **DONE** (sign-in rules: 3 tries, 15+ characters, 5 remembered; fapolicyd enforce; DISA STIG baseline); then
+  **`passwd` (PAM) for a second throwaway account: "password updated successfully" in under a second** (no hang;
+  `live/el/passwd.txt`); the walk again (consent, Home, Setup, 21 steps, Get started -> Review, 12 pages): 0 CSP
+  violations, no page showing an error or left blank. New since U6's merge: every page logs a console error and a
+  failed request for `/cockpit/static/anaconda-branding.css` (the `@import` that `branding.css` gained for the web
+  installer finds no file on an installed system: Cockpit answers 404 as text/html). Harmless to the look, but not
+  "inert" as its comment says. Fixed on main (c3c9718: the DOD branding no longer imports it); the last rerun
+  (19:45, main c3c9718 merged) logs only Cockpit's pre-login 401, and `passwd` after the apply again took under a
+  second.
 * **`chpasswd` without `-c/-s` burns minutes of CPU after the compliance apply** (killed after 60-100 s; with
   `-c SHA512 -s 100000` it takes 0.08 s). Not the `SHA_CRYPT_*_ROUNDS` keys (tried 5000, MIN+MAX). Quorate's own
   account code should be checked for the same path (S2/S4).
@@ -144,6 +161,12 @@ text install per edition, check the medium, rescue Fedora/EL, firmware settings)
   os-release "Quorate DOD Desktop 2.0" / `VARIANT_ID=dod-desktop` and `/etc/quorate/edition` `dod-desktop`: the
   updates image gives the shared installer the Desktop identity (`master/r3-dod-desktop-*.png`). The Quorate
   Desktop entry (Fedora + updates image) uses the same mechanism and was not booted separately.
+* r4 (18:27): main 888f2ae (F1's review fixes) merged, both bases' RPMs rebuilt, the R1-012 build side
+  (`/quorate-repo-fedora`: 10 packages, `/quorate-repo-el`: 11, only what the base's two editions name and need, no
+  CIPHER). Menu OK; "Install Quorate Server 2.0": Anaconda 45.30 started, os-release "Quorate Server 2.0 (a Fedora
+  Remix)" / `consumer-server`; "Install Quorate DOD Server 2.0 · FIPS": FIPS check passed, `fips_enabled=1`, Anaconda
+  40.22 started, "Quorate DOD Server 2.0" / `dod-server`; on both, no file named `*cipher*` anywhere on the medium
+  (`master/r4-*.png`).
 * No kickstart touches a disk by itself: none has `clearpart`, `autopart`, `zerombr`, `part`, `reqpart`,
   `ignoredisk` or a `%pre`; the person picks the disk in the graphical installer and makes the administrator.
 * Limits: write it in **DD mode** (Rufus ISO mode renames the volume, and every entry finds its files by the label);
@@ -157,6 +180,30 @@ text install per edition, check the medium, rescue Fedora/EL, firmware settings)
   otherwise (untested on aarch64). Dual-arch medium (BOOTX64.EFI and
   BOOTAA64.EFI on one ESP, two menus): not done; it needs both arches' installers on one medium (~4.5 GB) and an ESP
   holding both GRUBs.
+
+### Master r5 (x86_64, 27 Nov 2026)
+
+`out/Quorate-2.0-Master-x86_64-r5.iso`, 3362848768 bytes, sha256
+`7cbb54585d9f6267b7a8e6678c7529daea3710d8bffac8a6c3e259006d17b3e6`, volume `Quorate-2-Master-x86_64-r5`. Built from main
+(H1's hardware package, M5's one-stick layout, quorate-update), packages release `1.20261127035450`, with CIPHER 0.20.1
+on the DOD entries (`--with-cipher`: SEVA-only medium). Each installer nested as its own ISO
+(`/x86_64/<fedora|el>/installer.iso`), an updates image for every entry (identity, quorate-hardware's installer files,
+Wi-Fi/Bluetooth firmware), the firmware packages of each base on the stick (`/firmware/fedora` 16 packages,
+`/firmware/el` 14, signatures checked).
+
+Checked in QEMU (OVMF, TCG, the image attached as a **USB stick**, as Rufus writes it):
+* The menu: the four editions, Test options, UEFI settings.
+* **DOD Desktop**: boots to the installer; `fips_enabled=1`, `/etc/quorate/edition` = dod-desktop, the nested
+  installer ISO is `/run/install/repo`, the updates image applied (`PRETTY_NAME="Quorate DOD Desktop 2.0"`).
+  quorate-hw-power ran before systemd-logind (monotonic 161.8 s vs 201.8 s); `/run/systemd/logind.conf.d` ignores lid,
+  suspend and hibernate keys and idle; `/run/systemd/sleep.conf.d`: AllowSuspend/Hibernation/SuspendThenHibernate/
+  HybridSleep=no; `90-quorate-usb4.rules` loaded. No gpt-auto-root timeout (r4 had one as a USB stick).
+* **Consumer Desktop**: boots to Anaconda 45.30 for Quorate OS 2.0; quorate-hw-power ran (no sleep in the installer).
+* Fixed while building: master.sh gave dnf5 `--skip-unavailable` before `download` (dnf5 takes it after).
+
+Not checked: an install to disk and first boot (hours under TCG), real USB4 enclosures, the AMD resume fix on the
+495 Max, Secure Boot (DOD entries need it off), the aarch64 Master (not built: the aarch64 installers need hours of
+emulation).
 
 ## 4. Bugs found by running it, and fixed
 
@@ -175,15 +222,25 @@ text install per edition, check the medium, rescue Fedora/EL, firmware settings)
 | `editions/fragments/desktop-consumer.yaml` (I1) | a KDE group pulls `toolbox`, which needs Podman (excluded): the Quorate Desktop package set did not resolve | `toolbox` excluded |
 | `build/master.sh` (I2) | first Master: DOD entries stop at the FIPS integrity check | AlmaLinux installer at the medium's root |
 | `build/inside.sh` (I2, review R1-012) | the CIPHER package went into every image's repository | DOD editions only, or `--with-cipher` |
+| `build/inside.sh`, `build/editions.py` (I2, review R1-012) | every built package went into every image's repository (other editions' identities and desktops, debuginfo) | `editions.py repo-select`: only what the edition names and needs; everything in `all-rpms/` for the Master and the live test; a consumer build stops next to a CIPHER kit unless `--allow-cipher-kit`/`--with-cipher` |
+| `rpms/quorate-desktop-dod.spec` (U6, after F1's merge) | the notices moved to `quorate-notices`, but the spec still owned `%dir /usr/share/quorate`, which nothing made any more: did not build on either base | the `%dir` line removed (quorate-notices owns it) |
+| `rpms/quorate-notices.spec` (U6) | description lines over 79 columns: rpmlint error, the build stops | wrapped |
 | `editions/fragments/desktop-dod.yaml` (I1) | `kaccounts-integration-qt6` was excluded with the account providers, but `plasma-desktop` and `kf6-purpose` need it: the DOD Desktop package set did not resolve | only `kaccounts-providers` stays out |
 | `rpms/quorate-desktop-dod.spec` (I2/U3) | Firefox on EL requires `redhat-indexhtml`, which the excludes leave out (the vendor's start page): unresolvable | the package provides `redhat-indexhtml` with a plain Quorate start page and conflicts with the vendor ones |
 
 ## 5. Not done / open
 
-* `consumer-server` ISO carries RPMs of 15:00 (before I1's merge); rebuilding it (`--reuse-lorax`) refreshes them.
-  The Master r3 already has the merged code's Fedora RPMs.
-* The Desktop ISOs were checked statically (installer identity) and through the Master's DOD Desktop entry, not
-  booted on their own.
+* The four edition ISOs of 19:15-19:41 were checked statically (installer identity, repository contents), not booted
+  again; their boot path is the one booted through the Masters and the first edition ISOs. Master r4 does not have
+  c3c9718 (the DOD branding import); r5 would.
+* Secure Boot for the Master's DOD entries (chainloading AlmaLinux's shim), a dual-arch Master, and an aarch64 Master
+  (needs both aarch64 installers: hours under emulation here) are not done.
+* From Jim's real-machine test of r3/r4 (Ryzen AI Max+ 495, reported by the coordinator; fixes are another agent's):
+  on an installed DOD Desktop, keyboard, mouse and USB drives are gone after suspend (the known Strix Halo xHCI
+  failure on s2idle resume; the D3cold delay fix is not in EL 10's 6.12 kernel); neither installer authorises USB4
+  devices, so a USB4 NVMe enclosure cannot be the install target; neither installer blocks suspend.
+* Cleanup after the tests: the `quorate-live-*` images and the build cache only they used are removed; the live test
+  builds them again (~10 minutes per base).
 * A full unattended install in QEMU and first boot: not attempted (TCG on 2 shared CPUs did not even finish drawing the
   web installer in 40 minutes; an install would take hours).
 * fapolicyd enforce with Docker (the sandbox cannot start fapolicyd).

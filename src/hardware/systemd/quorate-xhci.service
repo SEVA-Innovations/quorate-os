@@ -1,0 +1,18 @@
+# Quorate hardware: AMD APU USB controllers that die after sleep (Strix Halo / Gorgon Halo; kernel bug 221073). On a
+# kernel without amdgpu's fix, the affected controllers switch to legacy interrupts (INTx) before the sign-in
+# screen starts; nothing happens on other machines. /etc/quorate/hardware.conf (XHCI_RESUME_FIX=).
+[Unit]
+Description=Quorate fix for AMD APU USB controllers that fail after sleep
+Documentation=file:///usr/share/doc/quorate-hardware/hardware.md
+After=systemd-udev-trigger.service systemd-modules-load.service local-fs.target
+Before=display-manager.service systemd-user-sessions.service usbguard.service
+ConditionPathExists=!/.buildstamp
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/quorate/quorate-xhci boot
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

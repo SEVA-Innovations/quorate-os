@@ -92,7 +92,8 @@ if [ "$BASE" = el ]; then
   echo "base release files: $VENDOR_NAME $VENDOR_VERSION ($RELEASE_BASE_PKGS)"
 fi
 curl -fsSL "$DOCKER_GPG" -o "$TOP/SOURCES/quorate-docker-ce.gpg"
-DEFS=(--define "_topdir $TOP" --define "quorate_version $QUORATE_VERSION")
+DEFS=(--define "_topdir $TOP" --define "quorate_version $QUORATE_VERSION" --define "quorate_release ${QUORATE_RELEASE:-1}")
+echo "package release: ${QUORATE_RELEASE:-1}"
 [ "$BASE" = el ] && DEFS+=(--define "el_vendor $VENDOR" --define "el_vendor_version $VENDOR_VERSION"
                            --define "el_anaconda_product $ANACONDA_PRODUCT" --define "el_efi_dir $EFI_DIR")
 for spec in "$ROOT"/rpms/*.spec; do

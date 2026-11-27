@@ -1,0 +1,11 @@
+[Unit]
+Description=Quorate updates: fetch new Quorate packages (installs nothing)
+Documentation=man:dnf(8)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/quorate/quorate-update --check --quiet
+Nice=10
+IOSchedulingClass=idle

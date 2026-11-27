@@ -11,6 +11,7 @@ fragments:
   - base-fedora
   - core
   - server
+  - hardware                 # H1: USB4 devices, sleep policy, AMD USB fix after resume, firmware and display drivers
   - branding
   - desktop-consumer         # U2: KDE Plasma 6 and the Quorate look
   - network

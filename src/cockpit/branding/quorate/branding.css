@@ -1,7 +1,7 @@
 /* Quorate branding for Cockpit's login page (Quorate Night). Cockpit finds it in /usr/share/cockpit/branding/quorate
  * (os-release ID=quorate; DOD editions use quorate-<VARIANT_ID>/ first). ${NAME} and ${VARIANT} come from os-release.
  * Colors come from quorate-tokens.css, generated from src/brand/tokens.json. */
-@import url("anaconda-branding.css");   /* the web installer's look (quorate-logos' webui.css via cockpit-ws' link); inert elsewhere */
+@import url("anaconda-branding.css");   /* Fedora web installer's look: Fedora's cockpit-ws links it to quorate-logos' webui.css (also on installed systems, where its .anaconda rules match nothing) */
 @import "quorate-tokens.css";
 @import "quorate-login.css";
 

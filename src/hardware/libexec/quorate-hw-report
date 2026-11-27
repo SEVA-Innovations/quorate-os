@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""Quorate hardware report: kernel, firmware (BIOS/DMI without serial numbers), CPU, GPU, PCI devices, USB
+controllers, USB4/Thunderbolt, the last suspend and resume, firmware load errors. Works offline, on both bases and
+in the installer.  quorate-hw-report [--stdout] [--out DIR] [--quiet]"""
+import sys
+
+sys.path.insert(0, "/usr/lib/quorate/hardware")
+import quorate_hw  # noqa: E402
+
+sys.exit(quorate_hw.report_main(sys.argv[1:]))

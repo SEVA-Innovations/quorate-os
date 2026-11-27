@@ -5,7 +5,7 @@
 
 Name:           quorate-desktop-consumer
 Version:        %{?quorate_version}%{!?quorate_version:2.0.0}
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        The Quorate Desktop look for KDE Plasma 6
 License:        MIT
 BuildArch:      noarch

@@ -126,6 +126,7 @@ docs/decisions/<area>.md        each agent's decisions, research and open questi
 | I1 | 3 | setup | Integration: merge, build every ISO, boot and install tests, fixes | everything, by agreement |
 | U6 | 3 | UI | Visual QA: screenshots of every page, desktop and boot screen; polish | everything visual, by agreement |
 | R1 | 4 | — | Independent review | read-only + report |
+| H1 | 4 | setup | Hardware support and the installer environment: USB4/Thunderbolt authorization (system, initramfs, installers), no sleep in the installer and on servers, the AMD APU USB-after-sleep fix, the hardware report, firmware and display packages | module `hardware`; `rpms/quorate-hardware.spec`, `src/hardware/`, fragment `hardware`, `build/hardware-updates.sh`, `docs/decisions/hardware.md` |
 
 ## 3. Interfaces
 
@@ -343,3 +344,4 @@ with their licences; components in `ui/`; pages in `pages/<id>.js` exporting
     rollback; opt-out flag), and CIPHER stays part of Quorate. Nothing is installed on the real GB10 until Jim says so.
   * **NVIDIA driver on offline media**: ship NVIDIA's driver unmodified with its licence on the offline images and
     driver packs (consumer x86_64 NVIDIA and GB10 aarch64), licence text alongside.
+- 26 Nov: updates without a reinstall, and dnf directed to GitHub from now on: the `packages` branch of this repository carries each release's built packages; `quorate-update` (daily check, `sudo quorate-update`, `--from media` for a stick) - docs/decisions/updates.md.

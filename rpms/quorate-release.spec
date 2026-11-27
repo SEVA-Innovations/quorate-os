@@ -25,7 +25,7 @@
 
 Name:           quorate-release
 Version:        %{quorate_version}
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        Quorate OS release files
 License:        MIT
 BuildArch:      noarch

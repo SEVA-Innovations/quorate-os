@@ -12,7 +12,7 @@
 
 Name:           quorate-desktop-dod
 Version:        2.0.0
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        Quorate DOD Desktop: classification banner, notice, smart card, look
 # MIT: Quorate code and artwork. LGPL-2.1-or-later: the protocol glue generated into quorate-marking from
 # plasma-wayland-protocols' kde-lockscreen-overlay-v1.xml.

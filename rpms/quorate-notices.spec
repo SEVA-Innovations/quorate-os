@@ -4,7 +4,7 @@
 # Control Center, SDDM and the console read these files. The active notice is /etc/quorate/notice.txt.
 Name:           quorate-notices
 Version:        2.0.0
-Release:        1%{?dist}
+Release:        %{?quorate_release}%{!?quorate_release:1}%{?dist}
 Summary:        Quorate system-use notice templates (DoD Notice and Consent Banner, CUI notice)
 License:        MIT
 BuildArch:      noarch

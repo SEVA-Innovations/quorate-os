@@ -11,6 +11,7 @@ fragments:
   - base-fedora              # A2
   - core                     # A2
   - server                   # A2
+  - hardware                 # H1: USB4 devices, sleep policy, AMD USB fix after resume, firmware and display drivers
   - branding                 # U2: quorate-logos, Plymouth, GRUB, installer look
   - network                  # S1: IP/routing, firewall, DNS, VPN egress, Tailscale / Headscale
   - identity                 # S2

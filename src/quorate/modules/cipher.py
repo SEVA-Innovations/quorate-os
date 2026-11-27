@@ -36,6 +36,47 @@ from quorate.stacks import images_on_disk
 
 FOLDER_PREFIXES = ("/srv/", "/opt/", "/data/", "/mnt/", "/home/", "/var/lib/")
 
+# CIPHER's first start on a machine without its images (an online install image, the Quorate Master): CIPHER's own
+# start script builds them from its Dockerfiles and downloads its models. What that reaches, read from CIPHER 0.20.1's
+# Dockerfiles and compose files (26 Nov 2026), every name over HTTPS (port 443). The offline DOD image carries the
+# images (build/cipher-images.sh) and needs none of it.
+ONLINE_SOURCES = (
+    ("Docker Hub (CIPHER's base images, PostgreSQL, Redis, Ollama, Caddy, MediaMTX)",
+     ("registry-1.docker.io", "auth.docker.io", "production.cloudflare.docker.com")),
+    ("Debian and Alpine packages inside the images", ("deb.debian.org", "dl-cdn.alpinelinux.org")),
+    ("Python packages", ("pypi.org", "files.pythonhosted.org", "download.pytorch.org")),
+    ("The web app's packages (npm)", ("registry.npmjs.org",)),
+    ("ONNX Runtime (NuGet)", ("api.nuget.org",)),
+    ("The chat model (Ollama, mistral:7b)", ("registry.ollama.ai",)),
+    ("The speech models (Hugging Face)", ("huggingface.co", "cdn-lfs.hf.co", "cas-bridge.xethub.hf.co")),
+)
+ONLINE_SOURCES_NVIDIA = (
+    ("NVIDIA CUDA and Ubuntu packages inside the GPU images",
+     ("developer.download.nvidia.com", "archive.ubuntu.com", "security.ubuntu.com", "ports.ubuntu.com")),
+    ("CTranslate2's source (GitHub, ARM64 GPU images)", ("github.com", "codeload.github.com")),
+)
+ONLINE_PROBES = ("registry-1.docker.io", "deb.debian.org", "pypi.org", "huggingface.co")
+
+
+def online_needs(gpu: str) -> dict:
+    """What CIPHER's first start needs from the internet when its images are not on the machine."""
+    nvidia = gpu == "nvidia"
+    sources = ONLINE_SOURCES + (ONLINE_SOURCES_NVIDIA if nvidia else ())
+    return {"disk": "30 to 40 GB" if nvidia else "about 20 GB", "time": "30 to 90 minutes",
+            "sources": [{"what": what, "hosts": list(hosts)} for what, hosts in sources],
+            "hosts": [h for _, hosts in sources for h in hosts]}
+
+
+def online_text(gpu: str, dod: bool) -> str:
+    needs = online_needs(gpu)
+    names = "; ".join(f"{s['what']}: {', '.join(s['hosts'])}" for s in needs["sources"])
+    return ("CIPHER's programs (its container images) are not on this machine yet. Its first start builds them from "
+            f"the internet: several gigabytes of downloads ({needs['disk']} on disk), {needs['time']}. This server "
+            f"needs HTTPS (port 443) access to {names}. "
+            + ("With the egress allow-list on (Network), allow these names first. " if dod else "")
+            + "Download servers can change names: if the first start stops at a download, its log names the server. "
+              "The offline DOD install image carries CIPHER's images and needs none of this.")
+
 
 def image_tag(version: str) -> str:
     """CIPHER's kit_image_tag."""
@@ -146,6 +187,8 @@ class Cipher(Module):
                   help="CIPHER's first visit asks for its administrator's name and password. This code proves it "
                        "is you. It works until the administrator is made."),
         ]
+        if not self.images_ready(ctx):
+            fields.insert(1, info(online_text(self.status_gpu(ctx), dod), key="online", icon="download"))
         return {"summary": self.summary, "group": "Apps", "icon": "audio-lines", "default_enabled": dod,
                 "recommended": dod, "fields": fields}
 
@@ -237,6 +280,46 @@ class Cipher(Module):
                     return None
                 return data if isinstance(data, dict) else None
         return None
+
+    def images_ready(self, ctx) -> bool:
+        """CIPHER's images are on this machine: built or loaded before, or all on the offline install image."""
+        if self.state(ctx).get("built_gpu"):
+            return True
+        folder = self.safe_folder(ctx)
+        version = self.version(ctx, folder) if kit.is_installed(ctx.path(folder)) else None
+        if not version:
+            packaged = self.packaged(ctx)
+            version = packaged.version if packaged else None
+        refs = self.offline_refs(ctx, folder, version) if version else []
+        return bool(refs) and len(images_on_disk(refs, ctx.path(paths.IMAGES_DIR))) == len(refs)
+
+    def status_gpu(self, ctx) -> str:
+        """What CIPHER's images would be made for here (without asking Docker): nvidia or cpu."""
+        built = self.state(ctx).get("built_gpu")
+        if built in ("cpu", "nvidia"):
+            return built
+        profile = (ctx.hardware or {}).get("profile", "cpu")
+        want = ctx.config.get("gpu", "auto") if ctx.module_id else "auto"
+        return "nvidia" if profile in ("nvidia", "nvidia-gb10") and want != "cpu" else "cpu"
+
+    def check_online(self, ctx, gpu: str) -> None:
+        """Before a first start that builds CIPHER's images: say what happens and what it needs, and stop early (with
+        the names) when the internet is not reachable, instead of failing deep inside CIPHER's build."""
+        needs = online_needs(gpu)
+        ctx.say(f"CIPHER's images are not on this machine: its first start builds them from the internet "
+                f"({needs['disk']} on disk, {needs['time']})")
+        for src in needs["sources"]:
+            ctx.detail(f"needs HTTPS to {', '.join(src['hosts'])} ({src['what']})")
+        unreachable = [host for host in ONLINE_PROBES
+                       if ctx.run(["curl", "-sS", "-o", "/dev/null", "--max-time", "15", f"https://{host}/"],
+                                  check=False, timeout=30).returncode != 0]
+        if unreachable:
+            raise SetupError("CIPHER's first start builds its images from the internet, and this server cannot reach "
+                             f"{', '.join(unreachable)}. Connect it to the internet"
+                             + (" (with the egress allow-list on, allow the names listed above in Network)"
+                                if ctx.is_dod else "")
+                             + ", then apply CIPHER again. CIPHER is installed and keeps its settings; nothing was "
+                               "started. The offline DOD install image carries CIPHER's images and needs no internet.")
 
     def gpu(self, ctx, want: str) -> str:
         profile = (ctx.hardware or {}).get("profile", "cpu")
@@ -376,8 +459,11 @@ class Cipher(Module):
                 self.write_env(ctx, folder, choices, use_gpu, lemonade, ai, self.state(ctx))
                 rc = self.run_cipher(ctx, folder, ["start"])
         else:
-            ctx.say(f"Starting CIPHER {version}" + ("" if offline.get("ready") or state.get("built_gpu")
-                                                    else " (the first time it builds its images: this can take an hour)"))
+            first = not (offline.get("ready") or state.get("built_gpu"))
+            if first:
+                self.check_online(ctx, use_gpu)
+            ctx.say(f"Starting CIPHER {version}" + (" (the first time it builds its images: this can take an hour)"
+                                                    if first else ""))
             rc = self.run_cipher(ctx, folder, ["start"])
         if rc != 0:
             raise SetupError(f"CIPHER did not start (exit {rc}). What it said is above; its own logs are in "
@@ -530,6 +616,8 @@ class Cipher(Module):
                "update": upd, "capture_accounts": list(state.get("capture_accounts") or []),
                "url": self.url(ctx) if installed else None,
                "live_video": bool(ctx.config.get("live_video")) if ctx.module_id else None}
+        ready = self.images_ready(ctx)
+        out["images"] = {"ready": ready, "online": None if ready else online_needs(self.status_gpu(ctx))}
         if installed:
             out["links"] = [{"name": "CIPHER", "url": self.url(ctx), "icon": "cipher",
                              "about": "Interview recording, live captions and transcript analysis"}]

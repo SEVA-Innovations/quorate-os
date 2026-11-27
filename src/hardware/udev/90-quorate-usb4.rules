@@ -1,0 +1,10 @@
+# Quorate hardware (quorate-hardware): authorize new USB4 / Thunderbolt devices as /etc/quorate/hardware.conf says
+# (USB4_AUTHORIZE). Without this nothing authorizes a device's PCIe tunnel where bolt is not running (the installers,
+# the servers, the initramfs), so a USB4 NVMe enclosure or dock stays invisible. Also in the initramfs (dracut
+# module 90quorate-usb4) and the installer. docs/decisions/hardware.md.
+ACTION!="add", GOTO="quorate_usb4_end"
+SUBSYSTEM!="thunderbolt", GOTO="quorate_usb4_end"
+ENV{DEVTYPE}!="thunderbolt_device", GOTO="quorate_usb4_end"
+ATTR{authorized}!="0", GOTO="quorate_usb4_end"
+RUN+="/usr/libexec/quorate/quorate-usb4-authorize %S%p"
+LABEL="quorate_usb4_end"
