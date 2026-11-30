@@ -259,3 +259,20 @@ def test_release_packages_branch(tmp_path):
     assert (dest / "el10-x86_64/repodata/repomd.xml").is_file()
     assert (dest / "el10-x86_64/editions/dod-server.txt").is_file()
     assert "Quorate packages" in (dest / "README.md").read_text()
+
+
+def test_preset_enables_every_quorate_unit_the_editions_enable():
+    """The kickstarts' %post runs `systemctl preset` on Quorate's units (and the packages' %systemd_post does too):
+    a unit the edition enables but 80-quorate.preset does not name is switched off again (quorate-update.timer
+    was, found in the r5 Master r5 rehearsal, 30 Nov 2026)."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    preset = (root / "src/release/80-quorate.preset").read_text()
+    enabled = set(re.findall(r"^enable (\S+)$", preset, re.M))
+    for frag in (root / "editions/fragments").glob("*.yaml"):
+        text = frag.read_text()
+        for line in re.findall(r"systemctl preset ([^|\n]+)", text):
+            for unit in line.split():
+                if unit.startswith("quorate-") and unit != "quorate-fans.service":   # fans: off until chosen
+                    assert unit in enabled, f"{frag.name}: {unit} is preset but 80-quorate.preset does not enable it"

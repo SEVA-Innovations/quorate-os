@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from netcommon import CHECKPOINT, action, apply, cmds, net_server
+from netcommon import CHECKPOINT, action, apply, cmds, engine, net_server
 from quorate.modules import _netlib as nl
 from quorate.modules._safechange import SafeChange
 from quorate.modules.network import DHCP_CONF, Network
@@ -256,3 +256,48 @@ def test_vpn_needs_an_imported_file(tmp_path):
     ctx.runner.on("nmcli", "-g", "connection.type", "connection", "show", "quorate-vpn", rc=10)
     assert not apply(ctx, stacks={}, network={"vpn": True})
     assert any("import your VPN service's WireGuard file" in line for line in ctx.lines)
+
+def test_docker_and_tailscale_interfaces_are_not_ports(tmp_path):
+    """A server with Docker and Tailscale: only the two Ethernet ports are offered (and counted) for router mode."""
+    ctx = net_server(tmp_path)
+    ctx.runner.on("nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device", "status",
+                  stdout="eno1:ethernet:connected:Wired connection 1\n"
+                         "docker0:bridge:connected (externally):docker0\n"
+                         "br-0202569b8f70:bridge:connected (externally):br-0202569b8f70\n"
+                         "tailscale0:tun:unmanaged:\n"
+                         "veth1a2b3c4:ethernet:unmanaged:\n"
+                         "enp2s0:ethernet:connecting (getting IP configuration):Wired connection 2\n"
+                         "br0:bridge:connected:br0\n")
+    from quorate.modules.network import interfaces
+    assert [p["name"] for p in interfaces(ctx)] == ["eno1", "enp2s0", "br0"]
+    schema = {m["id"]: m for m in engine(ctx).schema()["modules"]}["network"]
+    lan_if = next(f for f in schema["fields"] if f.get("key") == "lan_if")
+    assert lan_if["default"] == "enp2s0"
+    assert {o["value"] for o in lan_if["options"]} == {"eno1", "enp2s0", "br0"}
+
+
+def test_router_mode_undoes_dockers_forward_drop(tmp_path):
+    """Docker switched IP forwarding on before router mode existed, so it left iptables' FORWARD policy at DROP:
+    devices got DHCP and DNS but no internet (Master r5 rehearsal, 30 Nov 2026)."""
+    ctx = net_server(tmp_path)
+    daemon = tmp_path / "etc/docker/daemon.json"
+    daemon.parent.mkdir(parents=True, exist_ok=True)
+    daemon.write_text('{"log-driver": "local", "live-restore": true}\n')
+    ctx.runner.on("iptables", "-S", "FORWARD", stdout="-P FORWARD DROP\n-A FORWARD -j DOCKER-USER\n")
+    ctx.runner.on("ip6tables", "-S", "FORWARD", stdout="-P FORWARD ACCEPT\n")
+    assert apply(ctx, stacks={}, network=ROUTER), "\n".join(ctx.lines)
+    c = cmds(ctx)
+    assert "iptables -P FORWARD ACCEPT" in c and "ip6tables -P FORWARD ACCEPT" not in c
+    d = json.loads(daemon.read_text())
+    assert d["ip-forward-no-drop"] is True and d["live-restore"] is True and d["log-driver"] == "local"
+    assert not any(x.startswith("systemctl restart docker") for x in c)     # read at Docker's next start
+
+
+def test_router_mode_leaves_a_broken_daemon_json_alone(tmp_path):
+    ctx = net_server(tmp_path)
+    daemon = tmp_path / "etc/docker/daemon.json"
+    daemon.parent.mkdir(parents=True, exist_ok=True)
+    daemon.write_text("{not json\n")
+    assert apply(ctx, stacks={}, network=ROUTER), "\n".join(ctx.lines)
+    assert daemon.read_text() == "{not json\n"
+    assert any("ip-forward-no-drop" in line for line in ctx.lines)

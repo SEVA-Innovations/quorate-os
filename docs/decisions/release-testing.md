@@ -205,6 +205,26 @@ Not checked: an install to disk and first boot (hours under TCG), real USB4 encl
 495 Max, Secure Boot (DOD entries need it off), the aarch64 Master (not built: the aarch64 installers need hours of
 emulation).
 
+### Master r5 rehearsal on a home server (KVM, 30 Nov 2026)
+
+Before moving a Fedora 44 home server that is also the network's router to Consumer Server, the r5 stick image was
+installed in a throwaway VM on it (KVM, OVMF, the image as a read-only USB stick, the
+Master's own Quorate Server kernel arguments, a kickstart with the disk and administrator answers): two ports, WAN on
+QEMU user networking, LAN on an isolated socket network with a Fedora 45 cloud VM as a home device.
+
+* Install from the stick: 871 packages (Fedora 45 from the mirrors, Quorate from the stick), 4 minutes; first start:
+  `Quorate OS 2.0 (Server, a Fedora Remix)`, edition consumer-server, quorate-firstboot ready, Cockpit answers.
+* Router mode (`quorate-setup apply`, firewall then network, from the LAN side): DHCP (quorate-dhcp, a reservation),
+  AdGuard Home on :53, zones quorate-wan (masquerade) / quorate-lan, Keep within 3 minutes; the safety check refused
+  the change while the session came in on the WAN side (correct). Survives a reboot.
+* Found and fixed: **no internet for the devices in router mode** (Docker had left iptables' FORWARD policy at DROP:
+  `ip-forward-no-drop` + policy ACCEPT, `Network.docker_forwarding`); **quorate-update.timer off on every install**
+  (`80-quorate.preset` did not enable it, so the kickstart's `systemctl preset` switched it off); **docker0 offered as
+  the default "Port to your devices"** and counted as a port (`network.real_port`). Tests for all three.
+* Seen, not changed: the updates image did not load (`/dev/sda1: Can't open blockdev`; the stick was attached
+  read-only, the r5 USB test with a writable stick loaded it); NetworkManager-wait-online fails on the first start
+  while the second port has no DHCP (gone once router mode is on); mcelog fails in a VM.
+
 ## 4. Bugs found by running it, and fixed
 
 | Where (owner) | Bug | Fix |

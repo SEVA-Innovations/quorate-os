@@ -13,8 +13,8 @@ Quorate 2.0 has four editions on two bases (`editions/*.yaml`):
 |---|---|---|---|
 | `consumer-server` (default) | Quorate Server | Fedora 45 | `out/Quorate-2.0-consumer-server-<arch>.iso` |
 | `consumer-desktop` | Quorate Desktop | Fedora 45 + KDE Plasma 6 | `out/Quorate-2.0-consumer-desktop-<arch>.iso` |
-| `dod-server` | Quorate DOD Server | AlmaLinux OS 9, FIPS mode | `out/Quorate-2.0-dod-server-<arch>.iso` |
-| `dod-desktop` | Quorate DOD Desktop | AlmaLinux OS 9, FIPS mode + KDE Plasma | `out/Quorate-2.0-dod-desktop-<arch>.iso` |
+| `dod-server` | Quorate DOD Server | AlmaLinux OS 10, FIPS mode | `out/Quorate-2.0-dod-server-<arch>.iso` |
+| `dod-desktop` | Quorate DOD Desktop | AlmaLinux OS 10, FIPS mode + KDE Plasma | `out/Quorate-2.0-dod-desktop-<arch>.iso` |
 
 ```sh
 ./build.sh                                        # consumer-server for this machine's architecture

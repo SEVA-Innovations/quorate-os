@@ -39,6 +39,7 @@ RESOLVED_DROPIN = "/etc/systemd/resolved.conf.d/91-quorate-dns.conf"
 SYNC_PATH_UNIT = "quorate-dns-sync.path"
 SYNC_SERVICE = "quorate-dns-sync.service"
 ROUTER_SYSCTL = "/etc/sysctl.d/90-quorate-router.conf"
+DOCKER_DAEMON = "/etc/docker/daemon.json"
 ADGUARD_CONF = f"{paths.APPDATA}/adguardhome/conf/AdGuardHome.yaml"
 ADGUARD_API = "http://127.0.0.1:3080"
 ADGUARD_SECRET = "network.adguard-admin"
@@ -50,9 +51,22 @@ FW_GLOBS = [f"/etc/firewalld/{k}/quorate-*.xml" for k in ("zones", "policies", "
 
 
 # ----------------------------------------------------------------------------------------------- what is there
+# Interfaces other software makes, never a port to the internet or to your devices: Docker's bridges (docker0,
+# br-<12 hex> per Compose network) and veths, Tailscale, libvirt, Podman/CNI, VM taps. Without this, a server with
+# Docker offered docker0 as the default "Port to your devices" in router mode (Master r5 rehearsal,
+# 30 Nov 2026), and counted it as a second port.
+VIRTUAL_PORT = re.compile(r"^(docker\d*|br-[0-9a-f]{12}|veth\S*|tailscale\d*|virbr\d+(-nic)?|vnet\d+|tap\d+|podman\d+|"
+                          r"cni\d+|cni-podman\d+|flannel\S*|cali\S*)$")
+
+
+def real_port(name: str, kind: str = "") -> bool:
+    return bool(name) and name != "lo" and kind not in ("tun", "loopback") and not VIRTUAL_PORT.match(name)
+
+
 def interfaces(ctx: Any) -> list[dict]:
     """[{"name", "type", "state", "connection", "mac", "addresses": ["192.168.1.10/24"]}] for real network ports
-    (NetworkManager's view, addresses from `ip -j addr`)."""
+    (NetworkManager's view, addresses from `ip -j addr`; Docker's, Tailscale's and other software's interfaces left
+    out: real_port)."""
     from quorate.modules.firewall import devices
     try:
         addrs = json.loads(ctx.run(["ip", "-j", "addr", "show"], check=False, timeout=10).stdout or "[]")
@@ -61,14 +75,15 @@ def interfaces(ctx: Any) -> list[dict]:
     by_name = {a.get("ifname"): a for a in addrs if isinstance(a, dict)}
     out = []
     for dev in devices(ctx):
+        if not real_port(dev["name"], dev.get("type", "")):
+            continue
         a = by_name.get(dev["name"], {})
         out.append({**dev, "mac": a.get("address", ""),
                     "addresses": [f"{i['local']}/{i['prefixlen']}" for i in a.get("addr_info", [])
                                   if i.get("scope") == "global"]})
     if not out:
         for name, a in by_name.items():
-            if name and name != "lo" and a.get("link_type") == "ether" and not str(name).startswith(("docker", "br-",
-                                                                                                    "veth")):
+            if a.get("link_type") == "ether" and real_port(str(name or "")):
                 out.append({"name": name, "type": "ethernet", "state": a.get("operstate", "").lower(),
                             "connection": "", "mac": a.get("address", ""),
                             "addresses": [f"{i['local']}/{i['prefixlen']}" for i in a.get("addr_info", [])
@@ -379,10 +394,37 @@ class Network(Module):
                 f"net.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = {1 if v6 else 0}\n")
         if ctx.write_file(ROUTER_SYSCTL, text, 0o644, backup=False):
             ctx.run(["sysctl", "-p", ROUTER_SYSCTL], check=False)
+        self.docker_forwarding(ctx)
         for con in (lan_con, wan_con):
             ctx.run(["nmcli", "connection", "up", con], check=False, timeout=90)
         ctx.say(f"Router mode: internet on {wan}, your devices on {lan_if} ({choices['lan_address']}), "
                 f"IPv6 {'from your provider' if v6 else 'off'}")
+
+    def docker_forwarding(self, ctx: Any) -> None:
+        """Docker (28+) sets the iptables FORWARD policy to DROP when it is the one that switched IP forwarding on,
+        which is the case on every Quorate server: Docker starts before router mode exists. That drop sits beside
+        firewalld's own forward chain, so devices got addresses and DNS from this server but no internet (Master r5
+        rehearsal, 30 Nov 2026). firewalld's zones and policies decide what is forwarded, so: Docker is told not to
+        set it again (ip-forward-no-drop, read at its next start; containers are not restarted for it) and the
+        policy is set back to ACCEPT now."""
+        if not ctx.path("/etc/docker").is_dir():
+            return
+        raw = ctx.read_file(DOCKER_DAEMON) or "{}"
+        try:
+            daemon = json.loads(raw) if raw.strip() else {}
+        except ValueError:
+            ctx.warn(f"{DOCKER_DAEMON} is not valid JSON; left as it is. Router mode needs Docker's "
+                     '"ip-forward-no-drop": true there, or devices lose the internet when Docker restarts.')
+            daemon = None
+        if isinstance(daemon, dict) and daemon.get("ip-forward-no-drop") is not True:
+            daemon["ip-forward-no-drop"] = True
+            ctx.write_file(DOCKER_DAEMON, json.dumps(daemon, indent=2) + "\n", 0o644)
+        for tool in ("iptables", "ip6tables"):
+            proc = ctx.run([tool, "-S", "FORWARD"], check=False, timeout=15)
+            if proc.returncode == 0 and "-P FORWARD DROP" in (proc.stdout or ""):
+                ctx.run([tool, "-P", "FORWARD", "ACCEPT"], check=False, timeout=15)
+                ctx.say(f"Router mode: Docker's FORWARD drop policy ({tool}) set back to ACCEPT; firewalld decides "
+                        "what is forwarded")
 
     # ------------------------------------------------------------------------------------------------ VPN
     def vpn_imported(self, ctx: Any) -> bool:
