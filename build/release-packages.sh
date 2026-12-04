@@ -28,7 +28,8 @@ found=0; releases=""
 # The newest build's release number: architectures or bases built from an older commit are left out (they would
 # put stale packages next to new ones).
 relof() { local f; f=$(ls "$1"/quorate-os-[0-9]*.rpm 2>/dev/null | head -1); [ -n "$f" ] && rpm -qp --qf '%{RELEASE}\n' "$f" 2>/dev/null | sed 's/\.\(fc\|el\)[0-9_]*$//'; }
-NEWEST=$(for s in "$OUT"/repos/*-x86_64/all-rpms "$OUT"/repos/*-aarch64/all-rpms; do [ -d "$s" ] && relof "$s"; done | sort -V | tail -1)
+# (`|| :`: under pipefail, a missing architecture's folder, the last one tried, would end the script silently)
+NEWEST=$(for s in "$OUT"/repos/*-x86_64/all-rpms "$OUT"/repos/*-aarch64/all-rpms; do [ -d "$s" ] && relof "$s" || :; done | sort -V | tail -1)
 for src in "$OUT"/repos/*-x86_64/all-rpms "$OUT"/repos/*-aarch64/all-rpms; do
   [ -d "$src" ] || continue
   if [ "$(relof "$src")" != "$NEWEST" ]; then

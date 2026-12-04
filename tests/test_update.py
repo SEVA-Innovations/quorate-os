@@ -264,7 +264,7 @@ def test_release_packages_branch(tmp_path):
 def test_preset_enables_every_quorate_unit_the_editions_enable():
     """The kickstarts' %post runs `systemctl preset` on Quorate's units (and the packages' %systemd_post does too):
     a unit the edition enables but 80-quorate.preset does not name is switched off again (quorate-update.timer
-    was, found in the r5 Master r5 rehearsal, 30 Nov 2026)."""
+    was, found in the Master r5 rehearsal, 30 Nov 2026)."""
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
@@ -276,3 +276,20 @@ def test_preset_enables_every_quorate_unit_the_editions_enable():
             for unit in line.split():
                 if unit.startswith("quorate-") and unit != "quorate-fans.service":   # fans: off until chosen
                     assert unit in enabled, f"{frag.name}: {unit} is preset but 80-quorate.preset does not enable it"
+
+
+def test_update_switches_the_daily_check_on(tmp_path):
+    """Installs from the Master r1-r5 have quorate-update.timer off; the first update turns it on (AUTO_CHECK=yes)."""
+    rc, cmds = _github_update(tmp_path, "dnf5 version 5.2.17")       # is-enabled answers "" (not enabled)
+    assert ["systemctl", "enable", "--now", "quorate-update.timer"] in cmds
+    u, run = machine(tmp_path / "2", answers={("systemctl", "is-enabled"): (0, "enabled\n", "")})
+    r = repo(tmp_path / "2/var/lib/quorate/update/packages/el10-x86_64")
+    u.fetch_github = lambda conf: r
+    u.update("github", None, yes=True, check_only=False, quiet=False)
+    assert not any(c[:2] == ["systemctl", "enable"] for c, _ in run.calls)
+    u, run = machine(tmp_path / "3")
+    u.set_conf("AUTO_CHECK", "no")
+    r = repo(tmp_path / "3/var/lib/quorate/update/packages/el10-x86_64")
+    u.fetch_github = lambda conf: r
+    u.update("github", None, yes=True, check_only=False, quiet=False)
+    assert not any(c[:1] == ["systemctl"] for c, _ in run.calls)

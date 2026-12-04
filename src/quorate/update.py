@@ -34,6 +34,7 @@ from typing import Callable, Sequence
 CONF = "/etc/quorate/update.conf"
 TOKEN = "/etc/quorate/update-token"
 STATE = "/var/lib/quorate/update"
+TIMER = "quorate-update.timer"
 REPO_FILE = "/etc/yum.repos.d/quorate-update.repo"
 LOG = "/var/log/quorate/update.log"
 EDITION_FILE = "/etc/quorate/edition"
@@ -340,9 +341,22 @@ class Updater:
             skip = ["--skip-unavailable"] if self.dnf5() else ["--setopt=strict=0"]
             rc = self.dnf(["install"] + skip + new, one_off, yes)
         rc = self.dnf(["upgrade", "--refresh"], one_off, yes) or rc
+        self.ensure_timer()
         if rc == 0:
             self.say("Done. If the kernel or quorate-hardware was updated, restart the machine.")
         return rc
+
+    def ensure_timer(self) -> None:
+        """The daily check on, when AUTO_CHECK=yes. Installs from the Master r1-r5 have it off (80-quorate.preset
+        did not name it, so the kickstart's `systemctl preset` disabled it), and an upgrade does not run the preset
+        again: the first `quorate-update` on such a machine switches it on."""
+        if self.conf().get("AUTO_CHECK", "yes") == "no":
+            return
+        proc = self.run(["systemctl", "is-enabled", TIMER])
+        if (proc.stdout or "").strip() in ("enabled", "static", "alias", "indirect"):
+            return
+        if self.run(["systemctl", "enable", "--now", TIMER]).returncode == 0:
+            self.say(f"Daily update check switched on ({TIMER}).")
 
     def status(self, as_json: bool) -> int:
         conf = self.conf()
